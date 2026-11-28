@@ -120,6 +120,9 @@ func open() -> void:
 	_aim = Vector2(-1, -1)
 	_print_hide()
 	_refresh()
+	var location := location_getter.call() as Location if location_getter.is_valid() else null
+	if location:
+		location.set_ui_hidden(true)
 	show()
 	EventLog.log_event("camera_opened", {"location": GameState.current_location})
 
@@ -128,6 +131,9 @@ func close() -> void:
 	if not visible:
 		return
 	hide()
+	var location := location_getter.call() as Location if location_getter.is_valid() else null
+	if location:
+		location.set_ui_hidden(false)
 	if location_layer:
 		location_layer.scale = Vector2.ONE
 		location_layer.position = Vector2.ZERO

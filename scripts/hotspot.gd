@@ -164,6 +164,7 @@ func play_exchange(detective_says: Callable) -> void:
 func say(text: String) -> void:
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.set_meta("speech_bubble", true)  # the camera hides these
 	var shout := text == text.to_upper() and text.ends_with("!") and text.to_lower() != text
 	panel.add_theme_stylebox_override("panel", _bubble_style(
 			"shout" if shout else "left"))

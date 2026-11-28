@@ -203,6 +203,21 @@ func _play_case2() -> void:
 	_expect(EventLog.has_event_with("knot", "bed_not_now"), "no sleeping again during Case 2")
 	await _click("Window")
 	_expect(GameState.current_location == "office_window", "the player stays at the window after the lines")
+	main.open_camera()
+	await get_tree().process_frame
+	_expect(not main.location._step_back.visible, "the Step back tab hides while the camera is open (never in a photo)")
+	await main.camera_screen.snap()
+	main.camera_screen.close()
+	await get_tree().process_frame
+	_expect(main.location._step_back.visible, "the Step back tab is back after the camera")
+	var test_print := Polaroid.new()
+	add_child(test_print)
+	test_print.size = Vector2(260, 260 / Polaroid.ASPECT)
+	test_print.setup("", "Office Window · night")
+	var cap: Label = test_print._caption
+	_expect(cap.get_theme_font("font").get_string_size(cap.text, HORIZONTAL_ALIGNMENT_LEFT, -1, cap.get_theme_font_size("font_size")).x <= test_print.size.x,
+		"long photo captions shrink to fit the polaroid")
+	test_print.queue_free()
 	await _shot("window_closeup")
 	_expect(main.location.step_back(), "a Step back tab shows once the lines are done")
 	await _settle()
@@ -257,6 +272,10 @@ func _play_case2() -> void:
 		lights.toggle(i % 4)
 	_expect(not lights.is_on(2) and lights.is_on(0) and GameState.counters.get("bar_lamp_clicks") == 6, "the bar lamps switch on and off")
 	_expect(EventLog.count_events("bar_lamp") == 6, "fiddling with the lamps is counted (the bartender says something)")
+	main.open_camera()
+	var bubbles: Array = main.location.find_children("*", "PanelContainer", true, false).filter(func(n): return n.has_meta("speech_bubble"))
+	_expect(not bubbles.is_empty() and bubbles.all(func(n): return not n.visible), "speech bubbles hide while the camera is open")
+	main.camera_screen.close()
 	await _shot("bar_lights")
 	await _travel("flower_shop")
 	_expect(not main.location.get_hotspot("Pigeon").visible, "Jason isn't left behind at the flower shop")
@@ -282,8 +301,8 @@ func _play_case2() -> void:
 	cam.aim_at(main.location.get_hotspot("AlexDog").get_global_rect().get_center())
 	await get_tree().process_frame
 	await cam.snap()
-	_expect(GameState.photos.size() == 1 and "AlexDog" in GameState.photos[0].subjects and GameState.photos[0].label == "Park · day", "a photo of the dog, captioned with place and time")
-	_expect(GameState.photos[0].subjects[0] == "AlexDog" and GameState.has_flag("photo_park_alexdog"), "what you aim at is the main subject")
+	_expect("AlexDog" in GameState.photos[-1].subjects and GameState.photos[-1].label == "Park · day", "a photo of the dog, captioned with place and time")
+	_expect(GameState.photos[-1].subjects[0] == "AlexDog" and GameState.has_flag("photo_park_alexdog"), "what you aim at is the main subject")
 	if screenshot_dir != "":
 		await get_tree().create_timer(0.5).timeout  # let the flash fade
 	await _shot("camera")
@@ -302,7 +321,7 @@ func _play_case2() -> void:
 	_expect(main.notebook._photos_tab.visible, "the Photos tab shows once there are photos")
 	GameState.remove_photo(GameState.photos[0].id)
 	_expect(GameState.photos.size() == GameState.PHOTO_SLOTS - 1 and not cam.is_full(), "throwing a photo away frees a slot")
-	_expect(GameState.photos.all(func(p): return p.subjects.size() > 0), "photos remember who's in them")
+	_expect(GameState.photos[-1].subjects.size() > 0, "photos remember who's in them")
 	await _shot("notebook_photos")
 	main.notebook.close()
 	await _settle()

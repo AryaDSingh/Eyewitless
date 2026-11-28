@@ -55,7 +55,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if _step_back:
-		_step_back.visible = not Story.is_running
+		_step_back.visible = not Story.is_running and not _ui_hidden
 	var width := get_viewport_rect().size.x
 	var target := clampf(1.0 - 2.0 * get_viewport().get_mouse_position().x / width, -1.0, 1.0)
 	var eased := lerpf(_drift, target, minf(1.0, delta * PARALLAX_EASE))
@@ -78,6 +78,17 @@ func step_back() -> bool:
 	EventLog.log_event("step_back", {"location": location_id})
 	Story.run(step_back_knot)
 	return true
+
+
+## The camera hides the scene's UI (the Step back tab, speech bubbles) while it's open, so it's never in a photo.
+var _ui_hidden := false
+
+
+func set_ui_hidden(hidden: bool) -> void:
+	_ui_hidden = hidden
+	for node in find_children("*", "PanelContainer", true, false):
+		if node.has_meta("speech_bubble"):
+			node.visible = not hidden
 
 
 func get_hotspots() -> Array[Hotspot]:

@@ -75,7 +75,14 @@ func _layout() -> void:
 	_photo.size = _clip.size
 	_caption.position = Vector2(0, PHOTO_AREA.end.y * size.y)
 	_caption.size = Vector2(size.x, size.y * (0.93 - PHOTO_AREA.end.y))
-	_caption.add_theme_font_size_override("font_size", maxi(12, int(size.y * 0.14)))
+	# As big as the strip allows, but shrunk to fit long captions inside the paper's edges.
+	var font_size := maxi(12, int(size.y * 0.14))
+	var room := size.x * 0.9
+	var font := _caption.get_theme_font("font")
+	while font_size > 12 and font.get_string_size(_caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room:
+		font_size -= 1
+	_caption.add_theme_font_size_override("font_size", font_size)
+	_caption.clip_text = true  # never past the paper, even at the smallest size
 
 
 ## Tape across the middle of the torn photo's top edge (only the part of the
