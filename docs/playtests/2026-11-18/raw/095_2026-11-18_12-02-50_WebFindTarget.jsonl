@@ -1,0 +1,7 @@
+{"event":"session_start","platform":"Web","t":0.0}
+{"event":"find_target_started","t":2.55}
+{"event":"test_start","player":"0.1","settings":{"crowd":90,"guesses":3,"hints":"normal","layout":"samantha","lookalikes":8,"reference":"clean","scene":"plaza","time_limit_s":90,"wrong_pause_s":1.5,"zoom":1.0},"t":4.33}
+{"crowd":90,"event":"find_start","guesses":3,"hints":"normal","layout":"samantha","lookalikes":8,"n":1,"reference":"clean","scene":"plaza","t":4.52,"target":"pigeon_necklace","target_band":"near","target_px":61,"time_limit_s":90,"wrong_pause_s":1.5,"zoom":1.0}
+{"event":"skipped","hints":0,"n":1,"reason":"end_session","seconds":15.6,"t":19.97,"wrong":0}
+{"event":"ease_rating","t":28.4,"value":5}
+{"event":"test_end","found":0,"of":0,"player":"0.1","revealed":0,"skipped":1,"t":28.4}

@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/location.gd" id="1_location"]
+[ext_resource type="Script" path="res://scripts/placeholder_art.gd" id="2_art"]
+[ext_resource type="Script" path="res://scripts/wanderer.gd" id="3_wanderer"]
+
+[node name="OfficeWindow" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_location")
+location_id = "office_window"
+display_name = "Office Window"
+step_back_knot = "window_step_back"
+
+[node name="Background" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_art")
+art_id = "bg_office_window"
+placeholder_color = Color(0.55, 0.58, 0.66, 1)
+cover = true
+
+[node name="Arya" type="Control" parent="."]
+layout_mode = 0
+offset_left = 300.0
+offset_top = 330.0
+offset_right = 640.0
+offset_bottom = 740.0
+mouse_filter = 2
+script = ExtResource("3_wanderer")
+art_id = "arya_flapping_0"
+frame_prefix = "arya_flapping_"
+frame_count = 4

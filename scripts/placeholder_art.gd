@@ -43,9 +43,15 @@ var _texture: Texture2D
 static var _images: Dictionary = {}  # Texture2D -> Image
 
 
+## Pictures made while playing (camera photos), by id, e.g. "photo_3".
+static var runtime_textures: Dictionary = {}
+
+
 static func find_texture(id: String) -> Texture2D:
 	if id.is_empty():
 		return null
+	if runtime_textures.has(id):
+		return runtime_textures[id]
 	for extension in EXTENSIONS:
 		var path := "%s%s.%s" % [ART_DIR, id, extension]
 		if ResourceLoader.exists(path):

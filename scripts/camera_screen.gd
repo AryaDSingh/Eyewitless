@@ -1,0 +1,285 @@
+class_name CameraScreen
+extends Control
+## The camera (HUD camera button): Ruby's full-screen viewfinder over the
+## scene. Zoom with - / + or the mouse wheel (x1 to x3); zoomed in, moving the
+## mouse pans the view. The shutter (or a click on the scene) snaps the whole
+## view (the brackets are decoration). The game remembers who's in it (the
+## subject, for reactions); the caption is just the place and the time. Photos go to the notebook's Photos tab (GameState.photos, 9 at most).
+
+signal closed
+
+const FRAME := preload("res://art/ui/camera_frame.png")
+const ZOOM_MIN := 1.0
+const ZOOM_MAX := 3.0
+const ZOOM_STEP := 0.5
+## The zoom ruler in the frame art (fractions): where x1 and x3 sit, and the marker's height.
+const RULER_X1 := 0.363
+const RULER_X3 := 0.636
+const RULER_Y := 0.745
+const THUMB_WIDTH := 480
+const INK := Color(0.93, 0.93, 0.93)
+
+## Set by main.gd: the layer the location is in (scaled and moved to zoom and pan).
+var location_layer: Control
+var location_getter: Callable  # returns the current Location
+
+var zoom := 1.0
+var _frame := TextureRect.new()
+var _marker := Control.new()
+var _shutter := TextureButton.new()
+var _zoom_out := TextureButton.new()
+var _zoom_in := TextureButton.new()
+var _close := Button.new()
+var _full_label := Label.new()
+var _flash := ColorRect.new()
+var _print: Control
+var _snapping := false
+var _aim := Vector2(-1, -1)  # tests: a fixed point to aim at instead of the mouse
+## Where the player is aiming, on screen. The crosshair, until the view reaches
+## a scene edge; then the aim keeps going towards the edge (things at the edge can be the subject).
+var _aim_screen := Vector2.ZERO
+
+
+func _ready() -> void:
+	hide()
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	# A slight dim so Ruby's light-grey frame reads on bright scenes (not in the photo).
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.28)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
+	_frame.texture = FRAME
+	_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_frame.stretch_mode = TextureRect.STRETCH_SCALE
+	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_frame)
+	# The zoom marker: a small triangle above the ruler, slid along by the zoom.
+	_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_marker.draw.connect(func():
+		_marker.draw_colored_polygon(PackedVector2Array([Vector2(-11, -10), Vector2(11, -10), Vector2(0, 8)]), INK))
+	add_child(_marker)
+	_full_label.text = "Notebook's full. I'll clear some photos at the office."
+	_full_label.add_theme_font_size_override("font_size", 38)
+	_full_label.add_theme_color_override("font_color", INK)
+	_full_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_full_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_full_label.offset_left = -600
+	_full_label.offset_right = 600
+	_full_label.offset_top = 40
+	_full_label.offset_bottom = 100
+	add_child(_full_label)
+	# Bottom centre: - , shutter, + (Ruby's camera tray).
+	var tray := HBoxContainer.new()
+	tray.add_theme_constant_override("separation", 40)
+	tray.alignment = BoxContainer.ALIGNMENT_CENTER
+	tray.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	tray.offset_left = -300
+	tray.offset_right = 300
+	tray.offset_top = -150
+	tray.offset_bottom = -20
+	add_child(tray)
+	_setup_button(_zoom_out, "camera_zoom_out", Vector2(96, 96), func(): set_zoom(zoom - ZOOM_STEP))
+	_setup_button(_shutter, "camera_shutter", Vector2(124, 124), snap)
+	_setup_button(_zoom_in, "camera_zoom_in", Vector2(96, 96), func(): set_zoom(zoom + ZOOM_STEP))
+	for button in [_zoom_out, _shutter, _zoom_in]:
+		tray.add_child(button)
+	_close.theme_type_variation = &"CloseButton"
+	_close.text = "Close ×"
+	_close.position = Vector2(140, 24)
+	_close.pressed.connect(func():
+		if Audio.try_click(self):
+			close())
+	add_child(_close)
+	_flash.color = Color(1, 1, 1, 0)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_flash)
+
+
+func _setup_button(button: TextureButton, art: String, size: Vector2, action: Callable) -> void:
+	button.texture_normal = load("res://art/ui/%s.png" % art)
+	var pressed := "res://art/ui/%s_pressed.png" % art
+	if ResourceLoader.exists(pressed):
+		button.texture_pressed = load(pressed)
+	var disabled := "res://art/ui/%s_disabled.png" % art
+	if ResourceLoader.exists(disabled):
+		button.texture_disabled = load(disabled)
+	button.ignore_texture_size = true
+	button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	button.custom_minimum_size = size
+	button.pressed.connect(func():
+		if Audio.try_click(self):
+			action.call())
+
+
+func open() -> void:
+	zoom = 1.0
+	_aim = Vector2(-1, -1)
+	_print_hide()
+	_refresh()
+	show()
+	EventLog.log_event("camera_opened", {"location": GameState.current_location})
+
+
+func close() -> void:
+	if not visible:
+		return
+	hide()
+	if location_layer:
+		location_layer.scale = Vector2.ONE
+		location_layer.position = Vector2.ZERO
+	EventLog.log_event("camera_closed", {"photos": GameState.photos.size()})
+	closed.emit()
+
+
+func is_full() -> bool:
+	return GameState.photos.size() >= GameState.PHOTO_SLOTS
+
+
+func set_zoom(value: float) -> void:
+	zoom = clampf(value, ZOOM_MIN, ZOOM_MAX)
+	_refresh()
+
+
+## Tests: aim the centre crosshair at this point of the scene (unzoomed screen coordinates).
+func aim_at(point: Vector2) -> void:
+	_aim = point
+
+
+func _refresh() -> void:
+	var full := is_full()
+	_shutter.disabled = full
+	_full_label.visible = full
+	_zoom_out.disabled = zoom <= ZOOM_MIN
+	_zoom_in.disabled = zoom >= ZOOM_MAX
+	var screen := get_viewport_rect().size
+	var t := (zoom - ZOOM_MIN) / (ZOOM_MAX - ZOOM_MIN)
+	_marker.position = Vector2(lerpf(RULER_X1, RULER_X3, t) * screen.x, RULER_Y * screen.y)
+	_marker.queue_redraw()
+
+
+func _process(_delta: float) -> void:
+	if not visible or location_layer == null:
+		return
+	# The scene point being aimed at: the mouse across the screen covers the whole
+	# scene. The view centres on it, but never goes past the scene's edges; there,
+	# the aim moves off the crosshair towards the edge instead.
+	var screen := get_viewport_rect().size
+	var target: Vector2 = _aim if _aim.x >= 0 		else (get_viewport().get_mouse_position() / screen).clamp(Vector2.ZERO, Vector2.ONE) * screen
+	var half := screen / (2.0 * zoom)
+	var centre := target.clamp(half, screen - half)
+	location_layer.scale = Vector2(zoom, zoom)
+	location_layer.position = screen / 2.0 - centre * zoom
+	_aim_screen = screen / 2.0 + (target - centre) * zoom
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		match event.button_index:
+			MOUSE_BUTTON_WHEEL_UP:
+				set_zoom(zoom + ZOOM_STEP / 2)
+			MOUSE_BUTTON_WHEEL_DOWN:
+				set_zoom(zoom - ZOOM_STEP / 2)
+			MOUSE_BUTTON_LEFT:
+				if not is_full() and Audio.try_click(self):
+					snap()
+		accept_event()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		close()
+		get_viewport().set_input_as_handled()
+
+
+## Takes the photo: the whole view, and who's in it.
+func snap() -> void:
+	if _snapping or is_full():
+		return
+	_snapping = true
+	var subjects := _subjects()
+	var texture := await _capture()
+	var location := location_getter.call() as Location if location_getter.is_valid() else null
+	var place: String = location.display_name if location else GameState.current_location
+	var label := "%s · %s" % [place, "night" if GameState.is_night else "day"]
+	var id := GameState.add_photo(texture, subjects, label, GameState.current_location)
+	# Only the main subject (what you aimed at) counts, so one wide shot doesn't "photograph" everyone.
+	if not subjects.is_empty():
+		GameState.set_flag(("photo_%s_%s" % [GameState.current_location, subjects[0]]).to_lower())
+	Audio.play_sfx("sfx_camera_shutter")
+	_flash.color.a = 0.9
+	create_tween().tween_property(_flash, "color:a", 0.0, 0.35)
+	_show_print(id, label)
+	EventLog.log_event("photo_taken", {"location": GameState.current_location, "subjects": subjects, "zoom": zoom})
+	_refresh()
+	_snapping = false
+
+
+## Who's in the photo: the people and animals at least half in view, nearest
+## the aim first (the first is the main subject). Hidden from the
+## player; reactions (showing photos) use it.
+func _subjects() -> Array[String]:
+	var location := location_getter.call() as Location if location_getter.is_valid() else null
+	var found: Array[String] = []
+	if location == null:
+		return found
+	var screen := get_viewport_rect().size
+	var view := Rect2(Vector2.ZERO, screen)
+	var aim := _aim_screen
+	var scored := []
+	for node in location.find_children("*", "Control", true, false):
+		if not (node is Hotspot or node is Wanderer) or not (node as Control).is_visible_in_tree():
+			continue
+		var r := (node as Control).get_global_rect()
+		if r.get_area() <= 0.0 or r.intersection(view).get_area() < r.get_area() * 0.5:
+			continue
+		# Distance from the aim to the thing's box (0 when the aim is on it); ties go to the nearer middle.
+		var d := Vector2(maxf(maxf(r.position.x - aim.x, aim.x - r.end.x), 0.0), maxf(maxf(r.position.y - aim.y, aim.y - r.end.y), 0.0)).length()
+		scored.append([d + r.get_center().distance_to(aim) * 0.001, String(node.name)])
+	scored.sort_custom(func(x, y): return x[0] < y[0])
+	for entry in scored:
+		found.append(entry[1])
+	return found
+
+
+## The whole scene, without the viewfinder. null when nothing
+## is drawn (headless tests); the photo then shows a placeholder.
+func _capture() -> Texture2D:
+	if DisplayServer.get_name() == "headless":
+		return null  # nothing is drawn, so frame_post_draw never comes
+	visible = false
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	visible = true
+	if image == null or image.is_empty():
+		return null
+	image.resize(THUMB_WIDTH, int(THUMB_WIDTH * float(image.get_height()) / image.get_width()), Image.INTERPOLATE_BILINEAR)
+	return ImageTexture.create_from_image(image)
+
+
+func _show_print(photo_id: String, label: String) -> void:
+	_print_hide()
+	_print = Control.new()
+	_print.size = Vector2(260, 260 / Polaroid.ASPECT)
+	_print.pivot_offset = _print.size / 2
+	_print.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var polaroid := Polaroid.new().setup(photo_id, label)
+	polaroid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	polaroid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_print.add_child(polaroid)
+	var screen := get_viewport_rect().size
+	_print.position = screen - _print.size - Vector2(40, 40)
+	_print.rotation_degrees = -4.0
+	add_child(_print)
+	var tween := create_tween()
+	tween.tween_interval(2.5)
+	tween.tween_property(_print, "modulate:a", 0.0, 0.4)
+
+
+func _print_hide() -> void:
+	if _print:
+		_print.queue_free()
+		_print = null

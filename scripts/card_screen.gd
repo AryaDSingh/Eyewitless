@@ -33,6 +33,7 @@ const PINNED_OVERLAP := 40.0
 const HANDS := {
 	"town": [preload("res://ui/fonts/Kalam-Regular.ttf"), preload("res://ui/fonts/Kalam-Bold.ttf")],
 	"arya": [preload("res://ui/fonts/Caveat-Regular.ttf"), null],
+	"alex": [preload("res://ui/fonts/PatrickHand-Regular.ttf"), null],
 }
 const SEAL_RED := Color(0.83, 0.25, 0.24, 0.85)
 const SEAL_RADIUS := 82.0

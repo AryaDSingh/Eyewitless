@@ -8,11 +8,14 @@ extends Node
 signal started
 signal finished
 
-const STORY_FILES: Array[String] = ["res://resources/cases/case_01.story"]
+const STORY_FILES: Array[String] = [
+	"res://resources/cases/case_01.story",
+	"res://resources/cases/case_02.story",
+]
 const COMMANDS: Array[String] = [
 	"card", "goto", "set", "unset", "if", "unlock", "map", "case_open", "case_solve",
 	"clue", "meet", "note", "hint", "blink", "hold_photo", "bubble", "notebook",
-	"log", "wait", "end_game", "sfx", "voice", "tool", "viewfinder",
+	"log", "wait", "end_game", "sfx", "voice", "tool", "viewfinder", "time", "shake", "hop",
 ]
 const SPEAKER_PATTERN := "^([A-Za-z][A-Za-z0-9_ ]{0,30}):\\s+(.+)$"
 
@@ -123,6 +126,8 @@ func validate() -> Array[String]:
 				"command":
 					if entry.name not in COMMANDS:
 						problems.append("%s: unknown command '~ %s'" % [entry.where, entry.name])
+					elif entry.name == "time" and entry.args not in ["day", "night"]:
+						problems.append("%s: '~ time' takes day or night, not '%s'" % [entry.where, entry.args])
 					elif entry.name == "if":
 						_check_target(_split_if(entry.args)[1], entry.where, problems)
 	return problems
@@ -131,6 +136,17 @@ func validate() -> Array[String]:
 func _check_target(target: String, where: String, problems: Array[String]) -> void:
 	if not knots.has(target):
 		problems.append("%s: there is no knot called '%s'" % [where, target])
+
+
+## For the line on screen: which of its choices the player has picked before
+## (keyed by where the choice leads and its text, so it stays faded whichever line asks it)
+## (the dialogue box greys those out; they still work).
+var choices_picked_before: Array[bool] = []
+
+
+## Leaving a talk or a pick ("Never mind.", "Keep looking.", "Yes.") never greys out.
+func _is_exit_choice(target: String) -> bool:
+	return target == "talk_bye" or target.begins_with("pick_")
 
 
 ## Plays one knot. Returns the knot to jump to next, or "" when done.
@@ -143,12 +159,16 @@ func _run_knot(knot: String) -> String:
 		match entry.type:
 			"line":
 				var choice_texts: Array[String] = []
+				choices_picked_before.clear()
 				for choice in entry.choices:
 					choice_texts.append(choice.text)
+					choices_picked_before.append(GameState.picked_choices.has(choice.target + "|" + choice.text))
 				var picked: int = await ui.show_line(entry.speaker, entry.text, choice_texts)
 				if not entry.choices.is_empty():
 					var choice: Dictionary = entry.choices[clampi(picked, 0, entry.choices.size() - 1)]
 					EventLog.log_event("choice", {"knot": knot, "choice": choice.text})
+					if not _is_exit_choice(choice.target):
+						GameState.picked_choices[choice.target + "|" + choice.text] = true
 					return choice.target
 			"jump":
 				return entry.target
@@ -178,12 +198,16 @@ func _run_command(command: String, args: String) -> String:
 				return condition[1]
 		"unlock":
 			GameState.unlock_location(args)
+		"time":
+			GameState.set_night(args == "night")
 		"map":
 			ui.open_map()
 		"case_open":
 			GameState.open_case(args)
 		"case_solve":
-			GameState.solve_case(args)
+			# `~ case_solve case_02 | SOLVED?`: the stamp's text, SOLVED by default.
+			var parts := _split_args(args, 2)
+			GameState.solve_case(parts[0], parts[1] if parts[1] != "" else "SOLVED")
 		"clue":
 			GameState.add_clue(args)
 		"meet":
@@ -199,6 +223,10 @@ func _run_command(command: String, args: String) -> String:
 			ui.hold_photo(args)
 		"viewfinder":
 			await ui.look_through_camera()
+		"hop":
+			ui.hop_hotspot(args)
+		"shake":
+			await ui.shake_clean(args)
 		"bubble":
 			var parts := _split_args(args, 2)
 			await ui.show_bubble(parts[0], parts[1])
@@ -214,6 +242,8 @@ func _run_command(command: String, args: String) -> String:
 		"tool":
 			ui.show_tool(args)
 		"wait":
+			# A pause is for watching something happen (the pick bolting), so the box goes.
+			ui.hide_dialogue()
 			await get_tree().create_timer(args.to_float()).timeout
 		"end_game":
 			await ui.end_game()

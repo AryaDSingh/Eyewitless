@@ -33,8 +33,17 @@ const TAIL_INSET := 100.0
 @export var sfx := ""
 ## Plays `sfx` higher (above 1) or lower, so the same bark fits different dogs.
 @export var sfx_pitch := 1.0
+## When this flag is set while the player is here, it bolts off the right edge and is gone
+## (Case 2: the animal Jason chases). Already set on arrival = just not there.
+@export var run_off_flag := ""
+## Shows whatever Jason pooped on (GameState.tracked_art), with a poop on its back.
+@export var art_from_tracked := false
+## Spots it jumps between (top-left corners, in the location), one per `~ hop`.
+@export var hop_spots := PackedVector2Array()
 
 var _busy := false
+var _ran := false  # has run off (or had already when the scene loaded)
+var _running := false
 var _exchanges := 0  # how many times this hotspot has answered
 var _feel: Tween
 
@@ -43,6 +52,9 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_ran = run_off_flag != "" and GameState.has_flag(run_off_flag)
+	if not hop_spots.is_empty():
+		position = hop_spots[0]
 	# Hover: lift a little (from the feet). Click: a quick squash. Reads on line art
 	# without outlines or tints.
 	mouse_entered.connect(_bounce.bind(Vector2(1.05, 1.05), 0.15))
@@ -81,10 +93,50 @@ func _squash() -> void:
 
 
 func refresh_visibility() -> void:
+	if art_from_tracked and art_id != GameState.tracked_art():
+		art_id = GameState.tracked_art()
+	if _running:
+		return
 	var shown := show_if_flag == "" or GameState.has_flag(show_if_flag)
 	if hide_if_flag != "" and GameState.has_flag(hide_if_flag):
 		shown = false
+	if run_off_flag != "" and GameState.has_flag(run_off_flag):
+		if not _ran and shown and is_inside_tree():
+			_ran = true
+			_run_off()
+			return
+		shown = false
 	visible = shown
+
+
+func _draw() -> void:
+	super._draw()
+	if art_from_tracked:  # Jason's poop, so you know it's the one
+		var p := Vector2(size.x * 0.45, size.y * 0.25)
+		for blob in [[Vector2(0, 6), 12.0], [Vector2(0, -3), 9.0], [Vector2(1, -11), 5.0]]:
+			draw_circle(p + blob[0], blob[1], Color(0.45, 0.28, 0.1))
+
+
+var _spot := 0
+
+
+## Jumps to the next hop spot (`~ hop <name>` in the story).
+func hop_next() -> void:
+	if hop_spots.is_empty():
+		return
+	_spot = (_spot + 1) % hop_spots.size()
+	create_tween().tween_property(self, "position", hop_spots[_spot], 0.3).set_trans(Tween.TRANS_BACK)
+
+
+func _run_off() -> void:
+	_running = true
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tween := create_tween()
+	tween.tween_property(self, "position:x", get_viewport_rect().size.x + 60.0, 0.9) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await tween.finished
+	_running = false
+	hide()
 
 
 ## Plays the ask / bubble exchange. detective_says(text) shows the question

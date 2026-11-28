@@ -25,6 +25,22 @@
     "full_body": "alex_standing",
     "location": "park"
   },
+  "tom": {
+    "name": "Tom",
+    "role": "Neighbour",
+    "description": "Lives across the street from the office. Brushes his teeth with the blinds open.",
+    "portrait": "portrait_tom",
+    "full_body": "townie_tom",
+    "location": "park"
+  },
+  "bartender": {
+    "name": "Bartender",
+    "role": "Bartender",
+    "description": "Runs the bar. Has heard every one of Felix's theories.",
+    "portrait": "portrait_bartender",
+    "full_body": "townie_bartender",
+    "location": "bar"
+  },
   "marwan": {
     "name": "Marwan",
     "role": "Walker with \"capybaras\"",

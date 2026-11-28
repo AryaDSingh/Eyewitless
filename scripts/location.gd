@@ -17,6 +17,10 @@ signal hotspot_clicked(hotspot: Hotspot)
 @export var ambience := ""
 ## Play the music as if through a wall.
 @export var muffle_music := false
+## Close-ups (e.g. looking out the office window): a "Step back" tab at the
+## bottom plays this knot, which should `~ goto` somewhere. Shown only when no
+## dialogue is playing. Empty = no tab.
+@export var step_back_knot := ""
 
 ## Parallax: a child with metadata "parallax" drifts sideways against the mouse,
 ## up to that many pixels at the screen edges (0 or none = still). Far layers
@@ -25,9 +29,24 @@ signal hotspot_clicked(hotspot: Hotspot)
 const PARALLAX_EASE := 5.0
 
 var _drift := 0.0  # -1..1, eased towards the mouse
+var _step_back: Button
 
 
 func _ready() -> void:
+	if step_back_knot != "":
+		_step_back = Button.new()
+		_step_back.theme_type_variation = &"CloseButton"
+		_step_back.text = "Step back ↓"
+		_step_back.rotation = -0.02
+		# Bottom centre. It only shows when no dialogue is playing, so the dialogue box is never there.
+		_step_back.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		_step_back.offset_top = -96.0
+		_step_back.offset_bottom = -28.0
+		_step_back.offset_left = -120.0
+		_step_back.offset_right = 120.0
+		_step_back.pressed.connect(step_back)
+		add_child(_step_back)
+		Tape.stick(_step_back)
 	for hotspot in get_hotspots():
 		hotspot.clicked.connect(func(clicked: Hotspot): hotspot_clicked.emit(clicked))
 	GameState.changed.connect(refresh)
@@ -35,6 +54,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _step_back:
+		_step_back.visible = not Story.is_running
 	var width := get_viewport_rect().size.x
 	var target := clampf(1.0 - 2.0 * get_viewport().get_mouse_position().x / width, -1.0, 1.0)
 	var eased := lerpf(_drift, target, minf(1.0, delta * PARALLAX_EASE))
@@ -46,6 +67,17 @@ func _process(delta: float) -> void:
 	for child in get_children():
 		if child.has_meta("parallax"):
 			child.position.x += step * float(child.get_meta("parallax"))
+
+
+## Leaves a close-up (the Step back tab, or Esc). Returns false if there's no tab or it's hidden.
+func step_back() -> bool:
+	if _step_back == null or Story.is_running:
+		return false
+	if not Audio.try_click(self):
+		return true
+	EventLog.log_event("step_back", {"location": location_id})
+	Story.run(step_back_knot)
+	return true
 
 
 func get_hotspots() -> Array[Hotspot]:
@@ -61,5 +93,10 @@ func get_hotspot(hotspot_name: String) -> Hotspot:
 
 
 func refresh() -> void:
+	# shortcut: night is a flat blue tint on the whole location; swap for real lighting (prototypes/lighting) later.
+	var tint := Color(0.45, 0.5, 0.75) if GameState.is_night else Color.WHITE
+	for child in get_children():
+		if child is CanvasItem and child != _step_back:  # the Step back tab is UI, not part of the scene
+			child.modulate = tint
 	for hotspot in get_hotspots():
 		hotspot.refresh_visibility()

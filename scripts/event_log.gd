@@ -14,6 +14,9 @@ const UPLOAD_TIMEOUT := 15.0
 ## Empty = don't upload; the end screen offers a download instead.
 var upload_url := "https://script.google.com/macros/s/AKfycbwrnYhYXSDrrp4keVKL-MpFvBFAGNIrY92xtwbnCK1GF5nWEQwJRvc7NEGPtQPAN8Ba/exec"
 
+## Added to the platform in the uploaded file name, so playtest prototypes
+## (e.g. "FindTarget") can be told apart from the game's logs in the Drive folder.
+var tag := ""
 var session_id := ""
 var _start_msec := 0
 var _lines: PackedStringArray = []
@@ -87,7 +90,7 @@ func upload() -> bool:
 	# Apps Script answers a POST with a redirect; the redirect itself means "saved".
 	http.max_redirects = 0
 	add_child(http)
-	var url := "%s?platform=%s" % [upload_url, OS.get_name().uri_encode()]
+	var url := "%s?platform=%s" % [upload_url, (OS.get_name() + tag).uri_encode()]
 	var text := "\n".join(_lines) + "\n"
 	# text/plain keeps the browser from sending a CORS preflight Apps Script can't answer.
 	var error := http.request(url, ["Content-Type: text/plain;charset=utf-8"], HTTPClient.METHOD_POST, text)

@@ -8,7 +8,10 @@ signal clue_added(clue_id: String)
 signal note_added(character_id: String, text: String)
 signal location_unlocked(location_id: String)
 
-const CASE_FILES: Array[String] = ["res://resources/cases/case_01.json"]
+const CASE_FILES: Array[String] = [
+	"res://resources/cases/case_01.json",
+	"res://resources/cases/case_02.json",
+]
 const CHARACTERS_FILE := "res://resources/characters.json"
 
 var cases: Dictionary = {}       # case_id -> case data
@@ -19,11 +22,20 @@ var flags: Dictionary = {}       # flag -> true
 var unlocked_locations: Array[String] = []
 var visited_locations: Array[String] = []
 var opened_cases: Array[String] = []
-var solved_cases: Array[String] = []
+var solved_cases: Array[String] = []  # closed cases, whatever the result
+var case_results: Dictionary = {}  # case_id -> its stamp text ("SOLVED", "SOLVED?", "NOT SOLVED")
 var found_clues: Array[String] = []
 var met_characters: Array[String] = []
 var notes: Dictionary = {}       # character_id -> Array of statements
+var counters: Dictionary = {}    # name -> int, e.g. bar_lamp_clicks
+## Camera photos in the notebook (9 at most): {id, subjects (node names, main one first), label, location, night}.
+## Story photos (clues like Alex's ruined photo) live on the case pages and don't count.
+const PHOTO_SLOTS := 9
+var photos: Array[Dictionary] = []
+var _photos_taken := 0
 var current_location := ""
+var picked_choices: Dictionary = {}  # "target knot|choice text" -> true; the dialogue box greys these out
+var is_night := false  # `~ time night` / `~ time day`; the HUD icon and location tint follow it
 
 
 func _ready() -> void:
@@ -44,10 +56,17 @@ func reset() -> void:
 	visited_locations.clear()
 	opened_cases.clear()
 	solved_cases.clear()
+	case_results.clear()
 	found_clues.clear()
 	met_characters.clear()
 	notes.clear()
+	counters.clear()
+	photos.clear()
+	_photos_taken = 0
+	PlaceholderArt.runtime_textures.clear()
+	picked_choices.clear()
 	current_location = ""
+	is_night = false
 	changed.emit()
 
 
@@ -59,6 +78,25 @@ func set_flag(flag: String) -> void:
 func clear_flag(flag: String) -> void:
 	flags.erase(flag)
 	changed.emit()
+
+
+func set_night(night: bool) -> void:
+	if night == is_night:
+		return
+	is_night = night
+	EventLog.log_event("time_changed", {"time": "night" if night else "day"})
+	changed.emit()
+
+
+## The picture of whatever Jason pooped on (Case 2's "trackables" and the
+## tracked_<id> flag), or "" before anything is tracked.
+func tracked_art() -> String:
+	for case_id in cases:
+		var trackables: Dictionary = cases[case_id].get("trackables", {})
+		for id in trackables:
+			if has_flag("tracked_" + id):
+				return trackables[id]
+	return ""
 
 
 func has_flag(flag: String) -> bool:
@@ -97,10 +135,12 @@ func open_case(case_id: String) -> void:
 		changed.emit()
 
 
-func solve_case(case_id: String) -> void:
+## Closes a case. `result` is its stamp: "SOLVED", "SOLVED?" or "NOT SOLVED".
+func solve_case(case_id: String, result := "SOLVED") -> void:
 	if case_id not in solved_cases:
 		solved_cases.append(case_id)
-		EventLog.log_event("case_solved", {"case": case_id})
+		case_results[case_id] = result
+		EventLog.log_event("case_solved", {"case": case_id, "result": result})
 		changed.emit()
 
 
@@ -136,6 +176,41 @@ func meet(character_id: String) -> void:
 		met_characters.append(character_id)
 		EventLog.log_event("character_met", {"character": character_id})
 		changed.emit()
+
+
+## Keeps a camera photo. Returns its id (also its picture's id for Polaroid / PlaceholderArt).
+func add_photo(texture: Texture2D, subjects: Array[String], label: String, location: String) -> String:
+	_photos_taken += 1
+	var id := "photo_%d" % _photos_taken
+	if texture:
+		PlaceholderArt.runtime_textures[id] = texture
+	photos.append({"id": id, "subjects": subjects, "label": label, "location": location, "night": is_night})
+	changed.emit()
+	return id
+
+
+## Throws a photo away (the Photos tab's button), freeing its slot.
+func remove_photo(id: String) -> void:
+	photos = photos.filter(func(p): return p.id != id)
+	PlaceholderArt.runtime_textures.erase(id)
+	changed.emit()
+
+
+## The dialogue portrait for a character. Jason's changes with the story (his
+## pipe, then his hat); until that art is drawn, his usual portrait is used.
+func portrait_for(character_id: String) -> String:
+	var base: String = get_character(character_id).get("portrait", "portrait_" + character_id.to_lower())
+	if character_id.to_lower() != "pigeon":
+		return base
+	var look := base
+	if has_flag("jason_hat"):
+		look = "portrait_pigeon_hat"
+	elif has_flag("jason_hat_wacky"):
+		look = "portrait_pigeon_hat_wacky"
+	elif has_flag("morning"):
+		look = "portrait_pigeon_pipe"
+	# Falls back to the plain portrait if the art is missing.
+	return look if ResourceLoader.exists("res://art/%s.png" % look) else base
 
 
 func add_note(character_id: String, text: String) -> void:

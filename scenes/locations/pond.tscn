@@ -42,6 +42,21 @@ placeholder_color = Color(0.95, 0.85, 0.4, 1)
 ask = "|Is there a pigeon in this pond?"
 bubble = "Quack!|Quack. (No.)"
 sfx = "sfx_duck_quack"
+hide_if_flag = "find_dog"
+
+[node name="Duck1Day" type="Control" parent="."]
+layout_mode = 0
+offset_left = 520.0
+offset_top = 404.0
+offset_right = 720.0
+offset_bottom = 584.0
+script = ExtResource("3_hotspot")
+art_id = "townie_duck_1"
+placeholder_color = Color(0.95, 0.85, 0.4, 1)
+ask = "|Seen a dog round here?"
+bubble = "Quack!|Quack. (No.)"
+sfx = "sfx_duck_quack"
+show_if_flag = "find_dog"
 
 [node name="Duck2" type="Control" parent="."]
 layout_mode = 0
@@ -55,6 +70,21 @@ placeholder_color = Color(0.95, 0.85, 0.4, 1)
 ask = "|Are you sure?"
 bubble = "QUACK!|QUACK. (Very sure.)"
 sfx = "sfx_duck_quack"
+hide_if_flag = "find_dog"
+
+[node name="Duck2Day" type="Control" parent="."]
+layout_mode = 0
+offset_left = 900.0
+offset_top = 344.0
+offset_right = 1100.0
+offset_bottom = 524.0
+script = ExtResource("3_hotspot")
+art_id = "townie_duck_2"
+placeholder_color = Color(0.95, 0.85, 0.4, 1)
+ask = "|Are you sure?"
+bubble = "QUACK!|QUACK. (Dogs aren't allowed in the pond.)"
+sfx = "sfx_duck_quack"
+show_if_flag = "find_dog"
 
 [node name="Duck3" type="Control" parent="."]
 layout_mode = 0

@@ -1,0 +1,1015 @@
+# Case 2: Lost Dog!
+# How this file works: docs/STORY_FORMAT.md
+# Follows the script tab "Case 2: Lost Dog_v01" and the Case 2 storyboard.
+# Built scene by scene; missing art shows as labelled placeholders.
+
+
+# --- Bridge from Case 1: calling it a night ----------------------------------
+# Case 1 jumps here after its SOLVED stamp.
+
+=== case2_start
+~ log case2_start
+~ set case2
+Pigeon: Right, guv. Sun's goin' down. Let's call it a night.
+Detective: [i]First case solved, and a pigeon for a partner. What a day.[/i]
+Pigeon: Oi, I 'eard that.
+Detective: You were meant to.
+~ time night
+# The player walks home on the map. Other places get a "too late" line
+# instead (main.gd travel_to plays too_late_<place>).
+~ unlock office
+~ set go_home
+# Jason leaves the flower shop with you (hides him there from now on).
+~ set left_shop
+~ blink map
+
+# Morning: the letter comes before the town (main.gd travel_to).
+=== letter_first
+Detective: [i]That letter first.[/i]
+
+=== office_enter
+~ if case2_done -> office_case2_end
+~ if go_home -> home_arrive
+
+=== home_arrive
+~ unset go_home
+Pigeon: Home sweet home! You take the bed, guv. I'll kip on the desk.
+Detective: There's a perfectly good chair.
+Pigeon: Desk's got a better view, innit.
+# The Bed hotspot in scenes/locations/office.tscn plays office_bed.
+~ set go_to_bed
+
+=== too_late_park
+Detective: [i]The park, at night? That's how ghost stories start.[/i]
+
+=== too_late_bar
+Detective: [i]Felix is probably still there. Once a day is enough.[/i]
+
+=== too_late_pond
+Detective: [i]Undercover ducks don't sleep. I do.[/i]
+
+=== too_late_plaza
+Detective: [i]I've seen enough pigeons for one day.[/i]
+Pigeon: Oi!
+
+# Any other place without its own line.
+=== too_late
+Detective: [i]It's too late for that. Home.[/i]
+
+
+# --- Scene 1: Office, night. Sleeping, then the window breaks -----------------
+
+=== office_bed
+~ if !go_to_bed -> bed_not_now
+~ if alex_left -> bed_morning
+~ unset go_to_bed
+~ set slept
+Detective: [i]Bed. Finally.[/i]
+~ card office_sleeping | Zzz… | NEXT | pop
+# Missing sound: a rock through the window, then night ambience.
+~ sfx sfx_window_break
+~ card office_window_broken | CRASH! | NEXT | pop
+Pigeon: Wot was that?!
+Detective: [i]My window. My one window.[/i]
+-> window_note
+
+# The bed stays, but there's no sleeping during Case 2.
+=== bed_not_now
+~ if morning -> bed_case
+Detective: [i]Now's not a good time.[/i]
+
+=== bed_case
+Detective: [i]I have a case to solve![/i]
+
+
+# --- Scene 2: the note -------------------------------------------------------
+
+=== window_note
+~ card note_rock | | NEXT | pop
+Detective: [i]Who throws notes through windows at this hour?[/i]
+Pigeon: Someone wiv a good arm, guv.
+# The Window hotspot in office.tscn shows from here.
+~ set window_note
+
+
+# --- Scene 3: the window close-up, Arya flapping outside ----------------------
+# Arya runs around outside (scenes/locations/office_window.tscn, art/arya_flapping_0-3).
+
+=== office_window_click
+~ if saw_arya -> window_gone
+~ goto office_window
+~ sfx sfx_pigeon_coo
+Detective: [i]Is that… Arya? Is he cooing?[/i]
+Pigeon: Blimey. 'E's doin' it better than me.
+# Jason only suggests a photo. When the camera can take photos, the player
+# can snap Arya here themselves (see the photo rules: 9 in the notebook).
+Pigeon: Oi, guv. If I was you, I'd 'ave a snap o' that, innit.
+Detective: [i]I oughta check this out.[/i]
+# The player stays at the window, Arya still flapping, until they press
+# "Step back" (step_back_knot in office_window.tscn) or Esc.
+
+=== window_step_back
+~ set saw_arya
+~ goto office
+
+=== window_gone
+Detective: [i]He's gone.[/i]
+
+
+# --- Scene 4: outside (next) ---------------------------------------------------
+
+=== office_door
+~ goto street
+
+
+# --- Scene 4: the street at night --------------------------------------------
+# scenes/locations/street.tscn. Arya runs off, Felix peeks from behind houses,
+# Tom brushes his teeth in a lit window.
+# Dynamic hooks: saw_felix_peek (Felix denies it at the bar), saw_tom (Tom's
+# peeping-Tom line at the park), saw_arya (Arya denies it at the shop),
+# asked_alex_arya and saw_dog_night (morning lines).
+
+=== street_enter
+~ if morning -> street_day
+~ if street_seen -> street_again
+~ set street_seen
+~ wait 1.5
+# He stops flapping about and runs off the right edge (leave_flag in street.tscn).
+~ set arya_leaving
+~ wait 1.2
+~ set arya_gone
+Detective: [i]Arya? …Gone.[/i]
+Pigeon: Fast for a florist, ain't 'e?
+Detective: [i]Nothing out here. Back to the office.[/i]
+~ set street_mutter
+
+=== street_again
+
+# By day: quiet, unless the poop trail leads here.
+=== street_day
+~ if !trail_at_street -> street_again
+~ if street_trail_seen -> street_again
+~ set street_trail_seen
+Detective: [i]The trail stops by the bins…[/i]
+
+=== trail_street_animal
+~ set trail_street_bolt
+~ wait 1
+Pigeon: Gone again, guv!
+~ set trail_street_done
+~ set trail_bar
+~ set trail_at_bar
+~ blink map
+
+# Felix ducks each time he's clicked, then peeks from another house (3 times).
+# He threw the note through the window, and won't admit it.
+=== felix_peek
+~ if felix_peek_2 -> felix_peek_last
+~ if felix_peek_1 -> felix_peek_second
+~ set saw_felix_peek
+~ set felix_peek_1
+~ wait 2
+~ set felix_peek_1_back
+
+=== felix_peek_second
+~ set felix_peek_2
+~ wait 2
+~ set felix_peek_2_back
+
+=== felix_peek_last
+~ set felix_peek_3
+Pigeon: Ignore 'im, guv. Just some drunk.
+
+# Tom pulls his blinds down. (A photo opportunity once the camera works.)
+=== tom_window
+~ set saw_tom
+~ set tom_blinds
+Detective: [i]I wonder who that was.[/i]
+Pigeon: Minty fresh, whoever 'e is.
+
+
+# --- Scene 5: Alex interrupts -------------------------------------------------
+# The first click on the office door: a dog runs past, then Alex rushes in.
+
+=== street_door
+~ if morning -> street_go_inside_day
+~ if alex_left -> street_go_inside
+~ sfx sfx_dog_bark
+~ set dog_running
+# Let the dog cross the screen (~2 s) before any dialogue box covers the bottom.
+~ wait 2.2
+Pigeon: …DOG!
+~ set saw_dog_night
+~ set alex_night
+Alex: Detective, I lost my dog!
+* Have you seen Arya? -> alex_night_arya
+* What happened to your dog? -> alex_night_dog
+
+=== alex_night_arya
+~ set asked_alex_arya
+Alex: No! My dog is missing!
+Detective: Hmm, he was acting weird…
+Alex: What do you mean?
+Detective: I think he was… cooing?
+Alex: Strange things are happening, and now my dog is missing! Help me find my dog!
+* What happened to your dog? -> alex_night_dog
+
+=== alex_night_dog
+Alex: I was walking near the bar; suddenly, a lot of pigeons appeared in the sky, and then he ran away!
+Pigeon: Oi! Pigeons get blamed for everyfin' round 'ere!
+Detective: Nobody said it was you.
+Pigeon: …Right. Course not.
+Detective: Okay, okay, please send your request in a letter.
+Alex: A letter? Now? …Fine. First thing in the morning!
+Alex: Thank you, Detective!
+~ set alex_left
+# The dog has run off screen by now; this stops it running again on a later visit.
+~ set dog_gone
+Detective: [i]A lost dog, a cooing florist and a rock through my window. Some night.[/i]
+
+=== street_go_inside_day
+~ goto office
+
+=== street_go_inside
+~ goto office
+~ set go_to_bed
+
+
+# --- Scene 6: back to bed, the next morning ------------------------------------
+
+=== bed_morning
+~ unset go_to_bed
+Detective: [i]Back to bed.[/i]
+Pigeon: Night, guv. Again.
+~ card office_sleeping | Zzz… | NEXT | pop
+~ time day
+~ set morning
+# By day the street is quiet: Felix stops peeking and Tom's blinds stay shut.
+# shortcut: reuses the night flags that hide them.
+~ set felix_peek_1
+~ set felix_peek_2
+~ set felix_peek_3
+~ set tom_blinds
+~ card none | The next morning… | NEXT
+-> morning_office
+
+
+# --- Scenes 7-9: the morning letter ----------------------------------------------
+# Jason has his pipe, a spilled coffee, and has pooped on Alex's letter.
+# (Jason is secretly behind it all: his "accident" ruins the only photo of the dog.)
+
+=== morning_office
+~ log case2_morning
+~ card jason_pipe_coffee | | NEXT | pop
+Pigeon: This is awkward, guv… sorry, guv.
+Pigeon: I 'ad a coffee wiv me pipe an'… probably pooped on yer letter.
+# The Letter hotspot in office.tscn plays office_letter.
+~ set letter_waiting
+
+=== office_letter
+~ shake alex_letter
+~ set letter_read
+~ if asked_alex_arya -> alex_letter_ps
+~ card alex_letter | Dear Detective,\nMy dog is missing! I really need your help finding him.\nWe were walking around the bar when, suddenly, a flock of pigeons appeared out of nowhere. One of them pooped on my dog! He immediately ran off in the direction of the park, and I have no idea where he could have gone!\nHere is a photo of my doggy. As you can see in the photo, he has short legs. Please, you have to help me find him!\n\n— Alex | NEXT | letter unroll hand=alex photo=dog_photo_ruined
+-> alex_letter_done
+
+# Alex apologises for brushing off the Arya question (asked_alex_arya, Scene 5).
+# Daytime, so nobody admits anything weird happened.
+=== alex_letter_ps
+~ card alex_letter | Dear Detective,\nMy dog is missing! I really need your help finding him.\nWe were walking around the bar when, suddenly, a flock of pigeons appeared out of nowhere. One of them pooped on my dog! He immediately ran off in the direction of the park, and I have no idea where he could have gone!\nHere is a photo of my doggy. As you can see in the photo, he has short legs. Please, you have to help me find him!\n\n— Alex\nP.S. Sorry I didn't listen about Arya last night. I was so worried about my dog. I'm sure it was nothing. | NEXT | letter unroll hand=alex photo=dog_photo_ruined
+-> alex_letter_done
+
+=== alex_letter_done
+~ case_open case_02
+~ clue alex_letter
+~ clue dog_photo_ruined
+~ note alex | Their dog ran off towards the park after pigeons swarmed near the bar. He has short legs.
+Detective: [i]Of course it's the photo.[/i]
+Pigeon: Unlucky, innit.
+~ if saw_dog_night -> letter_short_legs
+-> letter_plan
+
+# They saw the dog run past last night (saw_dog_night, Scene 5).
+=== letter_short_legs
+Detective: [i]Short legs… like the dog that ran past last night.[/i]
+-> letter_plan
+
+=== letter_plan
+~ notebook case_02
+Pigeon: I'll sort it out for ya, guv. I've got a plan! Come on, let's leg it!
+~ set find_dog
+~ unlock alex_house
+~ unlock street
+
+
+# --- Morning: the town opens up ---------------------------------------------------
+# After the letter there are no prompts or nudges towards the park: the player
+# can visit Felix, confront Arya, and go to the park when they choose.
+# Asking about the dog: only Case 1 characters (Arya, Felix, Regina, Marwan).
+# Alex's dog is a dachshund: long body, floppy ears, short legs (art/alex_dog).
+
+# Felix (bar): denies peeking (saw_felix_peek). He threw the note, and is no help on the dog.
+# Always the full menu; options already asked are greyed out (dialogue_box.gd).
+=== felix_day
+~ if saw_felix_peek -> felix_day_both
+-> felix_day_dog
+
+=== felix_day_both
+Felix: Back again? *hic* Pigeons are still spies, y'know.
+* I saw you outside my office last night. -> felix_deny
+* Seen a lost dog? -> felix_dog
+* Never mind. -> talk_bye
+
+=== felix_day_dog
+Felix: Back again? *hic* Pigeons are still spies, y'know.
+* Seen a lost dog? -> felix_dog
+* Never mind. -> talk_bye
+
+=== felix_deny
+~ set asked_felix_peek
+Felix: Me? *hic* I was here all ni— I mean, home. Asleep. Like a baby.
+# Felix threw the rock note; the player never mentioned the window.
+Felix: And I never threw nothin' through no window! *hic*
+Detective: [i]…I never said anything about a window.[/i]
+Felix: Neither did I.
+~ set felix_window_slip
+~ note felix | Says he was home asleep last night. He started to say "here all night".
+
+# Unreliable on purpose (red herring).
+=== felix_dog
+~ set asked_felix_dog
+Felix: A dog? *hic* Big fella. Wore a little hat. They all wear hats now.
+~ note felix | Says the lost dog was big and wore a hat.
+
+# Arya (flower shop): normal by day, denies being out (saw_arya).
+=== arya_day
+~ if saw_arya -> arya_day_both
+-> arya_day_dog
+
+=== arya_day_both
+Arya: Morning, Detective! No pigeon trouble today, I hope.
+* Were you outside my office last night? -> arya_deny
+* Seen a lost dog? -> arya_dog
+* Never mind. -> talk_bye
+
+=== arya_day_dog
+Arya: Morning, Detective! No pigeon trouble today, I hope.
+* Seen a lost dog? -> arya_dog
+* Never mind. -> talk_bye
+
+=== arya_deny
+~ set asked_arya_night
+Arya: No, I've been sleeping back at the shop. What are you talking about?
+~ note arya | Says he was asleep at the shop all night.
+
+=== arya_dog
+~ set asked_arya_dog
+~ set dog_detail_1
+Arya: Short little thing? It sniffed my tulips yesterday. Long as a bench, that one. Floppy ears.
+~ note arya | Saw a short little dog by the shop yesterday: very long body, floppy ears.
+
+# Regina (park): one word, then one detail.
+=== regina_day
+~ meet regina
+~ if asked_regina_dog -> regina_day_plain
+~ set asked_regina_dog
+~ set dog_detail_2
+Detective: Seen a lost dog?
+~ bubble Walker1 | NO!
+Regina: …A sausage on legs. Ran past my cats. Now leave me alone.
+~ note regina | On the lost dog: "a sausage on legs".
+
+=== regina_day_plain
+~ bubble Walker1 | NO!
+
+# Marwan (park): now with kangaroos, still calls them capybaras.
+=== marwan_day
+~ meet marwan
+~ if tracked_kangaroos -> marwan_day_kangaroos
+Marwan: Detective! Back to admire my capybaras?
+Detective: [i]Those are kangaroos.[/i]
+* Seen a lost dog? -> marwan_dog
+* Never mind. -> talk_bye
+
+=== marwan_dog
+~ set asked_marwan_dog
+Marwan: My capybaras saw it! They didn't like it one bit.
+
+# Jason pooped on the kangaroos (picked in the park).
+=== marwan_day_kangaroos
+~ if marwan_pooped_seen -> marwan_poor
+~ set marwan_pooped_seen
+Marwan: Something POOPED on my capybaras, and now they've run off!
+Detective: [i]Kangaroos.[/i]
+Marwan: Capybaras.
+-> marwan_poor
+
+=== marwan_poor
+Marwan: My poor capybaras.
+* Seen a lost dog? -> marwan_dog
+* Never mind. -> talk_bye
+
+=== talk_bye
+
+
+# --- The park: pick Alex's dog -------------------------------------------------------
+# Samantha's park cast (park.tscn, shown from find_dog). Only animals can be picked
+# (Kazama, Amy's kid on a leash, counts). The player doesn't know about the poop yet:
+# the pick bolts, Jason chases it unprompted, then explains the poop GPS.
+# Dynamic hooks: tracked_<id> decides the trail and the ending (Alex's dog = main
+# solve, anything else = "That's not my dog, but I'll keep it").
+
+=== park_enter
+~ if !find_dog -> park_quiet
+~ if dog_hunt -> park_quiet
+~ set dog_hunt
+Pigeon: You've gotta trust me, guv! I know just 'ow to 'elp! Now then… which one's Alex's dog?
+
+=== park_quiet
+
+# Tom: Southern American. The Detective only learns his name here.
+=== tom_talk
+~ meet tom
+~ if tom_talked -> tom_again
+~ set tom_talked
+~ if saw_tom -> tom_peeping
+Tom: Mornin'! Mighty fine day for a stroll, ain't it?
+
+=== tom_peeping
+Tom: Well, I'll be! If it ain't the peepin' Tom from last night!
+Detective: My name isn't Tom.
+Tom: MY name's Tom, partner!
+Detective: [i]…So who's the peeping Tom here?[/i]
+
+=== tom_again
+Tom: Y'all take care now.
+
+=== pick_none
+
+# They saw the dog run past last night (saw_dog_night).
+=== pick_alex_dog_legs
+Detective: [i]Hang on… I've seen those legs before.[/i]
+-> pick_ask_alex_dog
+
+=== pick_alex_dog
+~ sfx sfx_dog_bark
+~ bubble AlexDog | Arf!
+~ if !dog_hunt -> pick_none
+~ if tracked -> pick_none
+~ if saw_dog_night -> pick_alex_dog_legs
+-> pick_ask_alex_dog
+
+=== pick_ask_alex_dog
+Detective: [i]Could that be Alex's dog?[/i]
+* That's the one! -> pick_sure_alex_dog
+* Keep looking. -> pick_none
+
+=== pick_sure_alex_dog
+Pigeon: You sure 'bout that one, guv?
+* Yes. -> pick_go_alex_dog
+* Let me look again. -> pick_none
+
+=== pick_go_alex_dog
+~ set tracked
+~ set tracked_alex_dog
+~ log picked_alex_dog
+Detective: [i]Easy now… nice and slow…[/i]
+~ set bolt_alex_dog
+-> pick_got_away
+
+=== pick_dog_1
+~ sfx sfx_dog_bark
+~ bubble ParkDog1 | Woof?
+~ if !dog_hunt -> pick_none
+~ if tracked -> pick_none
+-> pick_ask_dog_1
+
+=== pick_ask_dog_1
+Detective: [i]Could that be Alex's dog?[/i]
+* That's the one! -> pick_sure_dog_1
+* Keep looking. -> pick_none
+
+=== pick_sure_dog_1
+Pigeon: You sure 'bout that one, guv?
+* Yes. -> pick_go_dog_1
+* Let me look again. -> pick_none
+
+=== pick_go_dog_1
+~ set tracked
+~ set tracked_dog_1
+~ log picked_dog_1
+Detective: [i]Easy now… nice and slow…[/i]
+~ set bolt_dog_1
+-> pick_got_away
+
+=== pick_dog_2
+~ sfx sfx_dog_bark
+~ bubble ParkDog2 | Woof!
+~ if !dog_hunt -> pick_none
+~ if tracked -> pick_none
+-> pick_ask_dog_2
+
+=== pick_ask_dog_2
+Detective: [i]Could that be Alex's dog?[/i]
+* That's the one! -> pick_sure_dog_2
+* Keep looking. -> pick_none
+
+=== pick_sure_dog_2
+Pigeon: You sure 'bout that one, guv?
+* Yes. -> pick_go_dog_2
+* Let me look again. -> pick_none
+
+=== pick_go_dog_2
+~ set tracked
+~ set tracked_dog_2
+~ log picked_dog_2
+Detective: [i]Easy now… nice and slow…[/i]
+~ set bolt_dog_2
+-> pick_got_away
+
+=== pick_dog_3
+~ sfx sfx_dog_bark
+~ bubble ParkDog3 | Arf arf!
+~ if !dog_hunt -> pick_none
+~ if tracked -> pick_none
+-> pick_ask_dog_3
+
+=== pick_ask_dog_3
+Detective: [i]Could that be Alex's dog?[/i]
+* That's the one! -> pick_sure_dog_3
+* Keep looking. -> pick_none
+
+=== pick_sure_dog_3
+Pigeon: You sure 'bout that one, guv?
+* Yes. -> pick_go_dog_3
+* Let me look again. -> pick_none
+
+=== pick_go_dog_3
+~ set tracked
+~ set tracked_dog_3
+~ log picked_dog_3
+Detective: [i]Easy now… nice and slow…[/i]
+~ set bolt_dog_3
+-> pick_got_away
+
+=== pick_dog_4
+~ sfx sfx_dog_bark
+~ bubble ParkDog4 | Woof?
+~ if !dog_hunt -> pick_none
+~ if tracked -> pick_none
+-> pick_ask_dog_4
+
+=== pick_ask_dog_4
+Detective: [i]Could that be Alex's dog?[/i]
+* That's the one! -> pick_sure_dog_4
+* Keep looking. -> pick_none
+
+=== pick_sure_dog_4
+Pigeon: You sure 'bout that one, guv?
+* Yes. -> pick_go_dog_4
+* Let me look again. -> pick_none
+
+=== pick_go_dog_4
+~ set tracked
+~ set tracked_dog_4
+~ log picked_dog_4
+Detective: [i]Easy now… nice and slow…[/i]
+~ set bolt_dog_4
+-> pick_got_away
+
+=== pick_dog_5
+~ sfx sfx_dog_bark
+~ bubble ParkDog5 | Grrr… woof.
+~ if !dog_hunt -> pick_none
+~ if tracked -> pick_none
+-> pick_ask_dog_5
+
+=== pick_ask_dog_5
+Detective: [i]Could that be Alex's dog?[/i]
+* That's the one! -> pick_sure_dog_5
+* Keep looking. -> pick_none
+
+=== pick_sure_dog_5
+Pigeon: You sure 'bout that one, guv?
+* Yes. -> pick_go_dog_5
+* Let me look again. -> pick_none
+
+=== pick_go_dog_5
+~ set tracked
+~ set tracked_dog_5
+~ log picked_dog_5
+Detective: [i]Easy now… nice and slow…[/i]
+~ set bolt_dog_5
+-> pick_got_away
+
+=== pick_cat_1
+~ sfx sfx_cat_meow
+~ bubble CatPick1 | Mrrow.
+~ if !dog_hunt -> pick_none
+~ if tracked -> pick_none
+-> pick_ask_cat_1
+
+=== pick_ask_cat_1
+Detective: [i]Could that be Alex's dog?[/i]
+* That's the one! -> pick_sure_cat_1
+* Keep looking. -> pick_none
+
+=== pick_sure_cat_1
+Pigeon: You sure 'bout that one, guv?
+* Yes. -> pick_go_cat_1
+* Let me look again. -> pick_none
+
+=== pick_go_cat_1
+~ set tracked
+~ set tracked_cat_1
+~ log picked_cat_1
+Detective: [i]Easy now… nice and slow…[/i]
+~ set bolt_cat_1
+-> pick_got_away
+
+=== pick_cat_2
+~ sfx sfx_cat_mew
+~ bubble CatPick2 | Mew?
+~ if !dog_hunt -> pick_none
+~ if tracked -> pick_none
+-> pick_ask_cat_2
+
+=== pick_ask_cat_2
+Detective: [i]Could that be Alex's dog?[/i]
+* That's the one! -> pick_sure_cat_2
+* Keep looking. -> pick_none
+
+=== pick_sure_cat_2
+Pigeon: You sure 'bout that one, guv?
+* Yes. -> pick_go_cat_2
+* Let me look again. -> pick_none
+
+=== pick_go_cat_2
+~ set tracked
+~ set tracked_cat_2
+~ log picked_cat_2
+Detective: [i]Easy now… nice and slow…[/i]
+~ set bolt_cat_2
+-> pick_got_away
+
+=== pick_kazama
+~ bubble KazamaPick | Wheee!
+~ if !dog_hunt -> pick_none
+~ if tracked -> pick_none
+-> pick_ask_kazama
+
+=== pick_ask_kazama
+Detective: [i]Could that be Alex's dog?[/i]
+* That's the one! -> pick_sure_kazama
+* Keep looking. -> pick_none
+
+=== pick_sure_kazama
+Pigeon: You sure 'bout that one, guv?
+* Yes. -> pick_go_kazama
+* Let me look again. -> pick_none
+
+=== pick_go_kazama
+~ set tracked
+~ set tracked_kazama
+~ log picked_kazama
+Detective: [i]Easy now… nice and slow…[/i]
+~ set bolt_kazama
+-> pick_got_away
+
+=== pick_kangaroos
+~ bubble KangarooPick | *thump thump*
+~ if !dog_hunt -> pick_none
+~ if tracked -> pick_none
+-> pick_ask_kangaroos
+
+=== pick_ask_kangaroos
+Detective: [i]Could that be Alex's dog?[/i]
+* That's the one! -> pick_sure_kangaroos
+* Keep looking. -> pick_none
+
+=== pick_sure_kangaroos
+Pigeon: You sure 'bout that one, guv?
+* Yes. -> pick_go_kangaroos
+* Let me look again. -> pick_none
+
+=== pick_go_kangaroos
+~ set tracked
+~ set tracked_kangaroos
+~ log picked_kangaroos
+Detective: [i]Easy now… nice and slow…[/i]
+~ set bolt_kangaroos
+-> pick_got_away
+
+# The pick bolts as the Detective creeps up; then Jason goes after it.
+=== pick_got_away
+~ wait 1
+Detective: Hey! Come back!
+Detective: [i]…It got away.[/i]
+-> poop_chase
+
+=== poop_chase
+~ wait 1
+Pigeon: Leave it to me, guv!
+~ sfx sfx_pigeon_wings
+~ wait 1.5
+# Missing sound: a distant splat.
+~ sfx sfx_poop_splat
+~ wait 1
+# Our own nod to the cartoon "some time later" cards: placeholder until drawn.
+~ card card_five_minutes_later | Five minutes later… | NEXT
+-> poop_gps_intro
+
+=== poop_gps_intro
+~ if tracked_alex_dog -> gps_caught_dog
+~ if tracked_dog_1 -> gps_caught_dog
+~ if tracked_dog_2 -> gps_caught_dog
+~ if tracked_dog_3 -> gps_caught_dog
+~ if tracked_dog_4 -> gps_caught_dog
+~ if tracked_dog_5 -> gps_caught_dog
+Pigeon: Caught up wiv it, guv! Well… caught it wiv me poo, anyway.
+-> gps_magic
+
+=== gps_caught_dog
+Pigeon: Caught up wiv 'im, guv! Well… caught 'im wiv me poo, anyway.
+-> gps_magic
+
+=== gps_magic
+Pigeon: There's somefin' I 'aven't told ya, guv… me poo is magical!
+# Pays off "I've got a plan!" after the letter (a quiet Jason tell: he knew all along).
+Pigeon: Told ya I 'ad a plan, guv.
+Pigeon: Wotever I poop on, you can track it on yer map!
+Detective: You did WHAT?!
+Detective: That's absolutely disgusting… but wait, I can track it on the map?
+Detective: [i]I can't believe I'm relying on magical poo… but let's see.[/i]
+~ tool poop_gps
+# The trail (map_screen.gd draws trail_<place> stops): park, then the street.
+~ set trail_park
+~ set trail_street
+~ set trail_at_street
+Pigeon: Check yer map, guv!
+~ blink map
+
+
+# --- Following the poop trail: bar, plaza, then Alex's house -----------------------
+# Fixed route (storyboard). The animal at each stop is whatever was picked
+# (art_from_tracked), with Jason's poop on it.
+
+=== bar_enter
+~ if !trail_at_bar -> bar_quiet
+~ if trail_bar_seen -> bar_quiet
+~ set trail_bar_seen
+Felix: [i]Pigeons are spies, believe me.[/i]
+Bartender: Felix, what are you talking about!
+~ if asked_felix_dog -> bar_felix_hat
+
+=== bar_felix_hat
+Felix: Told ya. Big. Hat.
+
+=== bar_quiet
+
+=== trail_bar_animal
+~ set trail_bar_bolt
+~ wait 1
+Pigeon: Oi! It's legged it again, guv!
+~ set trail_bar_done
+~ set trail_plaza
+~ set trail_at_plaza
+~ blink map
+
+=== plaza_trail
+~ hold_photo off
+~ if plaza_trail_seen -> bar_quiet
+~ set plaza_trail_seen
+Detective: [i]The trail stops here. Somewhere in this lot…[/i]
+
+# Three catches: each click makes it jump to the next spot (hop), the third catches it.
+=== trail_caught
+~ if caught -> pick_none
+~ if catch_2 -> trail_catch_3
+~ if catch_1 -> trail_catch_2
+~ set catch_1
+~ hop TrailAnimal
+Pigeon: Oi! Come 'ere!
+
+=== trail_catch_2
+~ set catch_2
+~ hop TrailAnimal
+Pigeon: Nearly 'ad it, guv!
+
+=== trail_catch_3
+~ set caught
+~ if tracked_alex_dog -> caught_dog
+~ if tracked_dog_1 -> caught_dog
+~ if tracked_dog_2 -> caught_dog
+~ if tracked_dog_3 -> caught_dog
+~ if tracked_dog_4 -> caught_dog
+~ if tracked_dog_5 -> caught_dog
+~ card card_caught_it | Caught it! | NEXT | pop
+-> caught_done
+
+=== caught_dog
+~ card card_caught_dog | Caught the dog! | NEXT | pop
+-> caught_done
+
+=== caught_done
+Pigeon: Let's get it back to Alex, guv!
+~ set trail_alex_house
+~ blink map
+
+
+# --- Alex's house ------------------------------------------------------------------
+# Opens with the letter. Alex is the best witness about their own dog.
+# Camera step (later): holding up a photo of the right dog gets "THAT'S HIM! Where
+# was this?! Go, go, GO, before he runs off again!" (sets alex_confirmed_dog);
+# any other photo gets "No, that's not him."
+
+=== alex_house_enter
+~ if caught -> alex_house_ending
+
+=== alex_home_talk
+~ meet alex
+~ if caught -> alex_house_ending
+~ if tracked -> alex_home_hurry
+~ if asked_alex_dog -> alex_home_again
+Alex: Have you found him?! Please tell me you've found him!
+* What does he look like? -> alex_home_dog
+* I'm on it. -> talk_bye
+
+=== alex_home_dog
+~ set asked_alex_dog
+~ set dog_detail_3
+Alex: He's a dachshund! Short little legs, a long sausage body and floppy ears. You can't miss him!
+~ note alex | Their dog: a dachshund. Short legs, long body, floppy ears.
+
+=== alex_home_again
+Alex: Please, Detective. He's out there somewhere.
+* What does he look like? -> alex_home_dog
+* I'm on it. -> talk_bye
+
+=== alex_home_hurry
+Alex: Please hurry, Detective!
+* What does he look like? -> alex_home_dog
+* I'm on it. -> talk_bye
+
+# --- Ending (script Scenes 11-13) ----------------------------------------------
+# Alex's dog = SOLVED and a feather hat. Kazama or the kangaroos = a wacky hat and
+# "SOLVED?" (later: a new case from Amy or Marwan). Anything else = NOT SOLVED.
+# Alex keeps whatever you bring. shortcut: "kept" is a notebook note; a real
+# animal collection comes later.
+=== alex_house_ending
+~ if case2_done -> ending_go_home
+Alex: Is that…?!
+~ if tracked_alex_dog -> ending_right
+~ if tracked_kazama -> ending_kazama
+~ if tracked_kangaroos -> ending_kangaroos
+-> ending_wrong
+
+=== ending_right
+~ sfx sfx_dog_bark
+Alex: OMG, thank you so much! I have something for your pigeon. A new hat!
+~ card hat_feather | | NEXT | pop
+Pigeon: Oi oi! Now that's proper, guv.
+~ card alex_found_dog | | NEXT | pop
+~ set jason_hat
+~ set jason_new_hat
+~ set case2_solved
+~ note alex | Got their dog back. Gave Jason a feather hat.
+~ case_solve case_02
+-> ending_go_home
+
+=== ending_kazama
+~ set gave_kazama
+~ note alex | Kept Kazama. Kazama is not a dog.
+Alex: That is not my dog… but I can keep it.
+~ card alex_with_kazama | | NEXT | pop
+-> ending_wacky
+
+=== ending_kangaroos
+~ set gave_kangaroos
+~ note alex | Kept Marwan's kangaroos. Not a dog. Not capybaras either.
+Alex: That is not my dog… but I can keep it.
+~ card alex_with_kangaroos | | NEXT | pop
+-> ending_wacky
+
+=== ending_wacky
+Alex: Here. My old one. For your… pigeon.
+~ card hat_wacky | | NEXT | pop
+Pigeon: …I'll wear it, guv. Under protest.
+~ set jason_hat_wacky
+~ set jason_new_hat
+~ set case2_wacky
+~ case_solve case_02 | SOLVED?
+-> ending_go_home
+
+=== ending_wrong
+Alex: That is not my dog… but I can keep it.
+~ if tracked_dog_1 -> ending_card_dog_1
+~ if tracked_dog_2 -> ending_card_dog_2
+~ if tracked_dog_3 -> ending_card_dog_3
+~ if tracked_dog_4 -> ending_card_dog_4
+~ if tracked_dog_5 -> ending_card_dog_5
+~ if tracked_cat_1 -> ending_card_cat_1
+~ if tracked_cat_2 -> ending_card_cat_2
+-> ending_unsolved
+
+=== ending_card_dog_1
+~ card alex_with_dog_1 | | NEXT | pop
+-> ending_unsolved
+
+=== ending_card_dog_2
+~ card alex_with_dog_2 | | NEXT | pop
+-> ending_unsolved
+
+=== ending_card_dog_3
+~ card alex_with_dog_3 | | NEXT | pop
+-> ending_unsolved
+
+=== ending_card_dog_4
+~ card alex_with_dog_4 | | NEXT | pop
+-> ending_unsolved
+
+=== ending_card_dog_5
+~ card alex_with_dog_5 | | NEXT | pop
+-> ending_unsolved
+
+=== ending_card_cat_1
+~ card alex_with_cat_1 | | NEXT | pop
+-> ending_unsolved
+
+=== ending_card_cat_2
+~ card alex_with_cat_2 | | NEXT | pop
+-> ending_unsolved
+
+=== ending_unsolved
+~ set case2_unsolved
+~ note alex | Kept the animal we brought. Not their dog.
+~ case_solve case_02 | NOT SOLVED
+-> ending_go_home
+
+=== ending_go_home
+~ set case2_done
+Pigeon: Right, guv. Back to the office.
+~ blink map
+
+# After the ending, the office is the only place to go (main.gd travel_to).
+=== go_office_first
+Detective: [i]Office first. This case needs closing.[/i]
+
+=== office_case2_end
+~ if case2_solved -> office_end_solved
+~ if case2_wacky -> office_end_wacky
+Pigeon: Can't win 'em all, guv.
+-> office_end_notebook
+
+=== office_end_solved
+Pigeon: Lookin' sharp, ain't I, guv?
+-> office_end_notebook
+
+=== office_end_wacky
+Pigeon: Don't. Say. A word, guv.
+-> office_end_notebook
+
+=== office_end_notebook
+# Opening the case page plays its stamp (SOLVED, SOLVED? or NOT SOLVED).
+~ notebook case_02
+# shortcut: no Case 3 yet, so the playtest ends here.
+~ end_game
+
+
+# --- Nudges -----------------------------------------------------------------
+# Reached from `nudge` in case_01.story.
+
+=== nudge_letter
+~ if nudged_letter -> nudge_none
+~ set nudged_letter
+Detective: [i]That letter isn't going to clean itself.[/i]
+
+=== nudge_street_door
+~ if nudged_street_door -> nudge_none
+~ set nudged_street_door
+Detective: [i]The office door. Back inside.[/i]
+
+=== nudge_inside
+~ if nudged_inside -> nudge_none
+~ set nudged_inside
+Detective: [i]Bed. Now.[/i]
+
+=== nudge_window
+~ if nudged_window -> nudge_none
+~ set nudged_window
+Detective: [i]That note… the window.[/i]
+
+=== nudge_door
+~ if nudged_door -> nudge_none
+~ set nudged_door
+Detective: [i]The door. Outside.[/i]
+
+=== nudge_home
+~ if nudged_home -> nudge_none
+~ set nudged_home
+Detective: [i]Home. The office. On the map.[/i]
+
+=== nudge_bed
+~ if nudged_bed -> nudge_none
+~ set nudged_bed
+Detective: [i]I can barely keep my eyes open. Where's that bed…[/i]

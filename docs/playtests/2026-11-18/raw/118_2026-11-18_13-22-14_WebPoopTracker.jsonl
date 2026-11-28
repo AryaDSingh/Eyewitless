@@ -1,0 +1,53 @@
+{"event":"session_start","platform":"Web","t":0.0}
+{"event":"find_target_started","t":0.03}
+{"event":"map_log_started","t":3.43}
+{"event":"test_start","p2b_poops":2,"player":"15","question_timeout_s":120,"show":"trail only","t":37.58,"time_detail":"rough","trail_length":"all stops","trails_start":"off"}
+{"event":"question_shown","q":"p1a","t":48.51}
+{"event":"trail_toggled","on":true,"q":"p1a","t":70.49,"who":"Felix"}
+{"event":"trail_toggled","on":true,"q":"p1a","t":72.76,"who":"Alex"}
+{"event":"trail_toggled","on":true,"q":"p1a","t":74.03,"who":"Mail Carrier"}
+{"event":"everyone_toggled","on":true,"q":"p1a","t":78.77}
+{"event":"everyone_toggled","on":false,"q":"p1a","t":79.25}
+{"event":"everyone_toggled","on":true,"q":"p1a","t":80.06}
+{"event":"everyone_toggled","on":false,"q":"p1a","t":80.77}
+{"event":"everyone_toggled","on":true,"q":"p1a","t":81.36}
+{"answer":"Plaza","clicks":0,"correct":false,"event":"answer","q":"p1a","seconds":59.9,"t":109.07,"tags":"","toggles":8}
+{"event":"question_shown","q":"p1b","t":109.08}
+{"event":"everyone_toggled","on":true,"q":"p1b","t":111.78}
+{"event":"trail_toggled","on":true,"q":"p1b","t":113.72,"who":"Felix"}
+{"event":"trail_toggled","on":true,"q":"p1b","t":115.15,"who":"Alex"}
+{"event":"trail_toggled","on":true,"q":"p1b","t":115.82,"who":"Mail Carrier"}
+{"answer":"Office","clicks":0,"correct":false,"event":"answer","q":"p1b","seconds":32.2,"t":141.51,"tags":"","toggles":4}
+{"event":"question_shown","q":"p1c","t":141.52}
+{"event":"everyone_toggled","on":true,"q":"p1c","t":146.14}
+{"event":"trail_toggled","on":true,"q":"p1c","t":148.22,"who":"Felix"}
+{"event":"trail_toggled","on":true,"q":"p1c","t":148.9,"who":"Alex"}
+{"event":"trail_toggled","on":true,"q":"p1c","t":149.56,"who":"Mail Carrier"}
+{"answer":"Felix, Alex, Mail Carrier","clicks":0,"correct":false,"event":"answer","q":"p1c","seconds":23.8,"t":165.37,"tags":"","toggles":4}
+{"event":"question_shown","q":"p1d","t":165.37}
+{"event":"trail_toggled","on":true,"q":"p1d","t":168.3,"who":"Mail Carrier"}
+{"event":"trail_toggled","on":true,"q":"p1d","t":169.14,"who":"Felix"}
+{"event":"trail_toggled","on":true,"q":"p1d","t":170.35,"who":"Alex"}
+{"answer":"Bar","clicks":0,"correct":false,"event":"answer","q":"p1d","seconds":26.9,"t":192.34,"tags":"","toggles":3}
+{"event":"question_shown","q":"p1e","t":192.34}
+{"event":"everyone_toggled","on":true,"q":"p1e","t":194.58}
+{"event":"trail_toggled","on":true,"q":"p1e","t":195.83,"who":"Felix"}
+{"event":"trail_toggled","on":true,"q":"p1e","t":196.46,"who":"Alex"}
+{"event":"trail_toggled","on":false,"q":"p1e","t":197.11,"who":"Alex"}
+{"event":"trail_toggled","on":true,"q":"p1e","t":201.47,"who":"Mail Carrier"}
+{"event":"trail_toggled","on":true,"q":"p1e","t":203.64,"who":"Alex"}
+{"answer":"Can't tell","clicks":0,"correct":true,"event":"answer","q":"p1e","seconds":28.8,"t":221.14,"tags":"","toggles":6}
+{"event":"question_shown","q":"p2a","t":221.15}
+{"event":"tagged","q":"p2a","t":247.82,"time":"12:00","who":"Arya"}
+{"event":"wait_pressed","q":"p2a","t":254.38,"to":"16:00"}
+{"event":"trail_toggled","on":true,"q":"p2a","t":260.55,"who":"Arya"}
+{"answer":"Plaza","best_tags":false,"clicks":0,"correct":false,"event":"answer","q":"p2a","seconds":47.6,"t":268.62,"tags":"Arya","toggles":1}
+{"event":"question_shown","q":"p2b","t":268.62}
+{"event":"tagged","q":"p2b","t":284.88,"time":"12:00","who":"Regina"}
+{"event":"tagged","q":"p2b","t":288.66,"time":"12:00","who":"Marwan"}
+{"event":"trail_toggled","on":true,"q":"p2b","t":290.39,"who":"Regina"}
+{"event":"trail_toggled","on":true,"q":"p2b","t":292.2,"who":"Marwan"}
+{"event":"wait_pressed","q":"p2b","t":293.45,"to":"20:00"}
+{"answer":"Marwan, Regina","best_tags":true,"clicks":0,"correct":true,"event":"answer","q":"p2b","seconds":32.1,"t":300.8,"tags":"Regina, Marwan","toggles":2}
+{"event":"ease_rating","t":310.84,"value":3}
+{"event":"test_end","of":7,"score":2,"t":310.84}

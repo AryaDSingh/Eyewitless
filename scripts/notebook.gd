@@ -11,7 +11,7 @@ extends Control
 signal closed
 signal hold_requested(clue_id: String)
 
-enum Tab { CASES, CHARACTERS }
+enum Tab { CASES, CHARACTERS, PHOTOS }
 
 const RESIDENT_WIDTH := 158.0
 ## Height of the full-body drawing on a resident's page.
@@ -20,6 +20,7 @@ const FIGURE_HEIGHT := 360.0
 const FIGURE_MAX_WIDTH := 240.0
 const CLUE_WIDTH := 150.0
 const STAMP_SOLVED := preload("res://art/ui/stamp_solved.png")
+const STAMP_SOLVED_QUESTION := preload("res://art/ui/stamp_solved_question.png")
 ## The grey stamp art (100/255) multiplied up to the red ink used for circles (~211, 65, 61).
 const STAMP_RED := Color(2.11, 0.65, 0.61)
 
@@ -28,7 +29,7 @@ var _selected := ""
 var _opened_at := 0.0
 var _zoomed_clue := ""
 var _celebrated: Array[String] = []  # solved cases whose stamp animation has played
-var _stamp: TextureRect
+var _stamp: Control
 var _case_entries: Dictionary = {}  # case_id -> RichTextLabel in the list
 # The right page is split into pages that fit; < and > flip between them.
 var _page := 0
@@ -42,6 +43,7 @@ var _page_label := Label.new()
 
 @onready var _cases_tab: Button = %CasesTab
 @onready var _characters_tab: Button = %CharactersTab
+@onready var _photos_tab: Button = %PhotosTab
 @onready var _list: VBoxContainer = %List
 @onready var _detail: VBoxContainer = %Detail
 @onready var _close_button: Button = %CloseButton
@@ -57,16 +59,37 @@ func _ready() -> void:
 	_zoom.hide()
 	_cases_tab.pressed.connect(_switch_tab.bind(Tab.CASES))
 	_characters_tab.pressed.connect(_switch_tab.bind(Tab.CHARACTERS))
+	_photos_tab.pressed.connect(_switch_tab.bind(Tab.PHOTOS))
 	_close_button.pressed.connect(close)
 	Tape.stick(_close_button)
-	# The open tab is the raised one (Ruby's normal tag), the other lies flat and faded.
-	for tab: Button in [_cases_tab, _characters_tab]:
-		var raised := tab.get_theme_stylebox("normal", "TagButton")
-		var flat := tab.get_theme_stylebox("pressed", "TagButton")
-		for state in ["pressed", "hover_pressed"]:
-			tab.add_theme_stylebox_override(state, raised)
-		tab.add_theme_stylebox_override("normal", flat)
-		tab.add_theme_color_override("font_color", Color(0.45, 0.45, 0.45))
+	# The tabs sit on the paper tabs drawn on the book's right edge. All are dark ink;
+	# the open one gets a red pen underline (same red as the clue circles).
+	var bold := FontVariation.new()
+	bold.base_font = _cases_tab.get_theme_font("font")
+	bold.variation_embolden = 0.9
+	for tab: Button in [_cases_tab, _characters_tab, _photos_tab]:
+		tab.text = tab.text.to_upper()
+		tab.add_theme_font_override("font", bold)
+		# No button padding, and any extra width grows both ways, so the label stays centred on its paper tab.
+		for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+			tab.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		tab.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		tab.grow_vertical = Control.GROW_DIRECTION_BOTH
+		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+			tab.add_theme_color_override(state, Color(0.12, 0.12, 0.12))
+		var underline := Line2D.new()
+		underline.name = "Underline"
+		underline.width = 4.0
+		underline.default_color = Color(0.83, 0.25, 0.24)
+		underline.begin_cap_mode = Line2D.LINE_CAP_ROUND
+		underline.end_cap_mode = Line2D.LINE_CAP_ROUND
+		var w := tab.size.x
+		var y := tab.size.y - 10.0
+		underline.points = [Vector2(w * 0.12, y + 1), Vector2(w * 0.5, y - 1), Vector2(w * 0.88, y + 2)]
+		underline.hide()
+		tab.add_child(underline)
+	# Photos shows once the first photo is taken (_rebuild).
+	_photos_tab.hide()
 	_hold_button.pressed.connect(func():
 		if Audio.try_click(self):
 			hold_clue(_zoomed_clue))
@@ -120,6 +143,12 @@ func close() -> void:
 	closed.emit()
 
 
+## Skips the SOLVED stamp animation for this case (dev skip).
+func mark_celebrated(case_id: String) -> void:
+	if case_id not in _celebrated:
+		_celebrated.append(case_id)
+
+
 ## Opens a clue in the big view (same as clicking it).
 func view_clue(clue_id: String) -> void:
 	var clue := GameState.get_clue(clue_id)
@@ -136,6 +165,34 @@ func hold_clue(clue_id: String) -> void:
 	EventLog.log_event("clue_held", {"clue": clue_id})
 	hold_requested.emit(clue_id)
 	close()
+
+
+## The red stamp for a closed case: the drawn SOLVED stamp, or a placeholder
+## for "SOLVED?" and "NOT SOLVED".
+func _make_stamp(result: String) -> Control:
+	if result == "SOLVED" or result == "SOLVED?":
+		var tex: Texture2D = STAMP_SOLVED if result == "SOLVED" else STAMP_SOLVED_QUESTION
+		var art := TextureRect.new()
+		art.texture = tex
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+		art.size = tex.get_size() * (0.45 if result == "SOLVED" else 1.6)
+		art.modulate = STAMP_RED
+		return art
+	# shortcut: inked text in a box until the artist draws a NOT SOLVED stamp.
+	var label := Label.new()
+	label.text = result
+	label.add_theme_font_size_override("font_size", 40)
+	label.add_theme_color_override("font_color", Color(0.83, 0.25, 0.24))
+	var box := StyleBoxFlat.new()
+	box.draw_center = false
+	box.border_color = Color(0.83, 0.25, 0.24)
+	box.set_border_width_all(5)
+	box.set_content_margin_all(8)
+	label.add_theme_stylebox_override("normal", box)
+	label.size = label.get_combined_minimum_size()
+	label.set_meta("decor", true)  # slams in at 2.5x over the tabs; layout checks skip it
+	return label
 
 
 ## The stamp slams down, a pen line crosses the case out, then SOLVED appears.
@@ -165,7 +222,7 @@ func _celebrate(case_id: String) -> void:
 		tween.tween_property(line, "size:x", entry.get_content_width(), 0.9).set_ease(Tween.EASE_OUT)
 		tween.tween_callback(func():
 			line.queue_free()
-			entry.text = "[s]%s[/s]  [color=#c22]SOLVED[/color]" % title
+			entry.text = "[s]%s[/s]  [color=#c22]%s[/color]" % [title, GameState.case_results.get(case_id, "SOLVED")]
 			entry.pivot_offset = Vector2(0, entry.size.y / 2)
 			entry.scale = Vector2(1.15, 1.15))
 		tween.tween_property(entry, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_BACK)
@@ -182,11 +239,18 @@ func _switch_tab(tab: Tab) -> void:
 func _rebuild() -> void:
 	_cases_tab.button_pressed = _tab == Tab.CASES
 	_characters_tab.button_pressed = _tab == Tab.CHARACTERS
+	_cases_tab.get_node("Underline").visible = _tab == Tab.CASES
+	_characters_tab.get_node("Underline").visible = _tab == Tab.CHARACTERS
+	_photos_tab.visible = not GameState.photos.is_empty()
+	_photos_tab.button_pressed = _tab == Tab.PHOTOS
+	_photos_tab.get_node("Underline").visible = _tab == Tab.PHOTOS
 	for child in _list.get_children() + _detail.get_children():
 		child.queue_free()
 	_case_entries.clear()
 	if _tab == Tab.CASES:
 		_build_case_list()
+	elif _tab == Tab.PHOTOS:
+		_build_photo_list()
 	else:
 		_build_character_list()
 	if _paged_for != _selected:
@@ -258,7 +322,7 @@ func _build_case_list() -> void:
 		var opened: bool = case_id in GameState.opened_cases
 		var title: String = case_data.get("title", case_id)
 		if case_id in GameState.solved_cases:
-			title = "[s]%s[/s]  [color=#c22]SOLVED[/color]" % title
+			title = "[s]%s[/s]  [color=#c22]%s[/color]" % [title, GameState.case_results.get(case_id, "SOLVED")]
 		_case_entries[case_id] = _add_list_entry(title if opened else "???", opened, case_id)
 	if _selected in GameState.opened_cases:
 		_build_case_page(_selected)
@@ -272,12 +336,7 @@ func _build_case_page(case_id: String) -> void:
 	if case_id in GameState.solved_cases:
 		# Stamped over the end of the title in red ink, so it doesn't push the page down.
 		var title: Control = _detail.get_child(-1)
-		_stamp = TextureRect.new()
-		_stamp.texture = STAMP_SOLVED
-		_stamp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_stamp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
-		_stamp.size = STAMP_SOLVED.get_size() * 0.45
-		_stamp.modulate = STAMP_RED
+		_stamp = _make_stamp(GameState.case_results.get(case_id, "SOLVED"))
 		_stamp.rotation_degrees = -10.0
 		_stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		title.clip_contents = false  # the stamp slams in at 2.5x; don't cut it off
@@ -301,6 +360,7 @@ func _build_case_page(case_id: String) -> void:
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 18)
 	grid.add_theme_constant_override("v_separation", 18)
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_detail.add_child(grid)
 	var found_any := false
 	for clue_id in case_data.get("clues", {}):
@@ -326,6 +386,7 @@ func _build_character_list() -> void:
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 16)
 	grid.add_theme_constant_override("v_separation", 16)
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_list.add_child(grid)
 	for character_id in GameState.characters:
 		var character: Dictionary = GameState.characters[character_id]
@@ -350,6 +411,59 @@ func _build_character_list() -> void:
 		_build_character_page(_selected)
 	else:
 		_add_text("You haven't met anyone yet.")
+
+
+## Camera photos: 9 slots (empty ones show as blank frames); the chosen one large on the right.
+func _build_photo_list() -> void:
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 16)
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_list.add_child(grid)
+	var ids := GameState.photos.map(func(p): return p.id)
+	if _selected not in ids:
+		_selected = ids[-1] if not ids.is_empty() else ""
+	for i in GameState.PHOTO_SLOTS:
+		if i >= GameState.photos.size():
+			var empty := _make_polaroid("", "", RESIDENT_WIDTH, false)
+			empty.disabled = true
+			grid.add_child(empty)
+			continue
+		var photo: Dictionary = GameState.photos[i]
+		var polaroid := _make_polaroid(photo.id, photo.label, RESIDENT_WIDTH)
+		polaroid.pressed.connect(func():
+			_selected = photo.id
+			EventLog.log_event("notebook_page", {"page": photo.id})
+			_rebuild())
+		grid.add_child(polaroid)
+	for photo in GameState.photos:
+		if photo.id == _selected:
+			_build_photo_page(photo)
+			return
+	_add_text("No photos yet. Use the camera!")
+
+
+func _build_photo_page(photo: Dictionary) -> void:
+	var big := Polaroid.new().setup(photo.id, photo.label)
+	big.custom_minimum_size = Vector2(380, 380 / Polaroid.ASPECT)
+	big.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_detail.add_child(big)
+	var where: String = GameState.current_location if photo.location == "" else photo.location
+	_add_text("Taken at the %s, %s." % [where.replace("_", " "), "at night" if photo.night else "by day"])
+	_add_text("%d of %d photo slots used." % [GameState.photos.size(), GameState.PHOTO_SLOTS])
+	# shortcut: throwing photos away frees slots until the office board (storage) is built.
+	var bin := Button.new()
+	bin.theme_type_variation = &"SmallTagButton"
+	bin.text = "Throw away"
+	bin.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	bin.pressed.connect(func():
+		if Audio.try_click(self):
+			EventLog.log_event("photo_removed", {"photo": photo.id})
+			GameState.remove_photo(photo.id)
+			_selected = ""
+			_rebuild())
+	_detail.add_child(bin)
 
 
 func _build_character_page(character_id: String) -> void:
@@ -425,6 +539,7 @@ func _add_list_entry(bbcode: String, enabled: bool, id: String) -> RichTextLabel
 	label.text = bbcode
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
+	label.clip_contents = false  # letters that hang below the line (g, y) poke past the label, still inside the tag
 	button.add_child(label)
 	button.pressed.connect(func():
 		_selected = id

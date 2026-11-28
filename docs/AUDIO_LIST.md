@@ -50,6 +50,7 @@ A missing file is skipped, so the game still runs.
 | `sfx_cat_mew` | Regina's small cat | BigSoundBank #0494 "Little meow of a cat #1", CC0 |
 | `sfx_mara_squeak` | Marwan's maras (the second one higher) | BigSoundBank #1073 "Garden dormouse", CC0, trimmed |
 | `sfx_text_tick` | Soft tick while dialogue types (not on voiced lines) | Made in code for this game |
+| `sfx_camera_shutter` | Taking a photo with the camera | "canon 40D camera shutter" by blukotek (Freesound), Pixabay (#85733), Pixabay Content License |
 
 CC0 means no credit is required, but it's listed here so the team knows where
 each sound came from. Links: https://opengameart.org and https://bigsoundbank.com

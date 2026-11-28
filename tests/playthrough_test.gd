@@ -4,6 +4,9 @@ extends Node
 ##   godot --headless --path . res://tests/playthrough_test.tscn
 ## Exits with code 0 if everything passed, 1 if something failed.
 ##
+## To start at Case 2 through the F12 dev skip (quicker while building Case 2):
+##   godot --headless --path . res://tests/playthrough_test.tscn -- --from=case2
+##
 ## To also save screenshots (needs a display, so not --headless):
 ##   godot --path . res://tests/playthrough_test.tscn -- --screenshots=/some/folder
 
@@ -15,6 +18,7 @@ var failures: Array[String] = []
 ## picks the first option.
 var choice_plan: Array[String] = ["… 75 kg…?"]
 var screenshot_dir := ""
+var from_case2 := false
 var _shots_taken: Array[String] = []
 
 
@@ -22,6 +26,8 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--screenshots="):
 			screenshot_dir = arg.trim_prefix("--screenshots=")
+		elif arg == "--from=case2":
+			from_case2 = true
 	Engine.time_scale = 1.0 if screenshot_dir != "" else 8.0
 	# Real mouse clicks/hover on the window must not reach the game: the test
 	# clicks for itself (push_input still works), and a stray click on someone
@@ -37,7 +43,7 @@ func _ready() -> void:
 	add_child(main)
 	await _play()
 	if failures.is_empty():
-		print("PASS: Case 1 played start to finish")
+		print("PASS: %s played start to finish" % ("Case 2" if from_case2 else "Case 1 and Case 2 so far"))
 	else:
 		for failure in failures:
 			printerr("FAIL: ", failure)
@@ -50,6 +56,17 @@ func _ready() -> void:
 
 
 func _play() -> void:
+	if from_case2:
+		while not main.title_screen.visible:
+			await get_tree().process_frame
+		await _shot("title_skip")
+		main.title_screen.get_node("SkipButton").pressed.emit()  # the title screen's Skip to Case 2
+		_expect("case_01" in GameState.solved_cases and main.hud.is_tool_shown("camera"),
+			"the dev skip finishes Case 1")
+		_expect("park" in GameState.visited_locations, "the dev skip marks Case 1 places as visited")
+		await _settle()
+		await _play_case2()
+		return
 	await _settle()
 	main.options_button.pressed.emit()
 	_expect(main.options.visible, "the gear button opens Options")
@@ -159,8 +176,193 @@ func _play() -> void:
 	await _click("ScarfPigeon")
 	_expect("case_01" in GameState.solved_cases, "the right pigeon solves the case")
 	_expect(main.hud.is_tool_shown("camera"), "Arya's gift unlocks the camera")
-	_expect(EventLog.has_event("camera_opened"), "Arya's gift shows the viewfinder")
+	_expect(EventLog.has_event("camera_opened"), "Arya's gift opens the camera")
 	_expect(not main.hud.is_tool_shown("pigeon"), "only one Jason in the last scene (no HUD companion yet)")
+	await _play_case2()
+
+
+## Case 2, from just after Case 1's SOLVED stamp.
+func _play_case2() -> void:
+	# Calling it a night: walk home on the map; other places say it's too late.
+	_expect(GameState.is_night, "after Case 1 it's night")
+	await get_tree().create_timer(0.5).timeout  # the icon flips over
+	_expect(main.hud.time_icon_art() == "time_night", "the time icon shows the moon")
+	_expect(GameState.current_location == "flower_shop", "Case 2 starts where Case 1 ended")
+	main.map_screen.open()
+	main.map_screen.get_pin("park").pressed.emit()
+	await _settle()
+	_expect(GameState.current_location == "flower_shop", "at night the park is off limits")
+	_expect(EventLog.has_event_with("knot", "too_late_park"), "the park gets its too-late line")
+	await _travel("office")
+	_expect(EventLog.has_event_with("knot", "home_arrive"), "arriving home plays Jason's line")
+	await _shot("office_night")
+	await _click("Bed")
+	_expect(EventLog.has_event_with("knot", "office_bed"), "clicking the bed goes to sleep")
+	_expect(GameState.has_flag("window_note"), "the note says to look out the window")
+	await _click("Bed")
+	_expect(EventLog.has_event_with("knot", "bed_not_now"), "no sleeping again during Case 2")
+	await _click("Window")
+	_expect(GameState.current_location == "office_window", "the player stays at the window after the lines")
+	await _shot("window_closeup")
+	_expect(main.location.step_back(), "a Step back tab shows once the lines are done")
+	await _settle()
+	_expect(GameState.has_flag("saw_arya") and GameState.current_location == "office",
+		"Step back returns to the office")
+	await _shot("office_after_window")
+	await _click("Door")
+	_expect(GameState.current_location == "street" and GameState.has_flag("street_mutter"),
+		"outside, Arya's gone and the Detective wants to head back")
+	await _shot("street_night")
+	await _click("FelixPeek1")
+	_expect(GameState.has_flag("saw_felix_peek"), "Felix ducks when clicked")
+	await _click("FelixPeek2")
+	await _click("TomWindow")
+	_expect(GameState.has_flag("saw_tom") and GameState.has_flag("tom_blinds"), "Tom pulls his blinds")
+	main.map_screen.open()
+	main.map_screen.get_pin("bar").pressed.emit()
+	await _settle()
+	_expect(GameState.current_location == "street", "at night the map only goes to the office")
+	await _click("OfficeDoor")
+	_expect(GameState.has_flag("saw_dog_night") and GameState.has_flag("asked_alex_arya")
+		and GameState.has_flag("alex_left"), "a dog runs past, then Alex asks for help")
+	await _click("OfficeDoor")
+	_expect(GameState.current_location == "office", "after Alex, the door goes back inside")
+	await _click("Bed")
+	_expect(not GameState.is_night and GameState.has_flag("morning"), "back to bed, then it's morning")
+	_expect(GameState.has_flag("letter_waiting"), "in the morning there's a dirty letter")
+	_expect(main.location.get_hotspot("Door").visible, "by day the office door still leads outside")
+	main.map_screen.get_pin("park").pressed.emit()
+	await _settle()
+	_expect(GameState.current_location == "office" and EventLog.has_event_with("knot", "letter_first"),
+		"the letter comes before the town")
+	await _click("Letter")
+	_expect(EventLog.has_event("shake_done"), "the letter gets shaken clean")
+	_expect("case_02" in GameState.opened_cases and "dog_photo_ruined" in GameState.found_clues,
+		"Alex's letter opens Case 2 with the ruined photo")
+	_expect(EventLog.has_event_with("knot", "alex_letter_ps"), "asking Alex about Arya adds a P.S.")
+	_expect(EventLog.has_event_with("knot", "letter_short_legs"), "seeing the dog last night gets a line")
+	_expect(not main.map_screen.visible, "after the letter the town is open: no map pop-up")
+	# Open world: Felix and Arya deny the night, then talk about the dog.
+	await _travel("bar")
+	await _click("FelixSober")
+	_expect(GameState.has_flag("asked_felix_peek"), "Felix denies peeking (only if you saw him)")
+	_expect(GameState.has_flag("felix_window_slip"), "Felix lets slip about the window")
+	await _click("FelixSober")
+	_expect(GameState.has_flag("asked_felix_dog"), "Felix talks about the dog")
+	_expect(not GameState.picked_choices.is_empty(), "picked choices are remembered (greyed out next time)")
+	_expect(main.location.get_hotspot("BartenderDay").visible and not main.location.get_hotspot("Bartender").visible,
+		"by day the bartender gets asked about dogs")
+	var lights: BarLights = main.location.get_node("Lights")
+	for i in 6:
+		lights.toggle(i % 4)
+	_expect(not lights.is_on(2) and lights.is_on(0) and GameState.counters.get("bar_lamp_clicks") == 6, "the bar lamps switch on and off")
+	_expect(EventLog.count_events("bar_lamp") == 6, "fiddling with the lamps is counted (the bartender says something)")
+	await _shot("bar_lights")
+	await _travel("flower_shop")
+	_expect(not main.location.get_hotspot("Pigeon").visible, "Jason isn't left behind at the flower shop")
+	await _click("Arya")
+	_expect(GameState.has_flag("asked_arya_night"), "Arya denies being out last night")
+	await _click("Arya")
+	_expect(GameState.has_flag("dog_detail_1"), "Arya gives a detail about the dog")
+	await _travel("alex_house")
+	await _click("Alex")
+	_expect(GameState.has_flag("dog_detail_3"), "Alex describes their dog at home")
+	await _travel("park")
+	_expect(GameState.has_flag("dog_hunt"), "Jason asks which one's Alex's dog")
+	await _shot("park_case2")
+	await _click("Tom")
+	_expect(EventLog.has_event_with("knot", "tom_peeping"), "Tom remembers the peeping Tom")
+	await _click("Walker1")
+	_expect(GameState.has_flag("dog_detail_2"), "Regina gives a detail about the dog")
+	# The camera: snap the dachshund, then fill the notebook's 9 photo slots.
+	var cam: CameraScreen = main.camera_screen
+	main.open_camera()
+	_expect(cam.visible and not main.hud.visible, "the camera opens over the scene (HUD hidden)")
+	cam.set_zoom(3.0)
+	cam.aim_at(main.location.get_hotspot("AlexDog").get_global_rect().get_center())
+	await get_tree().process_frame
+	await cam.snap()
+	_expect(GameState.photos.size() == 1 and "AlexDog" in GameState.photos[0].subjects and GameState.photos[0].label == "Park · day", "a photo of the dog, captioned with place and time")
+	_expect(GameState.photos[0].subjects[0] == "AlexDog" and GameState.has_flag("photo_park_alexdog"), "what you aim at is the main subject")
+	if screenshot_dir != "":
+		await get_tree().create_timer(0.5).timeout  # let the flash fade
+	await _shot("camera")
+	cam.set_zoom(3.0)
+	await get_tree().process_frame
+	_expect(is_equal_approx(main.location_layer.scale.x, 3.0), "zooming in scales the scene")
+	while not cam.is_full():
+		await cam.snap()
+	_expect(GameState.photos.size() == GameState.PHOTO_SLOTS and cam._shutter.disabled, "9 photos fill the notebook; the shutter greys out")
+	cam.close()
+	_expect(main.hud.visible and main.location_layer.scale == Vector2.ONE, "closing the camera puts the scene back")
+	main.notebook.open()
+	await get_tree().process_frame
+	main.notebook._switch_tab(Notebook.Tab.PHOTOS)
+	await get_tree().process_frame
+	_expect(main.notebook._photos_tab.visible, "the Photos tab shows once there are photos")
+	GameState.remove_photo(GameState.photos[0].id)
+	_expect(GameState.photos.size() == GameState.PHOTO_SLOTS - 1 and not cam.is_full(), "throwing a photo away frees a slot")
+	_expect(GameState.photos.all(func(p): return p.subjects.size() > 0), "photos remember who's in them")
+	await _shot("notebook_photos")
+	main.notebook.close()
+	await _settle()
+	await _click("AlexDog")
+	_expect(GameState.has_flag("tracked_alex_dog"), "picking Alex's dog sends Jason after it")
+	_expect(EventLog.has_event_with("knot", "pick_alex_dog_legs"), "seeing the dog last night pays off")
+	_expect(main.hud.is_tool_shown("poop_gps"), "the poop GPS appears")
+	_expect(main.map_screen.trail_stops() == ["park", "street"], "the poop trail leads to the street")
+	main.map_screen.open()
+	await get_tree().create_timer(1.2).timeout  # let the new leg grow in
+	await _shot("map_trail")
+	main.map_screen.close()
+	await _travel("street")
+	_expect(not main.location.get_hotspot("FelixPeek1").visible and main.location.get_hotspot("TomBlinds").visible,
+		"by day the street is quiet")
+	await _shot("street_day")
+	_expect(main.location.get_hotspot("TrailAnimal").art_id == "alex_dog", "the picked animal hides by the bins")
+	await _click("TrailAnimal")
+	_expect(GameState.has_flag("trail_at_bar"), "it bolts, and the trail grows to the bar")
+	await _click("OfficeDoor")
+	_expect(GameState.current_location == "office" and not GameState.has_flag("go_to_bed"),
+		"by day the street door goes back inside without bedtime")
+	await _travel("bar")
+	_expect(EventLog.has_event_with("knot", "bar_felix_hat"), "Felix sticks to the hat")
+	_expect(main.location.get_hotspot("TrailAnimal").art_id == "alex_dog", "the picked animal hides at the bar")
+	await _click("TrailAnimal")
+	_expect(GameState.has_flag("trail_at_plaza"), "it bolts, and the trail grows to the plaza")
+	await _travel("plaza")
+	var hopper: Hotspot = main.location.get_hotspot("TrailAnimal")
+	var start_spot := hopper.position
+	await _click("TrailAnimal")
+	await get_tree().create_timer(0.5).timeout
+	_expect(not GameState.has_flag("caught") and hopper.position != start_spot, "the first click makes it jump")
+	await _shot("plaza_catch")
+	await _click("TrailAnimal")
+	await get_tree().create_timer(0.5).timeout
+	await _click("TrailAnimal")
+	_expect(GameState.has_flag("caught"), "caught it in the plaza crowd")
+	_expect(main.map_screen.trail_stops().size() == 5, "the trail ends at Alex's house")
+	await _travel("alex_house")
+	_expect(GameState.has_flag("case2_solved") and GameState.has_flag("jason_hat"), "Alex's dog solves the case and Jason gets a hat")
+	_expect(GameState.case_results.get("case_02") == "SOLVED", "the right dog gets the SOLVED stamp")
+	# The other endings, straight from the story (no replaying the trail).
+	for ending in [["kazama", "SOLVED?", "jason_hat_wacky"], ["kangaroos", "SOLVED?", "jason_hat_wacky"], ["cat_1", "NOT SOLVED", ""]]:
+		GameState.solved_cases.erase("case_02")
+		for flag in ["tracked_alex_dog", "tracked_kazama", "tracked_kangaroos", "tracked_cat_1", "case2_done", "jason_hat_wacky"]:
+			GameState.flags.erase(flag)
+		GameState.set_flag("tracked_" + ending[0])
+		Story.run("alex_house_ending")
+		await _settle()
+		_expect(GameState.case_results.get("case_02") == ending[1], "giving Alex %s gets %s" % [ending[0], ending[1]])
+		_expect(ending[2] == "" or GameState.has_flag(ending[2]), "%s gets the wacky hat" % ending[0])
+	_expect(GameState.has_flag("gave_kazama") and GameState.has_flag("gave_kangaroos"), "Kazama and the kangaroos set up the next letters")
+	main.map_screen.get_pin("park").pressed.emit()
+	await _settle()
+	_expect(GameState.current_location == "alex_house" and EventLog.has_event_with("knot", "go_office_first"),
+		"after the ending, the office comes first")
+	await _travel("office")
+	_expect(main.location.get_hotspot("PigeonCigar") == null and main.location.get_hotspot("Pigeon") == null,
+		"Jason isn't a clickable in the office (he's with you)")
 	_expect(EventLog.has_event("game_end"), "the game reaches the end screen")
 
 
@@ -180,12 +382,27 @@ func _settle() -> void:
 			await _check_layout("card " + main.card_screen.get_node("%Art").art_id)
 			await _shot("card_" + main.card_screen.get_node("%Art").art_id)
 			main.card_screen.press()
-		elif main.viewfinder.visible:
-			await _check_layout("viewfinder")
+		elif main.shake_screen.visible:
+			await _check_layout("hold and shake")
+			await _shot("shake")
+			# A real shake: hold the button, move left and right.
+			var press := InputEventMouseButton.new()
+			press.button_index = MOUSE_BUTTON_LEFT
+			press.pressed = true
+			main.shake_screen._gui_input(press)
+			for dx in [90.0, -90.0, 90.0, -90.0]:
+				var move := InputEventMouseMotion.new()
+				move.relative = Vector2(dx, 0)
+				main.shake_screen._gui_input(move)
+			# (This branch repeats while the clean letter fades out, so the count keeps growing.)
+			_expect(main.shake_screen._shakes >= 3, "shaking left and right knocks the poop off")
+			main.shake_screen.finish()
+		elif main.camera_screen.visible:
+			await _check_layout("camera")
 			if screenshot_dir != "":
 				await get_tree().create_timer(1.0).timeout  # let it fade in
 			await _shot("viewfinder")
-			main.viewfinder.close()
+			main.camera_screen.close()
 		elif main.notebook.visible:
 			await _check_layout("notebook")
 			if screenshot_dir != "":
@@ -341,7 +558,7 @@ func _check_layout(where: String) -> void:
 	var texts: Array[Control] = []
 	for node in main.find_children("*", "Control", true, false):
 		var control := node as Control
-		if not control.is_visible_in_tree() or _layer_index(control) < top:
+		if not control.is_visible_in_tree() or _layer_index(control) < top or control.has_meta("decor"):
 			continue
 		if control is BaseButton:
 			buttons.append(control)
@@ -371,6 +588,10 @@ func _pick_choice(options: Array[String]) -> int:
 	for i in options.size():
 		if options[i] in choice_plan:
 			choice_plan.erase(options[i])
+			return i
+	# Otherwise the first option not asked yet (greyed-out ones come last), like a player would.
+	for i in options.size():
+		if i >= Story.choices_picked_before.size() or not Story.choices_picked_before[i]:
 			return i
 	return 0
 

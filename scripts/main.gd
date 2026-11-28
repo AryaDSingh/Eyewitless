@@ -4,6 +4,9 @@ extends Control
 
 const LOCATIONS := {
 	"office": "res://scenes/locations/office.tscn",
+	"office_window": "res://scenes/locations/office_window.tscn",
+	"street": "res://scenes/locations/street.tscn",
+	"alex_house": "res://scenes/locations/alex_house.tscn",
 	"flower_shop": "res://scenes/locations/flower_shop.tscn",
 	"park": "res://scenes/locations/park.tscn",
 	"bar": "res://scenes/locations/bar.tscn",
@@ -33,7 +36,8 @@ var location: Location
 @onready var title_screen: TitleScreen = %TitleScreen
 @onready var options_button: Button = %OptionsButton
 var options := OptionsPanel.new()
-var viewfinder := Viewfinder.new()
+var shake_screen := ShakeScreen.new()
+var camera_screen := CameraScreen.new()
 
 
 func _ready() -> void:
@@ -65,17 +69,23 @@ func _ready() -> void:
 	options_button.pressed.connect(func():
 		if Audio.try_click(options_button):
 			options.open())
-	add_child(viewfinder)
+	add_child(shake_screen)
+	camera_screen.location_layer = location_layer
+	camera_screen.location_getter = func(): return location
+	add_child(camera_screen)
 	add_child(options)  # last, so it's on top of everything
 	title_screen.settings_pressed.connect(options.open)
+	title_screen.skip_pressed.connect(dev_skip_case1)
 	if autostart:
 		await title_screen.open()
+		if _dev_skipped:
+			return
 		go_to(START_LOCATION)
 		Story.run(START_KNOT)
 
 
 func _process(delta: float) -> void:
-	var free := not Story.is_running and not notebook.visible and not map_screen.visible 			and not card_screen.visible and not title_screen.visible and not options.visible and not viewfinder.visible and location != null
+	var free := not Story.is_running and not notebook.visible and not map_screen.visible 			and not card_screen.visible and not title_screen.visible and not options.visible and not shake_screen.visible and not camera_screen.visible and location != null
 	if nudge_after <= 0 or not free:
 		return
 	_idle += delta
@@ -86,8 +96,78 @@ func _process(delta: float) -> void:
 
 
 func travel_to(location_id: String) -> void:
+	# Close-ups (the office window) go back the way they came, so their step-back
+	# knot still runs. At night that's the office, the only place to go anyway.
+	if location and location.step_back_knot != "":
+		Story.run(location.step_back_knot)
+		return
+	# Case 2 morning: read Alex's letter before going out.
+	if GameState.has_flag("morning") and not GameState.has_flag("letter_read") and location_id != GameState.current_location:
+		Story.run("letter_first")
+		return
+	# At night (Case 2) the only place to go is the office.
+	if GameState.is_night and location_id != "office":
+		if location_id != GameState.current_location:
+			var knot := "too_late_" + location_id
+			Story.run(knot if Story.knots.has(knot) else "too_late")
+		return
+	# After Case 2's ending, close the case at the office first.
+	if GameState.has_flag("case2_done") and location_id != "office" and location_id != GameState.current_location:
+		Story.run("go_office_first")
+		return
 	EventLog.log_event("travel", {"from": GameState.current_location, "to": location_id})
 	go_to(location_id)
+
+
+# --- Dev menu (F12): skip ahead while building. Only when run with the Godot
+# editor binary (editor, or the PowerShell command), never in exported builds.
+
+var _dev_skipped := false
+var _dev_menu: PopupMenu
+
+
+func _open_dev_menu() -> void:
+	if _dev_menu == null:
+		_dev_menu = PopupMenu.new()
+		_dev_menu.add_item("Skip to end of Case 1", 0)
+		_dev_menu.id_pressed.connect(_on_dev_menu)
+		add_child(_dev_menu)
+	_dev_menu.popup_centered()
+
+
+func _on_dev_menu(id: int) -> void:
+	if id == 0:
+		dev_skip_case1()
+
+
+## Jumps to just after Case 1's SOLVED stamp, where Case 2 starts.
+func dev_skip_case1() -> void:
+	if Story.is_running:
+		push_warning("Dev skip: wait until the dialogue ends, or use it on the title screen.")
+		return
+	EventLog.log_event("dev_skip", {"to": "case2_start"})
+	if title_screen.visible:
+		_dev_skipped = true
+		title_screen.start()
+	# shortcut: sets Case 1's results directly, without its notebook notes; add notes if Case 2 needs them.
+	GameState.open_case("case_01")
+	for clue_id in GameState.cases["case_01"].get("clues", {}):
+		GameState.add_clue(clue_id)
+	for character_id in ["arya", "alex", "felix", "regina", "marwan", "pigeon"]:
+		GameState.meet(character_id)
+	for flag in ["met_arya", "find_arya", "find_alex", "alex_done", "felix_met", "pond_lead",
+			"saw_ducks", "got_pigeon_photo", "been_plaza", "pigeon_caught"]:
+		GameState.set_flag(flag)
+	for location_id in ["flower_shop", "park", "bar", "pond", "plaza"]:
+		GameState.unlock_location(location_id)
+		if location_id not in GameState.visited_locations:
+			GameState.visited_locations.append(location_id)  # no red "new" circles on the map
+	GameState.solve_case("case_01")
+	notebook.mark_celebrated("case_01")
+	for tool_name in ["notebook", "map", "camera"]:
+		show_tool(tool_name)
+	go_to("flower_shop")
+	Story.run("case2_start")
 
 
 func _on_hotspot_clicked(hotspot: Hotspot) -> void:
@@ -119,16 +199,32 @@ func _on_map_pressed() -> void:
 
 
 func _on_camera_pressed() -> void:
-	# shortcut: the camera does nothing yet; it gets its own system in Case 2.
 	EventLog.log_event("camera_pressed")
-	hud.wiggle("camera")
+	if Story.is_running or location == null:
+		return
+	open_camera()
 
 
-## Looks through the camera until the player lowers it.
-func look_through_camera() -> void:
+## The camera (Ruby's viewfinder). The HUD hides while you look through it.
+func open_camera() -> void:
 	dialogue_box.hide()
-	viewfinder.open()
-	await viewfinder.closed
+	hud.hide()
+	options_button.hide()  # or it ends up in the photos
+	camera_screen.open()
+	await camera_screen.closed
+	hud.show()
+	options_button.show()
+
+
+## Hold and shake a dirty letter clean (`~ shake <art>`).
+func shake_clean(letter_art: String) -> void:
+	dialogue_box.hide()
+	await shake_screen.open(letter_art)
+
+
+## `~ viewfinder` (Arya's gift in Case 1): the real camera, until the player closes it.
+func look_through_camera() -> void:
+	await open_camera()
 
 
 func _on_story_started() -> void:
@@ -161,12 +257,21 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			map_screen.close()
 		elif notebook.visible and not Story.is_running:
 			notebook.close()
+		elif location and not card_screen.visible:
+			location.step_back()
+	elif OS.has_feature("editor") and event is InputEventKey and event.pressed and not event.echo \
+			and event.keycode == KEY_F12:
+		_open_dev_menu()
 
 
 # --- Called by the Story runner -------------------------------------------
 
 func show_line(speaker: String, text: String, choices: Array[String]) -> int:
 	return await dialogue_box.show_line(speaker, text, choices)
+
+
+func hide_dialogue() -> void:
+	dialogue_box.hide()
 
 
 func show_card(art_id: String, text: String, button_text: String, options := "") -> void:
@@ -218,6 +323,15 @@ func hold_photo(clue_id: String) -> void:
 		return
 	var clue := GameState.get_clue(clue_id)
 	hud.hold_photo(clue.get("image", clue_id), "Find this!")
+
+
+## `~ hop <Hotspot>`: it jumps to its next hop spot (the plaza catch).
+func hop_hotspot(hotspot_name: String) -> void:
+	var hotspot := location.get_hotspot(hotspot_name) if location else null
+	if hotspot == null:
+		push_error("No hotspot called '%s' here" % hotspot_name)
+		return
+	hotspot.hop_next()
 
 
 func show_bubble(hotspot_name: String, text: String) -> void:

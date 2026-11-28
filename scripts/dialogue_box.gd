@@ -77,7 +77,7 @@ func show_line(speaker: String, text: String, choices: Array[String]) -> int:
 	_layout("no_portrait" if no_portrait else "default", not choices.is_empty())
 	_name.text = character.get("name", speaker)
 	_name.visible = speaker != ""
-	_portrait.art_id = character.get("portrait", "portrait_" + speaker.to_lower())
+	_portrait.art_id = GameState.portrait_for(speaker) if not character.is_empty() else "portrait_" + speaker.to_lower()
 	_text.text = text
 	_text.visible_ratio = 0.0
 	_choice_texts = choices
@@ -167,6 +167,8 @@ func _on_typing_finished() -> void:
 		button.text = _choice_texts[i]
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.pressed.connect(_on_choice_pressed.bind(i))
+		if i < Story.choices_picked_before.size() and Story.choices_picked_before[i]:
+			button.modulate = Color(1, 1, 1, 0.5)  # asked before: faded ink, still clickable
 		_choices.add_child(button)
 	if not _choice_texts.is_empty():
 		(_choices.get_child(0) as Button).grab_focus.call_deferred()

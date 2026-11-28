@@ -1,0 +1,40 @@
+{"event":"session_start","platform":"Web","t":0.0}
+{"event":"map_log_started","t":139.3}
+{"event":"test_start","p2b_poops":2,"player":"0.1","question_timeout_s":120,"show":"both","t":146.11,"time_detail":"exact","trail_length":"all stops","trails_start":"off"}
+{"event":"question_shown","q":"p1a","t":153.35}
+{"event":"question_timeout","q":"p1a","seconds":120.0,"t":273.35}
+{"event":"question_shown","q":"p1b","t":273.36}
+{"event":"param_changed","param":"show","t":289.95,"value":"log only"}
+{"event":"param_changed","param":"show","t":291.61,"value":"trail only"}
+{"event":"param_changed","param":"show","t":295.11,"value":"log only"}
+{"event":"param_changed","param":"time_detail","t":302.52,"value":"rough"}
+{"event":"param_changed","param":"trail_length","t":307.6,"value":"last 3 stops"}
+{"event":"param_changed","param":"p2b_poops","t":316.11,"value":"1"}
+{"event":"question_timeout","q":"p1b","seconds":120.0,"t":393.35}
+{"event":"question_shown","q":"p1c","t":393.36}
+{"event":"everyone_toggled","on":true,"q":"p1c","t":404.48}
+{"event":"everyone_toggled","on":false,"q":"p1c","t":406.58}
+{"answer":"Alex, Mail Carrier","clicks":0,"correct":true,"event":"answer","q":"p1c","seconds":21.6,"t":414.93,"tags":"","toggles":2}
+{"event":"question_shown","q":"p1d","t":414.94}
+{"answer":"Office","clicks":0,"correct":true,"event":"answer","q":"p1d","seconds":11.6,"t":426.53,"tags":"","toggles":0}
+{"event":"question_shown","q":"p1e","t":426.54}
+{"event":"everyone_toggled","on":true,"q":"p1e","t":442.7}
+{"event":"everyone_toggled","on":false,"q":"p1e","t":443.11}
+{"event":"everyone_toggled","on":true,"q":"p1e","t":443.62}
+{"event":"log_entry_clicked","t":453.34,"who":"Mail Carrier"}
+{"event":"trail_toggled","from":"log","on":true,"q":"p1e","t":453.34,"who":"Mail Carrier"}
+{"answer":"Can't tell","clicks":1,"correct":true,"event":"answer","q":"p1e","seconds":35.3,"t":461.85,"tags":"","toggles":3}
+{"event":"question_shown","q":"p2a","t":461.85}
+{"event":"tagged","q":"p2a","t":467.42,"time":"12:00","who":"Florist"}
+{"event":"wait_pressed","q":"p2a","t":471.48,"to":"16:00"}
+{"event":"log_entry_clicked","t":494.34,"who":"Florist"}
+{"event":"trail_toggled","from":"log","on":true,"q":"p2a","t":494.34,"who":"Florist"}
+{"event":"log_entry_clicked","t":495.82,"who":"Florist"}
+{"event":"log_entry_clicked","t":498.0,"who":"Florist"}
+{"answer":"Flower Shop","best_tags":true,"clicks":3,"correct":true,"event":"answer","q":"p2a","seconds":41.8,"t":503.6,"tags":"Florist","toggles":0}
+{"event":"question_shown","q":"p2b","t":503.6}
+{"event":"tagged","q":"p2b","t":509.69,"time":"12:00","who":"Alex"}
+{"event":"wait_pressed","q":"p2b","t":512.83,"to":"20:00"}
+{"answer":"Alex","best_tags":false,"clicks":0,"correct":false,"event":"answer","q":"p2b","seconds":21.1,"t":524.66,"tags":"Alex","toggles":0}
+{"event":"ease_rating","t":527.62,"value":3}
+{"event":"test_end","of":7,"score":4,"t":527.62}

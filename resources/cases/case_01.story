@@ -78,6 +78,7 @@ Arya_mad: Talk with Alex; I think they are walking their dogs at the park.
 ~ set find_alex
 
 === arya_talk
+~ if find_dog -> arya_day
 ~ if alex_done -> arya_felix
 Arya: Talk with Alex; I think they are walking their dogs at the park.
 
@@ -90,6 +91,7 @@ Arya: Find that pigeon!
 # scenes/locations/park.tscn.
 
 === regina_talk
+~ if find_dog -> regina_day
 ~ meet regina
 Detective: Are you Alex?
 ~ bubble Walker1 | NO!
@@ -100,6 +102,7 @@ Detective: Are you Alex?
 === regina_done
 
 === marwan_talk
+~ if find_dog -> marwan_day
 ~ meet marwan
 Detective: Are you Alex?
 Marwan: No! I'm Marwan; these are my capybaras!
@@ -134,6 +137,7 @@ Alex: If it's 11 am, probably getting drunk at the bar!
 # --- Scenes 10-14: the bar, Felix --------------------------------------------
 
 === felix_talk
+~ if find_dog -> felix_day
 ~ if got_pigeon_photo -> felix_after
 ~ if saw_ducks -> felix_ducks
 ~ if pond_lead -> felix_reminder
@@ -201,6 +205,7 @@ Felix: The real ones are in the plaza!
 # notebook and holds it up; nothing here tells them to.
 
 === plaza_enter
+~ if trail_at_plaza -> plaza_trail
 ~ if pigeon_caught -> plaza_done
 ~ set been_plaza
 ~ sfx sfx_pigeon_wings
@@ -262,7 +267,8 @@ Pigeon: My name is Jason. Jason Lee Elliott.
 ~ case_solve case_01
 # Opening the solved case plays the stamp and crossing-out (scripts/notebook.gd).
 ~ notebook case_01
-~ end_game
+# Case 2 carries on from here (resources/cases/case_02.story).
+-> case2_start
 
 
 # --- Nudges: the Detective thinks out loud when the player is stuck ---------
@@ -270,6 +276,16 @@ Pigeon: My name is Jason. Jason Lee Elliott.
 # Each step gets a vague thought first, then a clearer one; then nothing more.
 
 === nudge
+~ if find_dog -> nudge_none
+~ if letter_read -> nudge_none
+~ if letter_waiting -> nudge_letter
+~ if morning -> nudge_none
+~ if alex_left -> nudge_inside
+~ if street_mutter -> nudge_street_door
+~ if saw_arya -> nudge_door
+~ if window_note -> nudge_window
+~ if go_home -> nudge_home
+~ if go_to_bed -> nudge_bed
 ~ if pigeon_caught -> nudge_none
 ~ if been_plaza -> nudge_compare
 ~ if got_pigeon_photo -> nudge_plaza

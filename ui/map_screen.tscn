@@ -76,6 +76,28 @@ script = ExtResource("3_pin")
 location_id = "office"
 building = Rect2(420, 215, 230, 170)
 
+[node name="Street" type="Button" parent="Pins"]
+layout_mode = 0
+offset_left = 380.0
+offset_top = 595.0
+offset_right = 580.0
+offset_bottom = 655.0
+text = "Street"
+script = ExtResource("3_pin")
+location_id = "street"
+building = Rect2(340, 600, 280, 45)
+
+[node name="AlexHouse" type="Button" parent="Pins"]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 735.0
+offset_right = 360.0
+offset_bottom = 795.0
+text = "Alex's House"
+script = ExtResource("3_pin")
+location_id = "alex_house"
+building = Rect2(150, 530, 260, 195)
+
 [node name="FlowerShop" type="Button" parent="Pins"]
 layout_mode = 0
 offset_left = 507.0

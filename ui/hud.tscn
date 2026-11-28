@@ -47,6 +47,14 @@ layout_mode = 2
 tooltip_text = "Camera"
 icon_alignment = 1
 
+[node name="PoopGpsButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(130, 130)
+layout_mode = 2
+tooltip_text = "Poop GPS"
+icon_alignment = 1
+
 [node name="Companion" type="Control" parent="."]
 unique_name_in_owner = true
 visible = false
@@ -91,9 +99,26 @@ anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -244.0
-offset_top = 24.0
+offset_top = 124.0
 offset_right = -24.0
-offset_bottom = 281.0
+offset_bottom = 381.0
 grow_horizontal = 0
 rotation = 0.04
 script = ExtResource("3_polaroid")
+
+[node name="TimeOfDay" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -110.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = 110.0
+grow_horizontal = 0
+pivot_offset = Vector2(48, 48)
+tooltip_text = "Day"
+script = ExtResource("2_art")
+art_id = "time_day"
+placeholder_color = Color(0.93, 0.88, 0.62, 1)

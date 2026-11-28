@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/location.gd" id="1_location"]
 [ext_resource type="Script" path="res://scripts/placeholder_art.gd" id="2_art"]
 [ext_resource type="Script" path="res://scripts/hotspot.gd" id="3_hotspot"]
+[ext_resource type="Script" path="res://scripts/bar_lights.gd" id="9_lights"]
 
 [node name="Bar" type="Control"]
 layout_mode = 3
@@ -14,6 +15,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_location")
 location_id = "bar"
+on_enter_knot = "bar_enter"
 display_name = "Bar"
 ambience = "amb_bar"
 
@@ -74,6 +76,21 @@ art_id = "townie_bartender"
 placeholder_color = Color(0.75, 0.7, 0.85, 1)
 ask = "Seen any pigeons?|…In your soup?|What's good here?|Is he always like this?"
 bubble = "Only in my soup.|Kidding. It's chicken. Probably.|The door.|Only when he's awake."
+hide_if_flag = "find_dog"
+metadata/parallax = 24.0
+
+[node name="BartenderDay" type="Control" parent="."]
+layout_mode = 0
+offset_left = 480.0
+offset_top = 250.0
+offset_right = 720.0
+offset_bottom = 810.0
+script = ExtResource("3_hotspot")
+art_id = "townie_bartender"
+placeholder_color = Color(0.75, 0.7, 0.85, 1)
+ask = "Seen any dogs?|…In your soup?|What's good here?|Is he always like this?"
+bubble = "Only in my soup. Again.|Kidding. Still chicken. Probably.|Still the door.|He came in at dawn. Wouldn't say from where."
+show_if_flag = "find_dog"
 metadata/parallax = 24.0
 
 [node name="Counter" type="Control" parent="."]
@@ -148,3 +165,58 @@ placeholder_color = Color(0.86, 0.68, 0.72, 1)
 knot = "felix_talk"
 show_if_flag = "saw_ducks"
 metadata/parallax = 70.0
+
+[node name="Dennis" type="Control" parent="."]
+layout_mode = 0
+offset_left = 90.0
+offset_top = 440.0
+offset_right = 374.3
+offset_bottom = 1000.0
+script = ExtResource("3_hotspot")
+art_id = "townie_bar_drunk_guy"
+bubble = "Dennis. *hic* Dog? I've seen three of you today, Detective."
+show_if_flag = "find_dog"
+metadata/parallax = 60.0
+
+[node name="Da" type="Control" parent="."]
+layout_mode = 0
+offset_left = 330.0
+offset_top = 860.0
+offset_right = 940.0
+offset_bottom = 1070.0
+script = ExtResource("3_hotspot")
+art_id = "townie_bar_drunk_floor"
+bubble = "Zzz… Da's not in… five more minutes, Mum."
+show_if_flag = "find_dog"
+metadata/parallax = 60.0
+
+[node name="TrailAnimal" type="Control" parent="."]
+layout_mode = 0
+offset_left = 870.0
+offset_top = 860.0
+offset_right = 1040.0
+offset_bottom = 980.0
+script = ExtResource("3_hotspot")
+placeholder_color = Color(0.8, 0.72, 0.6, 1)
+knot = "trail_bar_animal"
+show_if_flag = "trail_at_bar"
+hide_if_flag = "trail_bar_done"
+run_off_flag = "trail_bar_bolt"
+art_from_tracked = true
+metadata/parallax = 60.0
+
+[node name="Dancer" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1600.0
+offset_top = 380.0
+offset_right = 1880.0
+offset_bottom = 830.0
+script = ExtResource("3_hotspot")
+art_id = "townie_bar_dancer"
+placeholder_color = Color(0.8, 0.8, 0.8, 1)
+bubble = "*dances to music nobody else can hear*"
+show_if_flag = "find_dog"
+metadata/parallax = 24.0
+
+[node name="Lights" type="Node2D" parent="."]
+script = ExtResource("9_lights")

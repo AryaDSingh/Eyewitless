@@ -6,7 +6,17 @@ extends Control
 
 signal travel_requested(location_id: String)
 
+## The poop trail's stops in order; each shows once its trail_<place> flag is set.
+const TRAIL := ["park", "street", "bar", "plaza", "alex_house"]
+const POOP := Color(0.45, 0.28, 0.1)
+const FOOTPRINT := preload("res://art/ui/map_footprint.png")
+const MARKER := preload("res://art/ui/map_poop_marker.png")
+
 var _opened_at := 0.0
+var _trail := Control.new()
+var _trail_seen := 0  # stops already drawn; a new one grows in when the map opens
+var _grow := 1.0  # 0..1 while the newest leg of the trail draws itself
+var _time := 0.0
 
 @onready var _pins: Control = %Pins
 @onready var _close_button: Button = %CloseButton
@@ -28,11 +38,22 @@ func _ready() -> void:
 	_close_button.pressed.connect(close)
 	for pin in get_pins():
 		pin.pressed.connect(_on_pin_pressed.bind(pin))
+	# Over the map drawing, under the labels.
+	_trail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_trail.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_trail.draw.connect(_draw_trail)
+	add_child(_trail)
+	move_child(_trail, _pins.get_index())
 
 
 func open() -> void:
 	refresh()
 	show()
+	var stops := trail_stops()
+	if stops.size() > _trail_seen and _trail_seen > 0:
+		_grow = 0.0
+		create_tween().tween_property(self, "_grow", 1.0, 0.9).set_ease(Tween.EASE_OUT)
+	_trail_seen = stops.size()
 	Audio.play_sfx("sfx_paper_unroll")
 	_opened_at = EventLog.elapsed_seconds()
 	EventLog.log_event("map_opened", {"location": GameState.current_location})
@@ -43,6 +64,58 @@ func close() -> void:
 		return
 	hide()
 	EventLog.log_event("map_closed", {"seconds": snappedf(EventLog.elapsed_seconds() - _opened_at, 0.1)})
+
+
+func _process(delta: float) -> void:
+	if visible and not trail_stops().is_empty():
+		_time += delta
+		_trail.queue_redraw()
+
+
+## The places the poop trail has reached so far (Case 2).
+func trail_stops() -> Array[String]:
+	var stops: Array[String] = []
+	for place in TRAIL:
+		if GameState.has_flag("trail_" + place):
+			stops.append(place)
+	return stops
+
+
+func _stop_point(place: String) -> Vector2:
+	var pin := get_pin(place)
+	return pin.building.get_center() if pin and pin.building.has_area() else Vector2.ZERO
+
+
+## Paw prints along a slightly curved path between the stops, a poop at each, and
+## the newest one pulsing (Ruby's Poop GPS art).
+func _draw_trail() -> void:
+	var stops := trail_stops()
+	for n in range(1, stops.size()):
+		var a := _stop_point(stops[n - 1])
+		var b := _stop_point(stops[n])
+		var mid := (a + b) / 2 + (b - a).orthogonal().normalized() * 40
+		var steps := maxi(int(a.distance_to(b) / 26), 2)
+		var shown := 1.0 if n < stops.size() - 1 else _grow
+		for s in int(steps * shown) + 1:
+			var t := float(s) / steps
+			var p := a.lerp(mid, t).lerp(mid.lerp(b, t), t)
+			var ahead := a.lerp(mid, t + 0.01).lerp(mid.lerp(b, t + 0.01), t + 0.01)
+			var angle := (ahead - p).angle() + PI / 2  # the prints point the way it ran
+			var side := (ahead - p).orthogonal().normalized() * (6.0 if s % 2 == 0 else -6.0)
+			_trail.draw_set_transform(p + side, angle, Vector2.ONE * 0.5)
+			_trail.draw_texture(FOOTPRINT, -FOOTPRINT.get_size() / 2)
+			_trail.draw_set_transform(Vector2.ZERO)
+	for n in stops.size():
+		var last := n == stops.size() - 1
+		if last and _grow < 1.0:
+			continue
+		var p := _stop_point(stops[n])
+		var s := 1.6
+		if last:
+			s += 0.25 * sin(_time * 4.0)
+			_trail.draw_arc(p, 30 + 6 * sin(_time * 4.0), 0, TAU, 32, Color(POOP, 0.6), 3)
+		var marker := MARKER.get_size() * s * 0.7
+		_trail.draw_texture_rect(MARKER, Rect2(p - marker / 2, marker), false)
 
 
 func get_pins() -> Array[MapPin]:
