@@ -53,7 +53,7 @@ const SCENES := {
 		# Chance of each band (the rest stand on the near ground). Animals never go on the hills.
 		"band_share": {"hills": 0.25, "middle": 0.25},
 		"target_band_share": {"hills": 0.25, "middle": 0.25},
-		"targets": ["res://art/alex_standing.png"],
+		"targets": ["people/alex_dogs"],  # Samantha's "Alex in park": tangled in the dogs' leads
 		"lookalikes": ["people/tree_climber", "people/phone_guy", "people/face_cover", "people/overalls_guy"],
 		"fillers": ["people/hoo_la_la", "people/rafael", "people/samantha_triplets", "people/marwan_kangaroos",
 			"people/amy_kazama", "people/old_justin", "people/marcus", "people/skirt_woman", "res://art/townie_dog_walker_1.png"],
@@ -77,9 +77,11 @@ const SCENES := {
 			"human": 400.0,
 			"far": 0.95,
 			"near": 1.12,
-			"bands": {"middle": {"x": Vector2(0, 1920), "y": Vector2(645, 800), "scale": Vector2(0.55, 0.65), "least": Vector2(55, 45)}},
+			# hills: only Alex goes there (band_share has no hills), so some finds have him far away.
+			"bands": {"middle": {"x": Vector2(0, 1920), "y": Vector2(645, 800), "scale": Vector2(0.55, 0.65), "least": Vector2(55, 45)},
+				"hills": {"x": Vector2(260, 1450), "y": Vector2(420, 650), "scale": Vector2(0.16, 0.25), "least": Vector2(45, 35)}},
 			"band_share": {"middle": 0.4},
-			"target_band_share": {"middle": 0.35},
+			"target_band_share": {"middle": 0.3, "hills": 0.2},
 			"spread": 160.0,
 			"animal_count": 5,  # two of them on the dog walker's leashes
 			# On the trunk, drawn in front of it (kind, feet, height px, flip), never placed at random.
@@ -88,9 +90,13 @@ const SCENES := {
 	},
 }
 
+## What the "Find this one!" card shows when it isn't the crowd drawing itself:
+## Alex walks the dogs in the park, but the card is his normal photo.
+const REFERENCES := {"alex_dogs": "res://art/alex_standing.png"}
+
 ## Height relative to a standing adult (1.0).
 const HEIGHTS := {
-	"alex_standing": 1.0, "townie_dog_walker_1": 1.0, "hoo_la_la": 1.0, "face_cover": 1.0, "tree_climber": 0.92, "rafael": 1.0,
+	"alex_dogs": 1.0, "townie_dog_walker_1": 1.0, "hoo_la_la": 1.0, "face_cover": 1.0, "tree_climber": 0.92, "rafael": 1.0,
 	"phone_guy": 0.95, "samantha_triplets": 1.0, "marwan_kangaroos": 1.0, "amy_kazama": 0.85,
 	"old_justin": 0.95, "marcus": 1.0, "overalls_guy": 1.0, "skirt_woman": 0.95,
 	"park_dog_1": 0.32, "park_dog_2": 0.2, "park_dog_3": 0.24, "park_dog_4": 0.28, "park_dog_5": 0.33,
@@ -105,7 +111,7 @@ const FEATURE_HINTS := {
 	"pigeon_feather": "'E's got a fancy feather on 'is 'ead, 'e 'as.",
 	"pigeon_necklace": "Bit o' bling round 'is neck, that one.",
 	"pigeon_scarf": "Wearin' a lovely scarf, 'e is.",
-	"alex_standing": "Alex is the scruffy one scratchin' 'is 'ead, guv. Fluffy jacket, mop o' 'air.",
+	"alex_dogs": "Alex is the one tangled up in a load o' dog leads, guv. Fluffy jacket, mop o' 'air.",
 }
 
 ## What a wrong person says when clicked. An array is several people in one

@@ -60,21 +60,23 @@ const QUESTIONS := [
 	{"id": "p1a", "type": "place", "answer": ["Bar"], "text": "Where was Felix at 12:00?"},
 	{"id": "p1b", "type": "place", "answer": ["Plaza"], "text": "Where did Alex go after the Park?"},
 	{"id": "p1c", "type": "people", "answer": ["Alex", "Mail Carrier"],
-		"text": "Which tagged townie(s) passed through the Plaza? Pick all that fit."},
+		"text": "Who has been to the Plaza today? Pick all that fit."},
 	{"id": "p1d", "type": "place", "answer": ["Office"], "text": "Where is the Mail Carrier now?"},
 	{"id": "p1e", "type": "place", "unknown": true, "answer": [UNKNOWN], "text": "Where was the Baker at 10:00?"},
-	{"id": "p2a", "type": "place", "unknown": true, "answer": ["Flower Shop"], "poops": 1, "wait_to": 960,
-		"wait": "Wait 4 hours", "task": "Find out where the Florist goes this afternoon. You have 1 poop.",
+	# p2a: like p2b, scored on the player's own tag ("Can't tell" is right if they didn't tag the Florist).
+	{"id": "p2a", "type": "place", "unknown": true, "answer": ["Flower Shop"], "who": "Florist", "poops": 1, "wait_to": 960,
+		"wait": "Wait 4 hours", "task": "Where does the Florist go this afternoon?",
 		"text": "Where was the Florist at 15:00?"},
 	# p2b's answer is who really goes to the Bar; the player is scored only on the
 	# townies they tagged, so a "wrong" tag choice isn't marked as a wrong reading.
 	{"id": "p2b", "type": "people", "none": true, "people": ["Marwan", "Regina", "Alex"],
 		"answer": ["Marwan", "Regina"], "wait_to": 1200, "wait": "Wait until 20:00",
-		"task": "Which of Marwan, Regina and Alex go to the Bar this evening? You have %s.",
-		"text": "Of the townies you tagged, who went to the Bar this evening? Pick all that fit."},
+		"task": "Who goes to the Bar this evening: Marwan, Regina or Alex?",
+		"text": "Who went to the Bar this evening? Pick all that fit."},
 ]
 const SHOWS := ["both", "trail only", "log only"]
-const DETAILS := ["exact", "rough", "period"]
+# No "period" (morning/afternoon): it made p1a and p2a unanswerable.
+const DETAILS := ["exact", "rough"]
 const LENGTHS := ["all stops", "last 3 stops"]
 const TRAILS_START := ["off", "on"]
 
@@ -121,6 +123,7 @@ var _start: Control
 
 
 func _ready() -> void:
+	EventLog.tag = "PoopTracker"
 	for i in TOWNIES.size():
 		_index[TOWNIES[i][0]] = i
 	_build_map()
@@ -182,14 +185,6 @@ func format_time(t: float, detail := time_detail) -> String:
 	match detail:
 		"rough":
 			return "about %02d:00" % (roundi(m / 60.0) % 24)
-		"period":
-			if hour >= 6 and hour < 12:
-				return "morning"
-			if hour >= 12 and hour < 17:
-				return "afternoon"
-			if hour >= 17 and hour < 21:
-				return "evening"
-			return "night"
 	return "%02d:%02d" % [hour, m % 60]
 
 
@@ -202,10 +197,8 @@ func start_test(player: String) -> void:
 	_start.queue_free()
 	var box := _overlay()
 	_add_label(box, "How tracking works", 64)
-	_add_label(box, "When Jason the pigeon poops on a townie, that townie is tagged.\n"
-		+ "From then on they leave a poop trail on the map and show up in the map log.\n"
-		+ "Nobody else is tracked: if Jason hasn't pooped on them, you can't tell where they went.\n"
-		+ "Use the Trail toggles to show or hide each person's trail.", 34)
+	_add_label(box, "Jason the pigeon poops on a townie to track them.\n"
+		+ "Only pooped-on townies leave a trail.", 40)
 	var go := _button("Continue")
 	go.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(go)
@@ -229,16 +222,16 @@ func show_question(n: int) -> void:
 		return
 	var q: Dictionary = QUESTIONS[n]
 	if q.has("wait_to"):
-		_q_title.text = "Part 2 · Now you choose who Jason poops on · Question %d of 2" % (n - 4)
+		_q_title.text = "Question %d of %d · Your turn: pick who Jason poops on" % [n + 1, QUESTIONS.size()]
 		_now = PART2_START
 		_tags = {}
 		_player_tags = []
 		_poops = q.get("poops", p2b_poops)
 		_phase = "tag"
-		_q_text.text = q.task % ("1 poop" if _poops == 1 else "%d poops" % _poops) if "%s" in q.task else q.task
+		_q_text.text = q.task
 		_render_tag()
 	else:
-		_q_title.text = "Part 1 · Three townies are tagged already · Question %d of 5" % (n + 1)
+		_q_title.text = "Question %d of %d" % [n + 1, QUESTIONS.size()]
 		_now = PART1_NOW
 		_tags = PART1_TAGS.duplicate()
 		_phase = "answer"
@@ -297,11 +290,9 @@ func _render_tag(message := "") -> void:
 	if message != "":
 		hint.text = message
 	elif _poops > 0:
-		hint.text = "Click a townie on the map to poop on them.  Poops left: %d" % _poops
-		if not _player_tags.is_empty():
-			hint.text += "  (or wait)"
+		hint.text = "Click a townie to poop on them · %s left" % ("1 poop" if _poops == 1 else "%d poops" % _poops)
 	else:
-		hint.text = "No poops left. Now wait and watch the trail."
+		hint.text = "No poops left."
 	if not _player_tags.is_empty():
 		var wait := _button(QUESTIONS[_q].wait)
 		wait.pressed.connect(_wait)
@@ -358,9 +349,9 @@ func _map_input(event: InputEvent) -> void:
 		var who: String = TOWNIES[_hover][0]
 		var allowed: Array = QUESTIONS[_q].get("people", [])
 		if _tags.has(who):
-			_render_tag("%s is tagged already. Pick someone else, or wait." % who)
+			_render_tag("%s is pooped on already." % who)
 		elif not allowed.is_empty() and who not in allowed:
-			_render_tag("%s is not part of this question. Pick %s or %s." % [who, ", ".join(allowed.slice(0, -1)), allowed[-1]])
+			_render_tag("Pick %s or %s." % [", ".join(allowed.slice(0, -1)), allowed[-1]])
 		else:
 			_render_confirm(_hover)
 
@@ -422,6 +413,10 @@ func submit() -> void:
 			expected = [NONE]
 		# Did they spend their poops on the townies who actually went?
 		data["best_tags"] = same(_player_tags.filter(func(who): return who in q.answer), q.answer)
+	if q.has("who"):
+		if q.who not in _player_tags:
+			expected = [UNKNOWN]
+		data["best_tags"] = q.who in _player_tags
 	var correct := same(answer, expected)
 	if correct:
 		_score += 1
@@ -665,7 +660,7 @@ func _build_log_panel() -> void:
 	column.add_theme_constant_override("separation", 10)
 	_log_panel.add_child(column)
 	_add_label(column, "Map log", 52, HORIZONTAL_ALIGNMENT_LEFT)
-	_add_label(column, "Only tagged townies show up here, newest first.\nClick an entry to see it on the map.", 26,
+	_add_label(column, "Click an entry to see it on the map.", 26,
 		HORIZONTAL_ALIGNMENT_LEFT).add_theme_color_override("font_color", FADED)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -679,33 +674,32 @@ func _refresh_panels() -> void:
 	_dirty = false
 	for child in _list.get_children() + _legend.get_children():
 		child.queue_free()
-	_add_label(_legend, "It is now %s" % format_time(_now, "exact"), 40, HORIZONTAL_ALIGNMENT_LEFT)
+	_add_label(_legend, "Now: %s" % format_time(_now, "exact"), 40, HORIZONTAL_ALIGNMENT_LEFT)
 	# While choosing who to poop on everyone shows anyway, so the toggle is off duty.
-	var everyone := _toggle("Show everyone on the map", _show_all or _phase != "answer", func(on: bool):
+	var everyone := _toggle("Show everyone", _show_all or _phase != "answer", func(on: bool):
 		_show_all = on
 		_toggles += 1
 		_dirty = true
 		EventLog.log_event("everyone_toggled", {"on": on, "q": QUESTIONS[_q].id}))
-	everyone.disabled = _phase != "answer"
+	# Off in Part 2: live dots would give away where untagged townies are after the wait.
+	everyone.disabled = _phase != "answer" or QUESTIONS[_q].has("wait_to")
 	_legend.add_child(everyone)
-	_add_label(_legend, "Tagged:" if not _tags.is_empty() else "Nobody is tagged yet.", 28, HORIZONTAL_ALIGNMENT_LEFT)
 	if _tags.is_empty():
-		_add_row(_list, null, "Nobody is tagged yet.", FADED)
+		_add_row(_list, null, "Nobody is pooped on yet.", FADED)
 	for who in _tags:
 		var color: Color = TOWNIES[_index[who]][1]
-		var since := "%s  since %s" % [who, format_time(_tags[who])]
-		var row := _add_row(_legend, color, since, INK)
+		var row := _add_row(_legend, color, who, INK)
 		row.get_child(1).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if show_mode != "log only":
 			row.add_child(_toggle("Trail", _trail_shown(who), func(on: bool): _set_trail(who, on)))
-		_add_row(_list, color, since, INK, 32)
+		_add_row(_list, color, "%s  since %s" % [who, format_time(_tags[who])], INK, 32)
 		var stops := trail(_index[who])
 		stops.reverse()
 		for e in stops:
 			var line := Button.new()
 			line.flat = true
 			line.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			line.text = "      %s · %s · %s" % [e.who, e.place, format_time(e.time)]
+			line.text = "      %s · %s" % [e.place, format_time(e.time)]
 			line.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			line.add_theme_font_override("font", FONT)
 			line.add_theme_font_size_override("font_size", 28)
@@ -765,6 +759,9 @@ func _checkbox(on: bool) -> ImageTexture:
 
 # --- Start screen --------------------------------------------------------
 
+const MENU := "res://prototypes/playtest_menu.tscn"
+
+
 func _build_start() -> void:
 	var box := _overlay()
 	_start = box.get_parent().get_parent()
@@ -784,6 +781,11 @@ func _build_start() -> void:
 	start.disabled = true
 	start.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(start)
+	if ResourceLoader.exists(MENU):  # only in the combined playtest build
+		var back := _button("Back to menu")
+		back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		back.pressed.connect(func(): get_tree().change_scene_to_file(MENU))
+		box.add_child(back)
 	# Every answer is filed under this number, so don't start without one.
 	player.text_changed.connect(func(text: String): start.disabled = text.strip_edges() == "")
 	var go := func(_text: String):
@@ -955,7 +957,7 @@ func _add_label(box: Control, text: String, font_size: int, align := HORIZONTAL_
 ## `godot --headless --path . res://prototypes/map_log/map_log.tscn -- --self-check`
 func self_check() -> Array[String]:
 	var fails: Array[String] = []
-	for c in [["exact", 675.0, "11:15"], ["rough", 690.0, "about 12:00"], ["period", 675.0, "morning"]]:
+	for c in [["exact", 675.0, "11:15"], ["rough", 690.0, "about 12:00"]]:
 		if format_time(c[1], c[0]) != c[2]:
 			fails.append("%s format of %d should be %s" % c)
 	for who in PART1_TAGS:

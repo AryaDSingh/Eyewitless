@@ -79,6 +79,7 @@ var _images := {}  # Texture2D -> Image, for alpha hit-testing
 
 
 func _ready() -> void:
+	EventLog.tag = "FindTarget"
 	_bg.mouse_filter = MOUSE_FILTER_IGNORE
 	_bg.draw.connect(func():
 		if _scene_now == "plaza":
@@ -178,7 +179,8 @@ func _new_find() -> void:
 	_hints = 0
 	_active = true
 	_counter.text = "Found: %d" % _found
-	_photo.texture = _reference(_target.texture)
+	var kind_ref: String = DATA.REFERENCES.get(kind, "")
+	_photo.texture = _reference(load(kind_ref) if kind_ref else _target.texture)
 	_photo.flip_h = _target.flip_h  # the card shows them facing the way they stand
 	_ask.visible = hints == "button"
 	_ask.disabled = false
@@ -367,6 +369,8 @@ func _place(kind: String, target: TextureRect, s: Dictionary, band := "near", sp
 		if target and not story and feet.y > target.position.y + target.size.y \
 				and rect.intersects(Rect2(target.position, target.size).grow(-target.size.x * 0.3)):
 			continue
+		if _covered(who, [], true) > 0.0:  # nobody behind the trees' leaves or the bushes
+			continue
 		if (target == null or story and height >= 0.5) and _covered(who, _people() if target == null and story else []) > 0.4:
 			continue
 		if target and story and feet.y > target.get_meta("feet_y") and rect.intersects(Rect2(target.position, target.size)) \
@@ -378,7 +382,8 @@ func _place(kind: String, target: TextureRect, s: Dictionary, band := "near", sp
 			continue
 		placed = true
 		break
-	if band != "near" and not placed:  # no free spot in the band: stand on the near ground instead
+	# No free spot in the band (or at the leash end): stand anywhere on the near ground instead.
+	if not placed and (band != "near" or spot.has_area()):
 		who.free()
 		return _place(kind, target, s)
 	{"hills": _far, "middle": _mid, "near": _crowd}[band].add_child(who)
@@ -528,12 +533,13 @@ func _image(tex: Texture2D) -> Image:
 
 ## Share of `who`'s opaque pixels hidden by front layers (and `others`) nearer than its feet
 ## (for hill people also the layers in front of the hills, for the middle band bg_front).
-func _covered(who: TextureRect, others := []) -> float:
+## `leaves`: only the tree and bush layers (bg_front, front), not the field in front of the hills.
+func _covered(who: TextureRect, others := [], leaves := false) -> float:
 	var fronts := (_crowd.get_children().filter(func(n): return n.has_meta("front")) + others).filter(func(n):
 		return n != who and n.get_meta("feet_y") > who.get_meta("feet_y"))
 	match who.get_meta("band", "near"):
 		"hills":
-			fronts += _near.get_children() + _front.get_children()
+			fronts += ([] if leaves else _near.get_children()) + _front.get_children()
 		"middle":
 			fronts += _front.get_children()
 	var seen := 0
@@ -751,6 +757,9 @@ func _now() -> float:
 
 # --- Start and end screens -----------------------------------------------
 
+const MENU := "res://prototypes/playtest_menu.tscn"
+
+
 func _build_start() -> void:
 	var box := _overlay()
 	_start = box.get_parent().get_parent()
@@ -770,6 +779,11 @@ func _build_start() -> void:
 	start.disabled = true
 	start.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(start)
+	if ResourceLoader.exists(MENU):  # only in the combined playtest build
+		var back := _button("Back to menu")
+		back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		back.pressed.connect(func(): get_tree().change_scene_to_file(MENU))
+		box.add_child(back)
 	# Every event is filed under this number, so don't start without one.
 	player.text_changed.connect(func(text: String): start.disabled = text.strip_edges() == "")
 	var go := func(_text: String):
@@ -1035,8 +1049,11 @@ func self_check() -> Array[String]:
 			var target := Rect2(_target.position, _target.size)
 			if not SCREEN.encloses(target) or [JASON_ZONE, CARD_ZONE, ASK_ZONE, BUBBLE_ZONE].any(target.intersects):
 				fails.append("%s: target at %s" % [sc, target])
-			if _covered(_target) > 0.4:
-				fails.append("%s: target %d%% behind front layers" % [sc, _covered(_target) * 100])
+			for who: TextureRect in people:
+				if who.has_meta("climb"):
+					continue
+				if _covered(who, [], true) > 0.0:
+					fails.append("%s: %s %d%% behind leaves" % [sc, who.get_meta("kind"), _covered(who, [], true) * 100])
 			if sc != "plaza":
 				for who in people:
 					if who != _target and not DATA.LINES.has(who.get_meta("kind")):
