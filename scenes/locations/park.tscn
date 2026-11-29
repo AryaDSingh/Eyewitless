@@ -88,245 +88,63 @@ art_id = "bg_park_tree"
 show_placeholder = false
 cover = true
 metadata/parallax = 40.0
-[node name="Walker1" type="Control" parent="."]
+[node name="Mihir" type="Control" parent="."]
 layout_mode = 0
-offset_left = 545.0
-offset_top = 628.0
-offset_right = 937.0
-offset_bottom = 940.0
+offset_left = 564.9
+offset_top = 463.5
+offset_right = 655.2
+offset_bottom = 604.6
 script = ExtResource("3_hotspot")
-art_id = "townie_dog_walker_1"
-placeholder_color = Color(0.75, 0.7, 0.85, 1)
-knot = "regina_talk"
-metadata/parallax = 40.0
-
-[node name="Marwan" type="Control" parent="."]
-layout_mode = 0
-offset_left = 945.0
-offset_top = 500.0
-offset_right = 1217.0
-offset_bottom = 940.0
-script = ExtResource("3_hotspot")
-art_id = "townie_marwan"
-placeholder_color = Color(0.75, 0.7, 0.85, 1)
-knot = "marwan_talk"
-metadata/parallax = 40.0
-hide_if_flag = "find_dog"
-[node name="Alex" type="Control" parent="."]
-layout_mode = 0
-offset_left = 1225.0
-offset_top = 480.0
-offset_right = 1865.0
-offset_bottom = 940.0
-script = ExtResource("3_hotspot")
-art_id = "townie_alex"
-placeholder_color = Color(0.86, 0.68, 0.72, 1)
-knot = "alex_talk"
-metadata/parallax = 40.0
-hide_if_flag = "find_dog"
-[node name="Cat1" type="Control" parent="."]
-layout_mode = 0
-offset_left = 779.4
-offset_top = 834.9
-offset_right = 936.2
-offset_bottom = 937.2
-script = ExtResource("3_hotspot")
-art_id = "park_cat_1"
-show_placeholder = false
-ask = "|Did you see a pigeon?|Are you Alex?"
-bubble = "Mrrow.|*stares into your soul*|HISS!"
-sfx = "sfx_cat_meow"
-metadata/parallax = 40.0
-hide_if_flag = "find_dog"
-[node name="Cat2" type="Control" parent="."]
-layout_mode = 0
-offset_left = 737.3
-offset_top = 876.6
-offset_right = 859.8
-offset_bottom = 940.0
-script = ExtResource("3_hotspot")
-art_id = "park_cat_2"
-show_placeholder = false
-ask = "|Who's a good kitty?"
-bubble = "Mew?|*purrs like a tiny engine*"
-sfx = "sfx_cat_mew"
-metadata/parallax = 40.0
-hide_if_flag = "find_dog"
-[node name="Mara1" type="Control" parent="."]
-layout_mode = 0
-offset_left = 945.6
-offset_top = 802.2
-offset_right = 1073.7
-offset_bottom = 933.1
-script = ExtResource("3_hotspot")
-art_id = "park_mara_1"
-show_placeholder = false
-ask = "|Are you a rabbit?|A very big guinea pig, then?"
-bubble = "*squeak*|*squeaks, offended*|*nods slowly*"
-sfx = "sfx_mara_squeak"
-metadata/parallax = 40.0
-hide_if_flag = "find_dog"
-[node name="Mara2" type="Control" parent="."]
-layout_mode = 0
-offset_left = 1110.6
-offset_top = 818.8
-offset_right = 1216.4
-offset_bottom = 940.0
-script = ExtResource("3_hotspot")
-art_id = "park_mara_2"
-show_placeholder = false
-ask = "|What are you eating?"
-bubble = "Wheek!|*keeps chewing. You don't ask again.*"
-sfx = "sfx_mara_squeak"
-sfx_pitch = 1.25
-metadata/parallax = 40.0
-hide_if_flag = "find_dog"
-[node name="Dog1" type="Control" parent="."]
-layout_mode = 0
-offset_left = 1266.7
-offset_top = 762.6
-offset_right = 1489.4
-offset_bottom = 914.6
-script = ExtResource("3_hotspot")
-art_id = "park_dog_1"
-show_placeholder = false
-ask = "|Who's a good witness?"
-bubble = "Woof!|*sniffs your shoes for clues*"
-sfx = "sfx_dog_bark"
-sfx_pitch = 0.9
-metadata/parallax = 40.0
-hide_if_flag = "find_dog"
-[node name="Dog2" type="Control" parent="."]
-layout_mode = 0
-offset_left = 1225.5
-offset_top = 840.0
-offset_right = 1378.0
-offset_bottom = 915.6
-script = ExtResource("3_hotspot")
-art_id = "park_dog_2"
-show_placeholder = false
-ask = "|Slow down!"
-bubble = "Yip yip yip!|*runs three laps around you*"
-sfx = "sfx_dog_bark"
-sfx_pitch = 1.35
-metadata/parallax = 40.0
-hide_if_flag = "find_dog"
-[node name="Dog3" type="Control" parent="."]
-layout_mode = 0
-offset_left = 1506.9
-offset_top = 828.1
-offset_right = 1646.5
-offset_bottom = 931.5
-script = ExtResource("3_hotspot")
-art_id = "park_dog_3"
-show_placeholder = false
-ask = "|Find anything?"
-bubble = "*sniff sniff*|*found half a sandwich. Case closed.*"
-sfx = "sfx_dog_bark"
-sfx_pitch = 1.1
-metadata/parallax = 40.0
-hide_if_flag = "find_dog"
-[node name="Dog4" type="Control" parent="."]
-layout_mode = 0
-offset_left = 1563.9
-offset_top = 771.1
-offset_right = 1743.0
-offset_bottom = 903.3
-script = ExtResource("3_hotspot")
-art_id = "park_dog_4"
-show_placeholder = false
-ask = "|Sit!"
-bubble = "WOOF!|*sits. Waits for a treat.*"
-sfx = "sfx_dog_bark"
-sfx_pitch = 0.8
-metadata/parallax = 40.0
-hide_if_flag = "find_dog"
-[node name="Dog5" type="Control" parent="."]
-layout_mode = 0
-offset_left = 1675.3
-offset_top = 764.3
-offset_right = 1864.6
-offset_bottom = 939.4
-script = ExtResource("3_hotspot")
-art_id = "park_dog_5"
-show_placeholder = false
-ask = "|Did you see a pigeon?"
-bubble = "Arf!|*leaps at a pigeon that isn't there*"
-sfx = "sfx_dog_bark"
-sfx_pitch = 1.2
-metadata/parallax = 40.0
-hide_if_flag = "find_dog"
-[node name="Justin" type="Control" parent="."]
-layout_mode = 0
-offset_left = 1093.1
-offset_top = 520.0
-offset_right = 1226.9
-offset_bottom = 760.0
-script = ExtResource("3_hotspot")
-art_id = "park_old_justin"
+art_id = "park_mihir"
 placeholder_color = Color(0.8, 0.8, 0.8, 1)
-bubble = "Lowkey, I'm Justin. Respect your elders!"
+bubble = "Parcel for… no, not you."
 show_if_flag = "find_dog"
-metadata/parallax = 24.0
+metadata/parallax = 8.0
 
 [node name="PhoneGuy" type="Control" parent="."]
 layout_mode = 0
-offset_left = 1563.9
-offset_top = 520.0
-offset_right = 1696.1
-offset_bottom = 750.0
+offset_left = 657.7
+offset_top = 468.1
+offset_right = 736.5
+offset_bottom = 605.1
 script = ExtResource("3_hotspot")
 art_id = "park_phone_guy"
 placeholder_color = Color(0.8, 0.8, 0.8, 1)
 bubble = "Can't talk, I'm on the phone."
 show_if_flag = "find_dog"
-metadata/parallax = 24.0
+metadata/parallax = 8.0
 
-[node name="SkirtWoman" type="Control" parent="."]
+[node name="Marcela" type="Control" parent="."]
 layout_mode = 0
-offset_left = 1712.4
-offset_top = 540.0
-offset_right = 1827.6
-offset_bottom = 775.0
+offset_left = 211.4
+offset_top = 477.0
+offset_right = 278.7
+offset_bottom = 629.1
 script = ExtResource("3_hotspot")
-art_id = "park_skirt_woman"
+art_id = "park_marcela"
 placeholder_color = Color(0.8, 0.8, 0.8, 1)
-bubble = "I'm facing the other way for a reason."
+bubble = "Five scoops. Don't judge."
 show_if_flag = "find_dog"
-metadata/parallax = 24.0
-
-[node name="FaceCover" type="Control" parent="."]
+metadata/parallax = 8.0
+[node name="Daisy" type="Control" parent="."]
 layout_mode = 0
-offset_left = 1241.3
-offset_top = 530.0
-offset_right = 1378.7
-offset_bottom = 775.0
+offset_left = 1493.4
+offset_top = 482.3
+offset_right = 1626.8
+offset_bottom = 649.0
 script = ExtResource("3_hotspot")
-art_id = "park_face_cover"
+art_id = "park_daisy"
 placeholder_color = Color(0.8, 0.8, 0.8, 1)
-bubble = "You didn't see me. I'm not here."
+bubble = "Don't mind Gerald. He bites."
 show_if_flag = "find_dog"
-metadata/parallax = 24.0
-
-[node name="Overalls" type="Control" parent="."]
-layout_mode = 0
-offset_left = 76.1
-offset_top = 490.0
-offset_right = 163.9
-offset_bottom = 720.0
-script = ExtResource("3_hotspot")
-art_id = "park_overalls_guy"
-placeholder_color = Color(0.8, 0.8, 0.8, 1)
-bubble = "These overalls have more pockets than you have clues."
-show_if_flag = "find_dog"
-metadata/parallax = 24.0
+metadata/parallax = 8.0
 
 [node name="Marcus" type="Control" parent="."]
 layout_mode = 0
-offset_left = 938.6
-offset_top = 510.0
-offset_right = 1061.4
-offset_bottom = 740.0
+offset_left = 930.0
+offset_top = 516.5
+offset_right = 1050.3
+offset_bottom = 741.8
 script = ExtResource("3_hotspot")
 art_id = "park_marcus"
 placeholder_color = Color(0.8, 0.8, 0.8, 1)
@@ -334,29 +152,16 @@ bubble = "Yes, my hair is inspired by a mountain range."
 show_if_flag = "find_dog"
 metadata/parallax = 24.0
 
-[node name="Triplets" type="Control" parent="."]
+[node name="Overalls" type="Control" parent="."]
 layout_mode = 0
-offset_left = 730.5
-offset_top = 535.0
-offset_right = 909.5
-offset_bottom = 795.0
+offset_left = 73.5
+offset_top = 520.2
+offset_right = 162.8
+offset_bottom = 754.2
 script = ExtResource("3_hotspot")
-art_id = "park_samantha_triplets"
+art_id = "park_overalls_guy"
 placeholder_color = Color(0.8, 0.8, 0.8, 1)
-bubble = "We're the Samanthas! Has anyone seen our left shoes?"
-show_if_flag = "find_dog"
-metadata/parallax = 24.0
-
-[node name="Rafael" type="Control" parent="."]
-layout_mode = 0
-offset_left = 1343.4
-offset_top = 540.0
-offset_right = 1596.6
-offset_bottom = 790.0
-script = ExtResource("3_hotspot")
-art_id = "park_rafael"
-placeholder_color = Color(0.8, 0.8, 0.8, 1)
-bubble = "My Shiba said I needed to dress better. So I wore a dress."
+bubble = "These overalls have more pockets than you have clues."
 show_if_flag = "find_dog"
 metadata/parallax = 24.0
 
@@ -373,17 +178,375 @@ bubble = "Wanna climb with me?"
 show_if_flag = "find_dog"
 metadata/parallax = 40.0
 
-[node name="HooLaLa" type="Control" parent="."]
+[node name="Justin" type="Control" parent="."]
 layout_mode = 0
-offset_left = 5.4
-offset_top = 650.0
-offset_right = 354.6
+offset_left = 1083.9
+offset_top = 522.4
+offset_right = 1216.4
+offset_bottom = 760.0
+script = ExtResource("3_hotspot")
+art_id = "park_old_justin"
+placeholder_color = Color(0.8, 0.8, 0.8, 1)
+bubble = "Lowkey, I'm Justin. Respect your elders!"
+show_if_flag = "find_dog"
+metadata/parallax = 24.0
+
+[node name="FaceCover" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1230.7
+offset_top = 529.4
+offset_right = 1369.6
+offset_bottom = 777.0
+script = ExtResource("3_hotspot")
+art_id = "park_face_cover"
+placeholder_color = Color(0.8, 0.8, 0.8, 1)
+bubble = "You didn't see me. I'm not here."
+show_if_flag = "find_dog"
+metadata/parallax = 24.0
+
+[node name="SkirtWoman" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1628.8
+offset_top = 527.9
+offset_right = 1751.6
+offset_bottom = 778.5
+script = ExtResource("3_hotspot")
+art_id = "park_skirt_woman"
+placeholder_color = Color(0.8, 0.8, 0.8, 1)
+bubble = "I'm facing the other way for a reason."
+show_if_flag = "find_dog"
+metadata/parallax = 24.0
+
+[node name="Rafael" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1329.6
+offset_top = 534.3
+offset_right = 1590.7
+offset_bottom = 792.1
+script = ExtResource("3_hotspot")
+art_id = "park_rafael"
+placeholder_color = Color(0.8, 0.8, 0.8, 1)
+bubble = "My Shiba said I needed to dress better. So I wore a dress."
+show_if_flag = "find_dog"
+metadata/parallax = 24.0
+
+[node name="ParkDog4" type="Control" parent="."]
+layout_mode = 0
+offset_left = 960.3
+offset_top = 776.2
+offset_right = 1070.0
+offset_bottom = 857.2
+script = ExtResource("3_hotspot")
+photo_as = "dog,animal"
+art_id = "park_dog_4"
+placeholder_color = Color(0.8, 0.72, 0.6, 1)
+chase_knot = "pick_dog_4"
+bubble = "Woof?"
+sfx = "sfx_dog_bark"
+show_if_flag = "find_dog"
+run_off_flag = "bolt_dog_4"
+metadata/parallax = 24.0
+
+[node name="Triplets" type="Control" parent="."]
+layout_mode = 0
+offset_left = 713.1
+offset_top = 557.4
+offset_right = 917.3
+offset_bottom = 854.0
+script = ExtResource("3_hotspot")
+art_id = "park_samantha_triplets"
+placeholder_color = Color(0.8, 0.8, 0.8, 1)
+bubble = "We're the Samanthas! Has anyone seen our left shoes?"
+show_if_flag = "find_dog"
+metadata/parallax = 24.0
+
+[node name="Dog4" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1556.4
+offset_top = 810.5
+offset_right = 1693.7
+offset_bottom = 911.7
+script = ExtResource("3_hotspot")
+photo_as = "dog,animal"
+art_id = "park_dog_4"
+show_placeholder = false
+ask = "|Sit!"
+bubble = "WOOF!|*sits. Waits for a treat.*"
+sfx = "sfx_dog_bark"
+sfx_pitch = 0.8
+metadata/parallax = 40.0
+hide_if_flag = "find_dog"
+[node name="Dog5" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1641.8
+offset_top = 805.3
+offset_right = 1786.8
+offset_bottom = 939.4
+script = ExtResource("3_hotspot")
+photo_as = "dog,animal"
+art_id = "park_dog_5"
+show_placeholder = false
+ask = "|Did you see a pigeon?"
+bubble = "Arf!|*leaps at a pigeon that isn't there*"
+sfx = "sfx_dog_bark"
+sfx_pitch = 1.2
+metadata/parallax = 40.0
+hide_if_flag = "find_dog"
+[node name="Dog1" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1328.7
+offset_top = 804.0
+offset_right = 1499.4
+offset_bottom = 920.4
+script = ExtResource("3_hotspot")
+photo_as = "dog,animal"
+art_id = "park_dog_1"
+show_placeholder = false
+ask = "|Who's a good witness?"
+bubble = "Woof!|*sniffs your shoes for clues*"
+sfx = "sfx_dog_bark"
+sfx_pitch = 0.9
+metadata/parallax = 40.0
+hide_if_flag = "find_dog"
+[node name="Dog2" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1297.2
+offset_top = 863.3
+offset_right = 1414.0
+offset_bottom = 921.2
+script = ExtResource("3_hotspot")
+photo_as = "dog,animal"
+art_id = "park_dog_2"
+show_placeholder = false
+ask = "|Slow down!"
+bubble = "Yip yip yip!|*runs three laps around you*"
+sfx = "sfx_dog_bark"
+sfx_pitch = 1.35
+metadata/parallax = 40.0
+hide_if_flag = "find_dog"
+[node name="Cat1" type="Control" parent="."]
+layout_mode = 0
+offset_left = 779.4
+offset_top = 834.9
+offset_right = 936.2
+offset_bottom = 937.2
+script = ExtResource("3_hotspot")
+photo_as = "cat,animal"
+art_id = "park_cat_1"
+show_placeholder = false
+ask = "|Did you see a pigeon?|Are you Alex?"
+bubble = "Mrrow.|*stares into your soul*|HISS!"
+sfx = "sfx_cat_meow"
+metadata/parallax = 40.0
+hide_if_flag = "find_dog"
+[node name="CatPick1" type="Control" parent="."]
+layout_mode = 0
+offset_left = 779.4
+offset_top = 834.9
+offset_right = 936.2
+offset_bottom = 937.2
+script = ExtResource("3_hotspot")
+photo_as = "cat,animal"
+art_id = "park_cat_1"
+placeholder_color = Color(0.8, 0.72, 0.6, 1)
+chase_knot = "pick_cat_1"
+bubble = "Mrrow."
+sfx = "sfx_cat_meow"
+show_if_flag = "find_dog"
+run_off_flag = "bolt_cat_1"
+metadata/parallax = 40.0
+
+[node name="Dog3" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1512.8
+offset_top = 854.1
+offset_right = 1619.7
+offset_bottom = 933.4
+script = ExtResource("3_hotspot")
+photo_as = "dog,animal"
+art_id = "park_dog_3"
+show_placeholder = false
+ask = "|Find anything?"
+bubble = "*sniff sniff*|*found half a sandwich. Case closed.*"
+sfx = "sfx_dog_bark"
+sfx_pitch = 1.1
+metadata/parallax = 40.0
+hide_if_flag = "find_dog"
+[node name="Mara1" type="Control" parent="."]
+layout_mode = 0
+offset_left = 980.8
+offset_top = 830.2
+offset_right = 1082.7
+offset_bottom = 934.3
+script = ExtResource("3_hotspot")
+photo_as = "mara,animal"
+art_id = "park_mara_1"
+show_placeholder = false
+ask = "|Are you a rabbit?|A very big guinea pig, then?"
+bubble = "*squeak*|*squeaks, offended*|*nods slowly*"
+sfx = "sfx_mara_squeak"
+metadata/parallax = 40.0
+hide_if_flag = "find_dog"
+[node name="Walker1" type="Control" parent="."]
+layout_mode = 0
+offset_left = 530.8
+offset_top = 590.9
+offset_right = 969.8
+offset_bottom = 940.3
+script = ExtResource("3_hotspot")
+photo_as = "regina"
+art_id = "townie_dog_walker_1"
+placeholder_color = Color(0.75, 0.7, 0.85, 1)
+knot = "regina_talk"
+metadata/parallax = 40.0
+
+[node name="Cat2" type="Control" parent="."]
+layout_mode = 0
+offset_left = 737.3
+offset_top = 876.6
+offset_right = 859.8
+offset_bottom = 940.0
+script = ExtResource("3_hotspot")
+photo_as = "cat,animal"
+art_id = "park_cat_2"
+show_placeholder = false
+ask = "|Who's a good kitty?"
+bubble = "Mew?|*purrs like a tiny engine*"
+sfx = "sfx_cat_mew"
+metadata/parallax = 40.0
+hide_if_flag = "find_dog"
+[node name="CatPick2" type="Control" parent="."]
+layout_mode = 0
+offset_left = 737.3
+offset_top = 876.6
+offset_right = 859.8
+offset_bottom = 940.0
+script = ExtResource("3_hotspot")
+photo_as = "cat,animal"
+art_id = "park_cat_2"
+placeholder_color = Color(0.8, 0.72, 0.6, 1)
+chase_knot = "pick_cat_2"
+bubble = "Mew?"
+sfx = "sfx_cat_mew"
+show_if_flag = "find_dog"
+run_off_flag = "bolt_cat_2"
+metadata/parallax = 40.0
+
+[node name="Marwan" type="Control" parent="."]
+layout_mode = 0
+offset_left = 980.3
+offset_top = 589.9
+offset_right = 1196.6
+offset_bottom = 939.8
+script = ExtResource("3_hotspot")
+art_id = "townie_marwan"
+placeholder_color = Color(0.75, 0.7, 0.85, 1)
+knot = "marwan_talk"
+metadata/parallax = 40.0
+hide_if_flag = "find_dog"
+[node name="Mara2" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1112.0
+offset_top = 843.4
+offset_right = 1196.1
+offset_bottom = 939.8
+script = ExtResource("3_hotspot")
+photo_as = "mara,animal"
+art_id = "park_mara_2"
+show_placeholder = false
+ask = "|What are you eating?"
+bubble = "Wheek!|*keeps chewing. You don't ask again.*"
+sfx = "sfx_mara_squeak"
+sfx_pitch = 1.25
+metadata/parallax = 40.0
+hide_if_flag = "find_dog"
+[node name="Alex" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1296.8
+offset_top = 587.4
+offset_right = 1787.1
+offset_bottom = 939.9
+script = ExtResource("3_hotspot")
+art_id = "townie_alex"
+placeholder_color = Color(0.86, 0.68, 0.72, 1)
+knot = "alex_talk"
+metadata/parallax = 40.0
+hide_if_flag = "find_dog"
+[node name="MarwanKangaroos" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1460.0
+offset_top = 624.6
+offset_right = 1824.6
+offset_bottom = 1051.0
+script = ExtResource("3_hotspot")
+photo_as = "marwan"
+art_id = "park_marwan_kangaroos"
+placeholder_color = Color(0.8, 0.8, 0.8, 1)
+knot = "marwan_talk"
+show_if_flag = "find_dog"
+metadata/parallax = 40.0
+
+[node name="ParkDog5" type="Control" parent="."]
+layout_mode = 0
+offset_left = 368.7
+offset_top = 943.0
+offset_right = 511.3
+offset_bottom = 1075.0
+script = ExtResource("3_hotspot")
+photo_as = "dog,animal"
+art_id = "park_dog_5"
+placeholder_color = Color(0.8, 0.72, 0.6, 1)
+chase_knot = "pick_dog_5"
+bubble = "Grrr… woof."
+sfx = "sfx_dog_bark"
+show_if_flag = "find_dog"
+run_off_flag = "bolt_dog_5"
+metadata/parallax = 40.0
+
+[node name="KangarooPick" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1460.0
+offset_top = 795.1
+offset_right = 1569.3
+offset_bottom = 1051.0
+script = ExtResource("3_hotspot")
+photo_as = "kangaroos,animal"
+placeholder_color = Color(0.8, 0.72, 0.6, 1)
+show_placeholder = false
+chase_knot = "pick_kangaroos"
+bubble = "*thump thump*"
+show_if_flag = "find_dog"
+run_off_flag = "bolt_kangaroos"
+metadata/parallax = 40.0
+
+[node name="Tom" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1735.0
+offset_top = 600.0
+offset_right = 1915.0
+offset_bottom = 1065.0
+script = ExtResource("3_hotspot")
+art_id = "townie_tom"
+placeholder_color = Color(0.86, 0.78, 0.66, 1)
+knot = "tom_talk"
+show_if_flag = "find_dog"
+metadata/parallax = 40.0
+
+[node name="AlexDog" type="Control" parent="."]
+layout_mode = 0
+offset_left = 625.0
+offset_top = 980.0
+offset_right = 775.0
 offset_bottom = 1070.0
 script = ExtResource("3_hotspot")
-art_id = "park_hoo_la_la"
-placeholder_color = Color(0.8, 0.8, 0.8, 1)
-bubble = "Darling! I've got a runway to walk and a poodle to strut!"
+photo_as = "alex_dog,animal"
+art_id = "alex_dog"
+placeholder_color = Color(0.8, 0.72, 0.6, 1)
+chase_knot = "pick_alex_dog"
+bubble = "Arf!"
+sfx = "sfx_dog_bark"
 show_if_flag = "find_dog"
+run_off_flag = "bolt_alex_dog"
 metadata/parallax = 40.0
 
 [node name="Amy" type="Control" parent="."]
@@ -407,64 +570,40 @@ offset_top = 705.0
 offset_right = 1491.1
 offset_bottom = 1065.0
 script = ExtResource("3_hotspot")
+photo_as = "amy"
 art_id = "park_amy_kazama"
 placeholder_color = Color(0.8, 0.8, 0.8, 1)
 bubble = "KAZAMA, COME BACK!"
 metadata/parallax = 40.0
 show_if_flag = "tracked_kazama"
 
-[node name="MarwanKangaroos" type="Control" parent="."]
+[node name="KazamaPick" type="Control" parent="."]
 layout_mode = 0
-offset_left = 1486.1
-offset_top = 690.0
-offset_right = 1793.9
-offset_bottom = 1050.0
-script = ExtResource("3_hotspot")
-art_id = "park_marwan_kangaroos"
-placeholder_color = Color(0.8, 0.8, 0.8, 1)
-knot = "marwan_talk"
-show_if_flag = "find_dog"
-metadata/parallax = 40.0
-
-[node name="Tom" type="Control" parent="."]
-layout_mode = 0
-offset_left = 1735.0
-offset_top = 600.0
-offset_right = 1915.0
+offset_left = 868.9
+offset_top = 831.0
+offset_right = 974.7
 offset_bottom = 1065.0
 script = ExtResource("3_hotspot")
-art_id = "townie_tom"
-placeholder_color = Color(0.86, 0.78, 0.66, 1)
-knot = "tom_talk"
+photo_as = "kazama,animal"
+placeholder_color = Color(0.8, 0.72, 0.6, 1)
+show_placeholder = false
+chase_knot = "pick_kazama"
+bubble = "Wheee!"
 show_if_flag = "find_dog"
+run_off_flag = "bolt_kazama"
 metadata/parallax = 40.0
 
-[node name="AlexDog" type="Control" parent="."]
+[node name="HooLaLa" type="Control" parent="."]
 layout_mode = 0
-offset_left = 625.0
-offset_top = 980.0
-offset_right = 775.0
+offset_left = 5.4
+offset_top = 650.0
+offset_right = 354.6
 offset_bottom = 1070.0
 script = ExtResource("3_hotspot")
-art_id = "alex_dog"
-placeholder_color = Color(0.8, 0.72, 0.6, 1)
-knot = "pick_alex_dog"
+art_id = "park_hoo_la_la"
+placeholder_color = Color(0.8, 0.8, 0.8, 1)
+bubble = "Darling! I've got a runway to walk and a poodle to strut!"
 show_if_flag = "find_dog"
-run_off_flag = "bolt_alex_dog"
-metadata/parallax = 40.0
-
-[node name="ParkDog1" type="Control" parent="."]
-layout_mode = 0
-offset_left = 1166.3
-offset_top = 952.0
-offset_right = 1353.7
-offset_bottom = 1080.0
-script = ExtResource("3_hotspot")
-art_id = "park_dog_1"
-placeholder_color = Color(0.8, 0.72, 0.6, 1)
-knot = "pick_dog_1"
-show_if_flag = "find_dog"
-run_off_flag = "bolt_dog_1"
 metadata/parallax = 40.0
 
 [node name="ParkDog2" type="Control" parent="."]
@@ -474,9 +613,12 @@ offset_top = 995.0
 offset_right = 640.6
 offset_bottom = 1075.0
 script = ExtResource("3_hotspot")
+photo_as = "dog,animal"
 art_id = "park_dog_2"
 placeholder_color = Color(0.8, 0.72, 0.6, 1)
-knot = "pick_dog_2"
+chase_knot = "pick_dog_2"
+bubble = "Woof!"
+sfx = "sfx_dog_bark"
 show_if_flag = "find_dog"
 run_off_flag = "bolt_dog_2"
 metadata/parallax = 40.0
@@ -488,132 +630,30 @@ offset_top = 982.0
 offset_right = 1504.8
 offset_bottom = 1078.0
 script = ExtResource("3_hotspot")
+photo_as = "dog,animal"
 art_id = "park_dog_3"
 placeholder_color = Color(0.8, 0.72, 0.6, 1)
-knot = "pick_dog_3"
+chase_knot = "pick_dog_3"
+bubble = "Arf arf!"
+sfx = "sfx_dog_bark"
 show_if_flag = "find_dog"
 run_off_flag = "bolt_dog_3"
 metadata/parallax = 40.0
 
-[node name="ParkDog4" type="Control" parent="."]
+[node name="ParkDog1" type="Control" parent="."]
 layout_mode = 0
-offset_left = 1039.2
-offset_top = 725.0
-offset_right = 1140.8
-offset_bottom = 800.0
+offset_left = 1166.3
+offset_top = 952.0
+offset_right = 1353.7
+offset_bottom = 1080.0
 script = ExtResource("3_hotspot")
-art_id = "park_dog_4"
+photo_as = "dog,animal"
+art_id = "park_dog_1"
 placeholder_color = Color(0.8, 0.72, 0.6, 1)
-knot = "pick_dog_4"
+chase_knot = "pick_dog_1"
+bubble = "Woof?"
+sfx = "sfx_dog_bark"
 show_if_flag = "find_dog"
-run_off_flag = "bolt_dog_4"
-metadata/parallax = 24.0
-
-[node name="ParkDog5" type="Control" parent="."]
-layout_mode = 0
-offset_left = 368.7
-offset_top = 943.0
-offset_right = 511.3
-offset_bottom = 1075.0
-script = ExtResource("3_hotspot")
-art_id = "park_dog_5"
-placeholder_color = Color(0.8, 0.72, 0.6, 1)
-knot = "pick_dog_5"
-show_if_flag = "find_dog"
-run_off_flag = "bolt_dog_5"
+run_off_flag = "bolt_dog_1"
 metadata/parallax = 40.0
 
-[node name="CatPick1" type="Control" parent="."]
-layout_mode = 0
-offset_left = 779.4
-offset_top = 834.9
-offset_right = 936.2
-offset_bottom = 937.2
-script = ExtResource("3_hotspot")
-art_id = "park_cat_1"
-placeholder_color = Color(0.8, 0.72, 0.6, 1)
-knot = "pick_cat_1"
-show_if_flag = "find_dog"
-run_off_flag = "bolt_cat_1"
-metadata/parallax = 40.0
-
-[node name="CatPick2" type="Control" parent="."]
-layout_mode = 0
-offset_left = 737.3
-offset_top = 876.6
-offset_right = 859.8
-offset_bottom = 940.0
-script = ExtResource("3_hotspot")
-art_id = "park_cat_2"
-placeholder_color = Color(0.8, 0.72, 0.6, 1)
-knot = "pick_cat_2"
-show_if_flag = "find_dog"
-run_off_flag = "bolt_cat_2"
-metadata/parallax = 40.0
-
-[node name="KazamaPick" type="Control" parent="."]
-layout_mode = 0
-offset_left = 868.9
-offset_top = 831.0
-offset_right = 974.7
-offset_bottom = 1065.0
-script = ExtResource("3_hotspot")
-placeholder_color = Color(0.8, 0.72, 0.6, 1)
-show_placeholder = false
-knot = "pick_kazama"
-show_if_flag = "find_dog"
-run_off_flag = "bolt_kazama"
-metadata/parallax = 40.0
-
-[node name="KangarooPick" type="Control" parent="."]
-layout_mode = 0
-offset_left = 1486.1
-offset_top = 834.0
-offset_right = 1578.4
-offset_bottom = 1050.0
-script = ExtResource("3_hotspot")
-placeholder_color = Color(0.8, 0.72, 0.6, 1)
-show_placeholder = false
-knot = "pick_kangaroos"
-show_if_flag = "find_dog"
-run_off_flag = "bolt_kangaroos"
-metadata/parallax = 40.0
-
-[node name="Mihir" type="Control" parent="."]
-layout_mode = 0
-offset_left = 560.0
-offset_top = 470.0
-offset_right = 720.0
-offset_bottom = 720.0
-script = ExtResource("3_hotspot")
-art_id = "park_mihir"
-placeholder_color = Color(0.8, 0.8, 0.8, 1)
-bubble = "Parcel for… no, not you."
-show_if_flag = "find_dog"
-metadata/parallax = 24.0
-
-[node name="Daisy" type="Control" parent="."]
-layout_mode = 0
-offset_left = 1440.0
-offset_top = 470.0
-offset_right = 1640.0
-offset_bottom = 720.0
-script = ExtResource("3_hotspot")
-art_id = "park_daisy"
-placeholder_color = Color(0.8, 0.8, 0.8, 1)
-bubble = "Don't mind Gerald. He bites."
-show_if_flag = "find_dog"
-metadata/parallax = 24.0
-
-[node name="Marcela" type="Control" parent="."]
-layout_mode = 0
-offset_left = 175.0
-offset_top = 330.0
-offset_right = 290.0
-offset_bottom = 590.0
-script = ExtResource("3_hotspot")
-art_id = "park_marcela"
-placeholder_color = Color(0.8, 0.8, 0.8, 1)
-bubble = "Five scoops. Don't judge."
-show_if_flag = "find_dog"
-metadata/parallax = 24.0

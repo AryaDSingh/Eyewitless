@@ -17,7 +17,7 @@ signal hotspot_clicked(hotspot: Hotspot)
 @export var ambience := ""
 ## Play the music as if through a wall.
 @export var muffle_music := false
-## Close-ups (e.g. looking out the office window): a "Step back" tab at the
+## Close-ups (e.g. looking out the office window): a "Leave" tab at the
 ## bottom plays this knot, which should `~ goto` somewhere. Shown only when no
 ## dialogue is playing. Empty = no tab.
 @export var step_back_knot := ""
@@ -36,7 +36,7 @@ func _ready() -> void:
 	if step_back_knot != "":
 		_step_back = Button.new()
 		_step_back.theme_type_variation = &"CloseButton"
-		_step_back.text = "Step back ↓"
+		_step_back.text = "Leave ↓"
 		_step_back.rotation = -0.02
 		# Bottom centre. It only shows when no dialogue is playing, so the dialogue box is never there.
 		_step_back.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -86,9 +86,13 @@ var _ui_hidden := false
 
 func set_ui_hidden(hidden: bool) -> void:
 	_ui_hidden = hidden
+	if _step_back:
+		_step_back.visible = not Story.is_running and not hidden
 	for node in find_children("*", "PanelContainer", true, false):
 		if node.has_meta("speech_bubble"):
 			node.visible = not hidden
+	for hotspot in get_hotspots():
+		hotspot.set_tag_hidden(hidden)
 
 
 func get_hotspots() -> Array[Hotspot]:

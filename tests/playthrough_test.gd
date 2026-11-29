@@ -56,6 +56,7 @@ func _ready() -> void:
 
 
 func _play() -> void:
+	_check_voices()
 	if from_case2:
 		while not main.title_screen.visible:
 			await get_tree().process_frame
@@ -213,7 +214,7 @@ func _play_case2() -> void:
 	var test_print := Polaroid.new()
 	add_child(test_print)
 	test_print.size = Vector2(260, 260 / Polaroid.ASPECT)
-	test_print.setup("", "Office Window · night")
+	test_print.setup("", "Detective Office · night")
 	var cap: Label = test_print._caption
 	_expect(cap.get_theme_font("font").get_string_size(cap.text, HORIZONTAL_ALIGNMENT_LEFT, -1, cap.get_theme_font_size("font_size")).x <= test_print.size.x,
 		"long photo captions shrink to fit the polaroid")
@@ -301,7 +302,7 @@ func _play_case2() -> void:
 	cam.aim_at(main.location.get_hotspot("AlexDog").get_global_rect().get_center())
 	await get_tree().process_frame
 	await cam.snap()
-	_expect("AlexDog" in GameState.photos[-1].subjects and GameState.photos[-1].label == "Park · day", "a photo of the dog, captioned with place and time")
+	_expect("AlexDog" in GameState.photos[-1].subjects and GameState.photos[-1].label == "Park" and not GameState.photos[-1].night, "a photo of the dog, captioned with the place (a sun for day)")
 	_expect(GameState.photos[-1].subjects[0] == "AlexDog" and GameState.has_flag("photo_park_alexdog"), "what you aim at is the main subject")
 	if screenshot_dir != "":
 		await get_tree().create_timer(0.5).timeout  # let the flash fade
@@ -325,13 +326,30 @@ func _play_case2() -> void:
 	await _shot("notebook_photos")
 	main.notebook.close()
 	await _settle()
-	await _click("AlexDog")
+	await _check_show_photo()
+	var alex_dog: Hotspot = main.location.get_hotspot("AlexDog")
+	_expect(not alex_dog._tag.visible and alex_dog.knot == "", "Chase tags are hidden until you hover; clicking an animal only gets a bubble")
+	alex_dog.mouse_entered.emit()
+	_expect(alex_dog._tag.visible, "hovering a chaseable animal shows its Chase tag")
+	alex_dog.mouse_exited.emit()
+	_expect(alex_dog._tag.visible, "the tag lingers so the mouse can reach it")
+	await get_tree().create_timer(Hotspot.TAG_LINGER + 0.1).timeout
+	_expect(not alex_dog._tag.visible, "the tag goes once the mouse has left")
+	await _click("ParkDog1")
+	_expect(not Story.is_running and not GameState.has_flag("tracked"), "clicking an animal doesn't start a chase")
+	alex_dog.chase()
+	await _settle()
 	_expect(GameState.has_flag("tracked_alex_dog"), "picking Alex's dog sends Jason after it")
 	_expect(EventLog.has_event_with("knot", "pick_alex_dog_legs"), "seeing the dog last night pays off")
 	_expect(main.hud.is_tool_shown("poop_gps"), "the poop GPS appears")
 	_expect(main.map_screen.trail_stops() == ["park", "street"], "the poop trail leads to the street")
 	main.map_screen.open()
 	await get_tree().create_timer(1.2).timeout  # let the new leg grow in
+	var gps: TextureButton = main.map_screen.gps
+	_expect(gps.visible and gps.button_pressed, "the map's Poop GPS switch shows, on, once there's a trail")
+	gps.button_pressed = false
+	_expect(not main.map_screen._trail.visible, "switching the Poop GPS off hides the trail")
+	gps.button_pressed = true
 	await _shot("map_trail")
 	main.map_screen.close()
 	await _travel("street")
@@ -445,6 +463,59 @@ func _settle() -> void:
 
 ## Sends two real mouse clicks 0.15 s apart to a hotspot, the way a player
 ## spamming it would. Only the first may count (1 s click cooldown).
+## Gibberish voices: set per character, the Detective and Jason only tick,
+## anyone else gets the same voice from their name every time.
+func _check_voices() -> void:
+	_expect(Audio.voice_banks().size() == 5, "the five gibberish voice banks load")
+	_expect(GameState.voice_for("Alex").get("bank") == "female_low", "Alex talks in the voice set in characters.json")
+	_expect(GameState.voice_for("Detective").is_empty() and GameState.voice_for("Pigeon").is_empty()
+		and GameState.voice_for("Pigeon_unnamed").is_empty(), "the Detective and Jason don't talk gibberish")
+	var stranger := GameState.voice_for("Dennis")
+	_expect(not stranger.is_empty() and stranger == GameState.voice_for("Dennis"), "someone with no voice set gets one from their name")
+	GameState.voice_pitch["alex"] = 1.3
+	_expect(is_equal_approx(GameState.voice_for("Alex").pitch, 1.3), "~ voice_pitch changes someone's pitch")
+	GameState.voice_pitch.clear()
+	Audio.start_babble(GameState.voice_for("Felix"))
+	_expect(Audio.is_babbling(), "a voice babbles while a line types")
+	Audio.stop_babble()
+	_expect(Audio._random_take("pigeon_accent_rafa").begins_with("pigeon_accent_rafa_"), "a pigeon plays one of its accent's takes")
+
+
+## The Show photo button in a talk menu: pick a photo, they react, the menu
+## comes back. Alex knows the dog in the park photo; a 3rd photo is too many.
+func _check_show_photo() -> void:
+	var box: DialogueBox = main.dialogue_box
+	var dog_photo: String = GameState.photos[-1].id
+	_expect(GameState.photos[-1].shows.has("alex_dog"), "a photo remembers what it shows (photo_as)")
+	main.notebook.hold_clue(dog_photo)
+	_expect(main.hud.is_holding_photo(), "a photo can be held up from the notebook")
+	main.hold_photo("off")
+	Story.run("alex_home_again")
+	for shown in 3:
+		await _until(func(): return box.is_waiting_for_choice())
+		_expect(box._show_button != null and box._show_button.visible, "a talk menu has the Show photo button")
+		box.choose(box.get_choice_texts().size())
+		await _until(func(): return main.photo_picker.visible)
+		main.photo_picker.choose(dog_photo)
+		await _until(func(): return box.visible and box._text.text.begins_with("THAT'S PIPI") or box._text.text.contains("photo album"))
+		_expect(box._text.text.contains("photo album") == (shown == 2),
+			"Alex knows the dog in the photo (%s)" % box._text.text)
+		box.advance()
+		box.advance()
+	await _until(func(): return box.is_waiting_for_choice())
+	box.choose(box.get_choice_texts().size() - 1)  # I'm on it.
+	await _until(func(): return not Story.is_running)
+	_expect(EventLog.count_events("photo_shown") == 3, "showing photos is logged")
+
+
+func _until(condition: Callable) -> void:
+	for frame in 600:
+		if condition.call():
+			return
+		await get_tree().process_frame
+	_fail("waited too long")
+
+
 func _check_spam_click(hotspot_name: String) -> void:
 	var hotspot: Hotspot = main.location.get_hotspot(hotspot_name)
 	Audio.click_cooldown = Audio.CLICK_COOLDOWN

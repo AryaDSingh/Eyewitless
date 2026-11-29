@@ -2,7 +2,8 @@
   "detective": {
     "name": "Detective",
     "role": "You",
-    "in_notebook": false
+    "in_notebook": false,
+    "voice": "tick"
   },
   "arya": {
     "name": "Arya",
@@ -10,12 +11,20 @@
     "description": "Runs the flower shop. Loves his scarf more than most people.",
     "portrait": "portrait_arya",
     "full_body": "townie_arya",
-    "location": "flower_shop"
+    "location": "flower_shop",
+    "voice": {
+      "bank": "male_medium",
+      "pitch": 0.97
+    }
   },
   "arya_mad": {
     "name": "Arya",
     "portrait": "portrait_arya_mad",
-    "in_notebook": false
+    "in_notebook": false,
+    "voice": {
+      "bank": "male_medium",
+      "pitch": 0.87
+    }
   },
   "alex": {
     "name": "Alex",
@@ -23,7 +32,11 @@
     "description": "Walks five dogs at the park. Took the photo of the scarf incident, and kept one half when it tore.",
     "portrait": "portrait_alex",
     "full_body": "alex_standing",
-    "location": "park"
+    "location": "park",
+    "voice": {
+      "bank": "female_low",
+      "pitch": 1.15
+    }
   },
   "tom": {
     "name": "Tom",
@@ -31,15 +44,23 @@
     "description": "Lives across the street from the office. Brushes his teeth with the blinds open.",
     "portrait": "portrait_tom",
     "full_body": "townie_tom",
-    "location": "park"
+    "location": "park",
+    "voice": {
+      "bank": "male_medium_2",
+      "pitch": 0.95
+    }
   },
   "bartender": {
-    "name": "Bartender",
+    "name": "Austin",
     "role": "Bartender",
     "description": "Runs the bar. Has heard every one of Felix's theories.",
     "portrait": "portrait_bartender",
     "full_body": "townie_bartender",
-    "location": "bar"
+    "location": "bar",
+    "voice": {
+      "bank": "male_medium",
+      "pitch": 1.21
+    }
   },
   "marwan": {
     "name": "Marwan",
@@ -48,7 +69,11 @@
     "portrait": "portrait_marwan",
     "full_body": "marwan_standing",
     "silhouette_art": "marwan_silhouette",
-    "location": "park"
+    "location": "park",
+    "voice": {
+      "bank": "male_deep",
+      "pitch": 0.92
+    }
   },
   "regina": {
     "name": "Regina",
@@ -56,7 +81,11 @@
     "description": "Walks two cats on leads at the park. Is definitely not Alex.",
     "portrait": "portrait_regina",
     "full_body": "townie_dog_walker_1",
-    "location": "park"
+    "location": "park",
+    "voice": {
+      "bank": "female_low",
+      "pitch": 0.95
+    }
   },
   "felix": {
     "name": "Felix",
@@ -64,12 +93,18 @@
     "description": "Spends his mornings at the bar. Thinks pigeons are spies. Not reliable.",
     "portrait": "portrait_felix",
     "full_body": "townie_felix",
-    "location": "bar"
+    "location": "bar",
+    "voice": {
+      "bank": "male_deep",
+      "pitch": 1.0,
+      "drunk": true
+    }
   },
   "pigeon_unnamed": {
     "name": "The Pigeon",
     "portrait": "portrait_pigeon",
-    "in_notebook": false
+    "in_notebook": false,
+    "voice": "tick"
   },
   "pigeon": {
     "name": "Jason",
@@ -77,6 +112,7 @@
     "description": "Pooped on Arya's scarf. Very sorry about it. Mostly.",
     "portrait": "portrait_pigeon",
     "full_body": "companion_pigeon",
-    "location": "flower_shop"
+    "location": "flower_shop",
+    "voice": "tick"
   }
 }

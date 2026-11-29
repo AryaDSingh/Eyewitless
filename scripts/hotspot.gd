@@ -7,7 +7,12 @@ extends PlaceholderArt
 
 signal clicked(hotspot: Hotspot)
 
-const BUBBLE_SECONDS := 1.4
+## Speech bubbles stay this long, plus BUBBLE_PER_WORD for each word.
+const BUBBLE_SECONDS := 2.5
+const BUBBLE_PER_WORD := 0.25
+## The Chase tag shows while this flag is set and until CHASE_UNTIL is (Case 2's dog hunt).
+const CHASE_WHILE := "dog_hunt"
+const CHASE_UNTIL := "tracked"
 const BUBBLE_MIN_WIDTH := 240.0
 ## Bubbles stay below the row of HUD icons (options, notebook, map) at the top.
 const HUD_BOTTOM := 150.0
@@ -40,12 +45,29 @@ const TAIL_INSET := 100.0
 @export var art_from_tracked := false
 ## Spots it jumps between (top-left corners, in the location), one per `~ hop`.
 @export var hop_spots := PackedVector2Array()
+## What a photo of this shows, for reactions when it's shown to someone
+## (`~ if showing_<name>`). Comma list, e.g. "alex_dog,animal". Empty = the
+## node name in lower case, without numbers or "Day" (FelixPeek2 -> felixpeek).
+@export var photo_as := ""
+## Something you can chase: a "Chase" tag floats over it (during the hunt) and
+## plays this knot. Clicking the animal itself only gets its bubble and sound.
+@export var chase_knot := ""
 
 var _busy := false
 var _ran := false  # has run off (or had already when the scene loaded)
 var _running := false
 var _exchanges := 0  # how many times this hotspot has answered
 var _feel: Tween
+var _tag: Button
+var _tag_hidden := false  # the camera hides it, so it's never in a photo
+## The tag only shows on hover (over the animal or the tag), lingering a moment
+## so the mouse can reach it, and for a few seconds after a click (touch screens).
+const TAG_LINGER := 0.3
+const TAG_AFTER_CLICK := 3.0
+var _over_animal := false
+var _over_tag := false
+var _tag_lingering := false
+var _linger_id := 0  # only the latest linger timer counts
 
 
 func _ready() -> void:
@@ -59,6 +81,61 @@ func _ready() -> void:
 	# without outlines or tints.
 	mouse_entered.connect(_bounce.bind(Vector2(1.05, 1.05), 0.15))
 	mouse_exited.connect(_bounce.bind(Vector2.ONE, 0.15))
+	if chase_knot != "":
+		_tag = Button.new()
+		_tag.name = "ChaseTag"
+		_tag.text = "Chase"
+		_tag.theme_type_variation = &"SmallTagButton"
+		_tag.pressed.connect(chase)
+		_tag.mouse_entered.connect(_hover_tag.bind(true, true))
+		_tag.mouse_exited.connect(_hover_tag.bind(true, false))
+		mouse_entered.connect(_hover_tag.bind(false, true))
+		mouse_exited.connect(_hover_tag.bind(false, false))
+		add_child(_tag)
+		Story.started.connect(_update_tag)
+		Story.finished.connect(_update_tag)
+		_tag.position = Vector2((size.x - _tag.get_combined_minimum_size().x) / 2, -_tag.get_combined_minimum_size().y - 6)
+		_update_tag()
+
+
+## The Chase tag: asks whether to chase it (chase_knot).
+func chase() -> void:
+	if Story.is_running or not Audio.try_click(self):
+		return
+	EventLog.log_event("chase_pressed", {"location": GameState.current_location, "hotspot": String(name)})
+	Story.run(chase_knot)
+
+
+func _hover_tag(on_tag: bool, inside: bool) -> void:
+	if on_tag:
+		_over_tag = inside
+	else:
+		_over_animal = inside
+	if not inside:
+		_show_tag_for(TAG_LINGER)
+	_update_tag()
+
+
+func _show_tag_for(seconds: float) -> void:
+	_linger_id += 1
+	var id := _linger_id
+	_tag_lingering = true
+	get_tree().create_timer(seconds).timeout.connect(func():
+		if id == _linger_id:
+			_tag_lingering = false
+			_update_tag())
+
+
+func set_tag_hidden(hidden: bool) -> void:
+	_tag_hidden = hidden
+	_update_tag()
+
+
+func _update_tag() -> void:
+	if _tag:
+		# Not while someone's talking (it would sit on the dialogue box).
+		var wanted := _over_animal or _over_tag or _tag_lingering
+		_tag.visible = wanted and not _tag_hidden and not Story.is_running and GameState.has_flag(CHASE_WHILE) and not GameState.has_flag(CHASE_UNTIL)
 
 
 ## Hover and clicks only count on the drawing, not its see-through corners, so
@@ -72,6 +149,8 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 		if Audio.try_click(self):
 			_squash()
+			if _tag:
+				_show_tag_for(TAG_AFTER_CLICK)
 			clicked.emit(self)
 
 
@@ -107,6 +186,7 @@ func refresh_visibility() -> void:
 			return
 		shown = false
 	visible = shown
+	_update_tag()
 
 
 func _draw() -> void:
@@ -189,7 +269,7 @@ func say(text: String) -> void:
 	# Not scaled by the hotspot's hover/click bounce, which would push it off screen.
 	panel.top_level = true
 	panel.position = top_left
-	await get_tree().create_timer(BUBBLE_SECONDS).timeout
+	await get_tree().create_timer(BUBBLE_SECONDS + BUBBLE_PER_WORD * text.split(" ", false).size()).timeout
 	panel.queue_free()
 
 

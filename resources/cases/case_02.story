@@ -65,6 +65,7 @@ Detective: [i]It's too late for that. Home.[/i]
 ~ unset go_to_bed
 ~ set slept
 Detective: [i]Bed. Finally.[/i]
+~ sfx sfx_snore
 ~ card office_sleeping | Zzz… | NEXT | pop
 # Missing sound: a rock through the window, then night ambience.
 ~ sfx sfx_window_break
@@ -106,7 +107,7 @@ Pigeon: Blimey. 'E's doin' it better than me.
 Pigeon: Oi, guv. If I was you, I'd 'ave a snap o' that, innit.
 Detective: [i]I oughta check this out.[/i]
 # The player stays at the window, Arya still flapping, until they press
-# "Step back" (step_back_knot in office_window.tscn) or Esc.
+# "Leave" (the tab; step_back_knot in office_window.tscn) or Esc.
 
 === window_step_back
 ~ set saw_arya
@@ -140,7 +141,7 @@ Detective: [i]He's gone.[/i]
 ~ set arya_gone
 Detective: [i]Arya? …Gone.[/i]
 Pigeon: Fast for a florist, ain't 'e?
-Detective: [i]Nothing out here. Back to the office.[/i]
+Detective: [i]Nothing else out here. Might as well head back inside.[/i]
 ~ set street_mutter
 
 === street_again
@@ -201,7 +202,7 @@ Pigeon: Minty fresh, whoever 'e is.
 Pigeon: …DOG!
 ~ set saw_dog_night
 ~ set alex_night
-Alex: Detective, I lost my dog!
+Alex: Detective, I lost Pipi!
 * Have you seen Arya? -> alex_night_arya
 * What happened to your dog? -> alex_night_dog
 
@@ -211,7 +212,7 @@ Alex: No! My dog is missing!
 Detective: Hmm, he was acting weird…
 Alex: What do you mean?
 Detective: I think he was… cooing?
-Alex: Strange things are happening, and now my dog is missing! Help me find my dog!
+Alex: Strange things are happening, and now Pipi is missing! Help me find my dog!
 * What happened to your dog? -> alex_night_dog
 
 === alex_night_dog
@@ -241,8 +242,10 @@ Detective: [i]A lost dog, a cooing florist and a rock through my window. Some ni
 ~ unset go_to_bed
 Detective: [i]Back to bed.[/i]
 Pigeon: Night, guv. Again.
+~ sfx sfx_snore
 ~ card office_sleeping | Zzz… | NEXT | pop
 ~ time day
+~ sfx sfx_morning
 ~ set morning
 # By day the street is quiet: Felix stops peeking and Tom's blinds stay shut.
 # shortcut: reuses the night flags that hide them.
@@ -270,20 +273,20 @@ Pigeon: I 'ad a coffee wiv me pipe an'… probably pooped on yer letter.
 ~ shake alex_letter
 ~ set letter_read
 ~ if asked_alex_arya -> alex_letter_ps
-~ card alex_letter | Dear Detective,\nMy dog is missing! I really need your help finding him.\nWe were walking around the bar when, suddenly, a flock of pigeons appeared out of nowhere. One of them pooped on my dog! He immediately ran off in the direction of the park, and I have no idea where he could have gone!\nHere is a photo of my doggy. As you can see in the photo, he has short legs. Please, you have to help me find him!\n\n— Alex | NEXT | letter unroll hand=alex photo=dog_photo_ruined
+~ card alex_letter | Dear Detective,\nPipi is missing! I really need your help finding him.\nWe were walking around the bar when, suddenly, a flock of pigeons appeared out of nowhere. One of them pooped on my dog! He immediately ran off in the direction of the park, and I have no idea where he could have gone!\nHere is a photo of Pipi. As you can see in the photo, he has short legs. Please, you have to help me find him! If you find Pipi, bring him to my house. I'll be waiting there.\n\n— Alex | NEXT | letter unroll hand=alex photo=dog_photo_ruined
 -> alex_letter_done
 
 # Alex apologises for brushing off the Arya question (asked_alex_arya, Scene 5).
 # Daytime, so nobody admits anything weird happened.
 === alex_letter_ps
-~ card alex_letter | Dear Detective,\nMy dog is missing! I really need your help finding him.\nWe were walking around the bar when, suddenly, a flock of pigeons appeared out of nowhere. One of them pooped on my dog! He immediately ran off in the direction of the park, and I have no idea where he could have gone!\nHere is a photo of my doggy. As you can see in the photo, he has short legs. Please, you have to help me find him!\n\n— Alex\nP.S. Sorry I didn't listen about Arya last night. I was so worried about my dog. I'm sure it was nothing. | NEXT | letter unroll hand=alex photo=dog_photo_ruined
+~ card alex_letter | Dear Detective,\nPipi is missing! I really need your help finding him.\nWe were walking around the bar when, suddenly, a flock of pigeons appeared out of nowhere. One of them pooped on my dog! He immediately ran off in the direction of the park, and I have no idea where he could have gone!\nHere is a photo of Pipi. As you can see in the photo, he has short legs. Please, you have to help me find him! If you find Pipi, bring him to my house. I'll be waiting there.\n\n— Alex\nP.S. Sorry I didn't listen about Arya last night. I was so worried about my dog. I'm sure it was nothing. | NEXT | letter unroll hand=alex photo=dog_photo_ruined
 -> alex_letter_done
 
 === alex_letter_done
 ~ case_open case_02
 ~ clue alex_letter
 ~ clue dog_photo_ruined
-~ note alex | Their dog ran off towards the park after pigeons swarmed near the bar. He has short legs.
+~ note alex | Pipi ran off towards the park after pigeons swarmed near the bar. He has short legs.
 Detective: [i]Of course it's the photo.[/i]
 Pigeon: Unlucky, innit.
 ~ if saw_dog_night -> letter_short_legs
@@ -298,7 +301,8 @@ Detective: [i]Short legs… like the dog that ran past last night.[/i]
 ~ notebook case_02
 Pigeon: I'll sort it out for ya, guv. I've got a plan! Come on, let's leg it!
 ~ set find_dog
-~ unlock alex_house
+# Quiet: on the map, but no badge or red circle (the letter says to bring the dog there).
+~ unlock alex_house quiet
 ~ unlock street
 
 
@@ -369,18 +373,19 @@ Arya: Short little thing? It sniffed my tulips yesterday. Long as a bench, that 
 ~ note arya | Saw a short little dog by the shop yesterday: very long body, floppy ears.
 
 # Regina (park): one word, then one detail.
+# Always the full menu; options already asked are greyed out (dialogue_box.gd).
 === regina_day
 ~ meet regina
-~ if asked_regina_dog -> regina_day_plain
+Regina: What now?
+* Seen a lost dog? -> regina_dog
+* Never mind. -> talk_bye
+
+=== regina_dog
 ~ set asked_regina_dog
 ~ set dog_detail_2
-Detective: Seen a lost dog?
 ~ bubble Walker1 | NO!
 Regina: …A sausage on legs. Ran past my cats. Now leave me alone.
 ~ note regina | On the lost dog: "a sausage on legs".
-
-=== regina_day_plain
-~ bubble Walker1 | NO!
 
 # Marwan (park): now with kangaroos, still calls them capybaras.
 === marwan_day
@@ -423,7 +428,8 @@ Marwan: My poor capybaras.
 ~ if !find_dog -> park_quiet
 ~ if dog_hunt -> park_quiet
 ~ set dog_hunt
-Pigeon: You've gotta trust me, guv! I know just 'ow to 'elp! Now then… which one's Alex's dog?
+Pigeon: You've gotta trust me, guv! I know just 'ow to 'elp!
+Detective: [i]Hmmm… which one is it?[/i]
 
 === park_quiet
 
@@ -434,22 +440,33 @@ Pigeon: You've gotta trust me, guv! I know just 'ow to 'elp! Now then… which o
 ~ set tom_talked
 ~ if saw_tom -> tom_peeping
 Tom: Mornin'! Mighty fine day for a stroll, ain't it?
+-> tom_menu
 
 === tom_peeping
 Tom: Well, I'll be! If it ain't the peepin' Tom from last night!
 Detective: My name isn't Tom.
 Tom: MY name's Tom, partner!
 Detective: [i]…So who's the peeping Tom here?[/i]
+-> tom_menu
 
 === tom_again
-Tom: Y'all take care now.
+Tom: Howdy again, partner.
+-> tom_menu
+
+=== tom_menu
+Tom: What can I do ya for?
+* Seen a dog round here? -> tom_dog
+* Never mind. -> talk_bye
+
+=== tom_dog
+Tom: Can't say I have, partner. Y'all take care now.
 
 === pick_none
 
 # They saw the dog run past last night (saw_dog_night).
 === pick_alex_dog_legs
 Detective: [i]Hang on… I've seen those legs before.[/i]
--> pick_ask_alex_dog
+-> pick_sure_alex_dog
 
 === pick_alex_dog
 ~ sfx sfx_dog_bark
@@ -457,15 +474,10 @@ Detective: [i]Hang on… I've seen those legs before.[/i]
 ~ if !dog_hunt -> pick_none
 ~ if tracked -> pick_none
 ~ if saw_dog_night -> pick_alex_dog_legs
--> pick_ask_alex_dog
-
-=== pick_ask_alex_dog
-Detective: [i]Could that be Alex's dog?[/i]
-* That's the one! -> pick_sure_alex_dog
-* Keep looking. -> pick_none
+-> pick_sure_alex_dog
 
 === pick_sure_alex_dog
-Pigeon: You sure 'bout that one, guv?
+Pigeon: You sure you want to chase this one, guv?
 * Yes. -> pick_go_alex_dog
 * Let me look again. -> pick_none
 
@@ -482,15 +494,10 @@ Detective: [i]Easy now… nice and slow…[/i]
 ~ bubble ParkDog1 | Woof?
 ~ if !dog_hunt -> pick_none
 ~ if tracked -> pick_none
--> pick_ask_dog_1
-
-=== pick_ask_dog_1
-Detective: [i]Could that be Alex's dog?[/i]
-* That's the one! -> pick_sure_dog_1
-* Keep looking. -> pick_none
+-> pick_sure_dog_1
 
 === pick_sure_dog_1
-Pigeon: You sure 'bout that one, guv?
+Pigeon: You sure you want to chase this one, guv?
 * Yes. -> pick_go_dog_1
 * Let me look again. -> pick_none
 
@@ -507,15 +514,10 @@ Detective: [i]Easy now… nice and slow…[/i]
 ~ bubble ParkDog2 | Woof!
 ~ if !dog_hunt -> pick_none
 ~ if tracked -> pick_none
--> pick_ask_dog_2
-
-=== pick_ask_dog_2
-Detective: [i]Could that be Alex's dog?[/i]
-* That's the one! -> pick_sure_dog_2
-* Keep looking. -> pick_none
+-> pick_sure_dog_2
 
 === pick_sure_dog_2
-Pigeon: You sure 'bout that one, guv?
+Pigeon: You sure you want to chase this one, guv?
 * Yes. -> pick_go_dog_2
 * Let me look again. -> pick_none
 
@@ -532,15 +534,10 @@ Detective: [i]Easy now… nice and slow…[/i]
 ~ bubble ParkDog3 | Arf arf!
 ~ if !dog_hunt -> pick_none
 ~ if tracked -> pick_none
--> pick_ask_dog_3
-
-=== pick_ask_dog_3
-Detective: [i]Could that be Alex's dog?[/i]
-* That's the one! -> pick_sure_dog_3
-* Keep looking. -> pick_none
+-> pick_sure_dog_3
 
 === pick_sure_dog_3
-Pigeon: You sure 'bout that one, guv?
+Pigeon: You sure you want to chase this one, guv?
 * Yes. -> pick_go_dog_3
 * Let me look again. -> pick_none
 
@@ -557,15 +554,10 @@ Detective: [i]Easy now… nice and slow…[/i]
 ~ bubble ParkDog4 | Woof?
 ~ if !dog_hunt -> pick_none
 ~ if tracked -> pick_none
--> pick_ask_dog_4
-
-=== pick_ask_dog_4
-Detective: [i]Could that be Alex's dog?[/i]
-* That's the one! -> pick_sure_dog_4
-* Keep looking. -> pick_none
+-> pick_sure_dog_4
 
 === pick_sure_dog_4
-Pigeon: You sure 'bout that one, guv?
+Pigeon: You sure you want to chase this one, guv?
 * Yes. -> pick_go_dog_4
 * Let me look again. -> pick_none
 
@@ -582,15 +574,10 @@ Detective: [i]Easy now… nice and slow…[/i]
 ~ bubble ParkDog5 | Grrr… woof.
 ~ if !dog_hunt -> pick_none
 ~ if tracked -> pick_none
--> pick_ask_dog_5
-
-=== pick_ask_dog_5
-Detective: [i]Could that be Alex's dog?[/i]
-* That's the one! -> pick_sure_dog_5
-* Keep looking. -> pick_none
+-> pick_sure_dog_5
 
 === pick_sure_dog_5
-Pigeon: You sure 'bout that one, guv?
+Pigeon: You sure you want to chase this one, guv?
 * Yes. -> pick_go_dog_5
 * Let me look again. -> pick_none
 
@@ -607,15 +594,10 @@ Detective: [i]Easy now… nice and slow…[/i]
 ~ bubble CatPick1 | Mrrow.
 ~ if !dog_hunt -> pick_none
 ~ if tracked -> pick_none
--> pick_ask_cat_1
-
-=== pick_ask_cat_1
-Detective: [i]Could that be Alex's dog?[/i]
-* That's the one! -> pick_sure_cat_1
-* Keep looking. -> pick_none
+-> pick_sure_cat_1
 
 === pick_sure_cat_1
-Pigeon: You sure 'bout that one, guv?
+Pigeon: You sure you want to chase this one, guv?
 * Yes. -> pick_go_cat_1
 * Let me look again. -> pick_none
 
@@ -632,15 +614,10 @@ Detective: [i]Easy now… nice and slow…[/i]
 ~ bubble CatPick2 | Mew?
 ~ if !dog_hunt -> pick_none
 ~ if tracked -> pick_none
--> pick_ask_cat_2
-
-=== pick_ask_cat_2
-Detective: [i]Could that be Alex's dog?[/i]
-* That's the one! -> pick_sure_cat_2
-* Keep looking. -> pick_none
+-> pick_sure_cat_2
 
 === pick_sure_cat_2
-Pigeon: You sure 'bout that one, guv?
+Pigeon: You sure you want to chase this one, guv?
 * Yes. -> pick_go_cat_2
 * Let me look again. -> pick_none
 
@@ -656,15 +633,10 @@ Detective: [i]Easy now… nice and slow…[/i]
 ~ bubble KazamaPick | Wheee!
 ~ if !dog_hunt -> pick_none
 ~ if tracked -> pick_none
--> pick_ask_kazama
-
-=== pick_ask_kazama
-Detective: [i]Could that be Alex's dog?[/i]
-* That's the one! -> pick_sure_kazama
-* Keep looking. -> pick_none
+-> pick_sure_kazama
 
 === pick_sure_kazama
-Pigeon: You sure 'bout that one, guv?
+Pigeon: You sure you want to chase this one, guv?
 * Yes. -> pick_go_kazama
 * Let me look again. -> pick_none
 
@@ -680,15 +652,10 @@ Detective: [i]Easy now… nice and slow…[/i]
 ~ bubble KangarooPick | *thump thump*
 ~ if !dog_hunt -> pick_none
 ~ if tracked -> pick_none
--> pick_ask_kangaroos
-
-=== pick_ask_kangaroos
-Detective: [i]Could that be Alex's dog?[/i]
-* That's the one! -> pick_sure_kangaroos
-* Keep looking. -> pick_none
+-> pick_sure_kangaroos
 
 === pick_sure_kangaroos
-Pigeon: You sure 'bout that one, guv?
+Pigeon: You sure you want to chase this one, guv?
 * Yes. -> pick_go_kangaroos
 * Let me look again. -> pick_none
 
@@ -819,9 +786,7 @@ Pigeon: Let's get it back to Alex, guv!
 
 # --- Alex's house ------------------------------------------------------------------
 # Opens with the letter. Alex is the best witness about their own dog.
-# Camera step (later): holding up a photo of the right dog gets "THAT'S HIM! Where
-# was this?! Go, go, GO, before he runs off again!" (sets alex_confirmed_dog);
-# any other photo gets "No, that's not him."
+# Showing Alex photos (the Show photo button): see show_photo_alex at the end.
 
 === alex_house_enter
 ~ if caught -> alex_house_ending
@@ -838,8 +803,8 @@ Alex: Have you found him?! Please tell me you've found him!
 === alex_home_dog
 ~ set asked_alex_dog
 ~ set dog_detail_3
-Alex: He's a dachshund! Short little legs, a long sausage body and floppy ears. You can't miss him!
-~ note alex | Their dog: a dachshund. Short legs, long body, floppy ears.
+Alex: Pipi's a dachshund! Short little legs, a long sausage body and floppy ears. You can't miss him!
+~ note alex | Pipi is a dachshund. Short legs, long body, floppy ears.
 
 === alex_home_again
 Alex: Please, Detective. He's out there somewhere.
@@ -873,7 +838,7 @@ Pigeon: Oi oi! Now that's proper, guv.
 ~ set jason_hat
 ~ set jason_new_hat
 ~ set case2_solved
-~ note alex | Got their dog back. Gave Jason a feather hat.
+~ note alex | Got Pipi back. Gave Jason a feather hat.
 ~ case_solve case_02
 -> ending_go_home
 
@@ -942,7 +907,7 @@ Alex: That is not my dog… but I can keep it.
 
 === ending_unsolved
 ~ set case2_unsolved
-~ note alex | Kept the animal we brought. Not their dog.
+~ note alex | Kept the animal we brought. Not Pipi.
 ~ case_solve case_02 | NOT SOLVED
 -> ending_go_home
 
@@ -1013,3 +978,158 @@ Detective: [i]Home. The office. On the map.[/i]
 ~ if nudged_bed -> nudge_none
 ~ set nudged_bed
 Detective: [i]I can barely keep my eyes open. Where's that bed…[/i]
+
+
+# --- Austin (the bar, by day) -------------------------------------------------
+# Speaker "Bartender" shows as Austin (characters.json).
+
+=== bartender_day
+Bartender: What'll it be, Detective?
+* Seen any dogs? -> bartender_dogs
+* What's good here? -> bartender_good
+* Is Felix always like this? -> bartender_felix
+* Never mind. -> talk_bye
+
+=== bartender_dogs
+Bartender: Only in my soup. Again.
+Detective: [i]…In his soup?[/i]
+Bartender: Kidding. Still chicken. Probably.
+
+=== bartender_good
+Bartender: Still the door.
+
+=== bartender_felix
+Bartender: He came in at dawn. Wouldn't say from where.
+
+
+# --- Showing photos ------------------------------------------------------------
+# The Show photo button in a talk menu (once there's a photo). The game plays
+# show_photo_<who> (photo_default if there's none), then the menu comes back.
+# While it plays: showing_<what> for what the photo shows (felix, arya,
+# alex_dog, dog, cat, pigeon, trail, animal...; `photo_as` on the hotspot),
+# showing_place_<place> (park, street, office_window...), showing_self (a
+# photo of them) and showing_too_many (the 3rd photo or more this talk).
+
+=== photo_default
+Detective: [i]They shrug.[/i]
+
+=== show_photo_alex
+~ if showing_too_many -> alex_photo_album
+~ if showing_alex_dog -> alex_photo_dog
+~ if showing_self -> alex_photo_self
+~ if showing_arya -> alex_photo_arya
+~ if showing_trail -> alex_photo_trail
+~ if showing_animal -> alex_photo_wrong
+-> photo_default
+
+=== alex_photo_album
+Alex: Detective, I'm not a photo album.
+
+=== alex_photo_dog
+~ if showing_place_park -> alex_photo_dog_park
+~ if showing_place_street -> alex_photo_dog_street
+Alex: THAT'S PIPI! Where was this?!
+
+=== alex_photo_dog_park
+Alex: THAT'S PIPI! …The park?
+~ note alex | Saw my photo: Pipi was at the park.
+
+=== alex_photo_dog_street
+Alex: THAT'S PIPI! …Right outside your office?
+
+=== alex_photo_self
+Alex: Hey, that's me! …Delete that.
+
+=== alex_photo_arya
+~ if !showing_place_office_window -> photo_default
+Alex: Arya… flapping at your window? Okay… that IS weird.
+
+=== alex_photo_trail
+Alex: Is that… him?! Where?!
+
+=== alex_photo_wrong
+Alex: No, that's not him.
+
+=== show_photo_arya
+~ if showing_too_many -> arya_photo_album
+~ if showing_place_office_window -> arya_photo_window
+~ if showing_self -> arya_photo_self
+-> photo_default
+
+=== arya_photo_album
+Arya: Detective, I'm not a photo album.
+
+=== arya_photo_window
+~ if !showing_arya -> photo_default
+~ set arya_photo_shown
+Arya: Pfft. That's AI. Everything's AI these days.
+
+=== arya_photo_self
+Arya: Hey, that's me! …Delete that.
+
+=== show_photo_felix
+~ if showing_too_many -> felix_photo_album
+~ if showing_place_street -> felix_photo_street
+~ if showing_self -> felix_photo_self
+-> photo_default
+
+=== felix_photo_album
+Felix: Detective, I'm not a photo album. *hic*
+
+=== felix_photo_street
+~ if !showing_felix -> photo_default
+~ set felix_photo_shown
+Felix: …That's my evil twin. *hic*
+Detective: [i]Same hat.[/i]
+Felix: We share.
+
+=== felix_photo_self
+Felix: Hey, that's me! *hic* …Delete that.
+
+=== show_photo_bartender
+~ if showing_too_many -> bartender_photo_album
+~ if showing_felix -> bartender_photo_felix
+~ if showing_self -> bartender_photo_self
+-> photo_default
+
+=== bartender_photo_album
+Bartender: Detective, I'm not a photo album.
+
+=== bartender_photo_felix
+Bartender: Ha! Caught him.
+
+=== bartender_photo_self
+Bartender: Hey, that's me! …Delete that.
+
+=== show_photo_marwan
+~ if showing_too_many -> marwan_photo_album
+~ if showing_self -> marwan_photo_self
+-> photo_default
+
+=== marwan_photo_album
+Marwan: Detective, I'm not a photo album.
+
+=== marwan_photo_self
+Marwan: Hey, that's me! …Delete that.
+
+=== show_photo_regina
+~ if showing_too_many -> regina_photo_album
+~ if showing_self -> regina_photo_self
+-> photo_default
+
+=== regina_photo_album
+Regina: Detective, I'm not a photo album.
+
+=== regina_photo_self
+Regina: Hey, that's me! …Delete that.
+
+=== show_photo_tom
+~ if showing_too_many -> tom_photo_album
+~ if showing_self -> tom_photo_self
+-> photo_default
+
+=== tom_photo_album
+Tom: Detective, I'm not a photo album.
+
+=== tom_photo_self
+Tom: Hey, that's me! …Delete that.

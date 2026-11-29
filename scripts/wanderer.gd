@@ -17,6 +17,10 @@ extends PlaceholderArt
 @export var hide_if_flag := ""
 ## Once this flag is set it stops turning, runs off the right edge (faster) and is gone.
 @export var leave_flag := ""
+## What a photo of this shows, for reactions when it's shown to someone
+## (`~ if showing_<name>`). Comma list, e.g. "alex_dog,animal". Empty = the
+## node name in lower case, without numbers or "Day" (FelixPeek2 -> felixpeek).
+@export var photo_as := ""
 
 var _time := 0.0
 var _direction := 1.0

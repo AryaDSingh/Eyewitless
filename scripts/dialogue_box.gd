@@ -7,12 +7,13 @@ extends Control
 
 signal _advanced(choice: int)
 
-const CHARACTERS_PER_SECOND := 60.0
+const CHARACTERS_PER_SECOND := 35.0
 const BOX_WIDTH := 2000.0  # wider than the screen (the art has see-through margins), so nothing peeks out at the ends
 const BOTTOM_MARGIN := -8.0  # flush with the bottom (the art has see-through padding), so nothing shows below it
 const CHOICES_WIDTH := 560.0
 const CHOICES_GAP := 24.0
-## A tick plays every this many letters while the text types (not on voiced lines).
+## A tick plays every this many letters while the text types (not on voiced
+## lines, and not for people who talk gibberish: see GameState.voice_for).
 const TICK_EVERY := 3
 ## Ruby's "→", cut out of the box art so it can nudge. Where it sat on the box picture.
 const ARROW := preload("res://art/ui/dialogue_arrow.png")
@@ -45,6 +46,7 @@ var _arrow := TextureRect.new()
 @onready var _name: Label = %Name
 @onready var _text: RichTextLabel = %Text
 @onready var _choices: VBoxContainer = %Choices
+var _show_button: Button  # Show photo: floats above the choices (top right), so it never takes a row
 
 
 func _ready() -> void:
@@ -63,7 +65,7 @@ func _process(_delta: float) -> void:
 	if typed - _ticked_at >= TICK_EVERY:
 		_ticked_at = typed
 		var letter := _text.get_parsed_text().substr(typed - 1, 1)
-		if letter.strip_edges() != "" and not Audio.is_voice_playing():
+		if letter.strip_edges() != "" and not Audio.is_voice_playing() and not Audio.is_babbling():
 			Audio.play_tick()
 
 
@@ -86,10 +88,17 @@ func show_line(speaker: String, text: String, choices: Array[String]) -> int:
 	_arrow.hide()
 	for child in _choices.get_children():
 		child.queue_free()
+	if _show_button:
+		_show_button.queue_free()
+		_show_button = null
 	show()
 	_typing = create_tween()
 	_typing.tween_property(_text, "visible_ratio", 1.0, maxf(text.length() / CHARACTERS_PER_SECOND, 0.05))
 	_typing.finished.connect(_on_typing_finished)
+	var voice := GameState.voice_for(speaker)
+	if not voice.is_empty():
+		voice.shout = _text.get_parsed_text().strip_edges().ends_with("!")  # higher and louder
+		Audio.start_babble(voice)
 	var picked: int = await _advanced
 	return picked
 
@@ -161,7 +170,19 @@ func _on_typing_finished() -> void:
 	if _ready_to_advance:
 		return
 	_ready_to_advance = true
+	Audio.stop_babble()
 	_arrow.visible = _choice_texts.is_empty()
+	if Story.offer_photo:
+		# Top right, just above the questions: show them one of your photos (Story._show_photo).
+		_show_button = Button.new()
+		_show_button.name = "ShowPhoto"
+		_show_button.text = "Show photo"
+		_show_button.theme_type_variation = &"SmallTagButton"
+		_show_button.pressed.connect(_on_choice_pressed.bind(_choice_texts.size()))
+		_choices.get_parent().add_child(_show_button)
+		var button_size := _show_button.get_combined_minimum_size()
+		_show_button.position = _choices.position + Vector2(_choices.size.x - button_size.x, -button_size.y - 6)
+	var first: Button = null
 	for i in _choice_texts.size():
 		var button := Button.new()
 		button.text = _choice_texts[i]
@@ -170,8 +191,10 @@ func _on_typing_finished() -> void:
 		if i < Story.choices_picked_before.size() and Story.choices_picked_before[i]:
 			button.modulate = Color(1, 1, 1, 0.5)  # asked before: faded ink, still clickable
 		_choices.add_child(button)
-	if not _choice_texts.is_empty():
-		(_choices.get_child(0) as Button).grab_focus.call_deferred()
+		if first == null:
+			first = button
+	if first:
+		first.grab_focus.call_deferred()  # Enter picks the first question, not Show photo
 
 
 func _on_choice_pressed(index: int) -> void:

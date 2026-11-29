@@ -3,17 +3,17 @@
   "title": "Lost Dog!",
   "client": "alex",
   "letter_points": [
-    "Alex's dog ran off after a flock of pigeons appeared near the bar, and one pooped on him.",
+    "Alex's dog, Pipi, ran off after a flock of pigeons appeared near the bar, and one pooped on him.",
     "He ran towards the park.",
-    "He has short legs (a dachshund, says Alex)."
+    "He has short legs."
   ],
   "clues": {
     "alex_letter": {
-      "text": "Alex's letter. Their dog ran off towards the park after pigeons swarmed near the bar.",
+      "text": "Alex's letter. Pipi ran off towards the park after pigeons swarmed near the bar.",
       "image": "alex_letter"
     },
     "dog_photo_ruined": {
-      "text": "Alex's photo of their dog. Ruined. All you can make out is short legs.",
+      "text": "Alex's photo of Pipi. Ruined. All you can make out is short legs.",
       "image": "dog_photo_ruined"
     }
   },

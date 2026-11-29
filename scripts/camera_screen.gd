@@ -210,8 +210,8 @@ func snap() -> void:
 	var texture := await _capture()
 	var location := location_getter.call() as Location if location_getter.is_valid() else null
 	var place: String = location.display_name if location else GameState.current_location
-	var label := "%s · %s" % [place, "night" if GameState.is_night else "day"]
-	var id := GameState.add_photo(texture, subjects, label, GameState.current_location)
+	var label := place  # the sun or moon beside it says when (Polaroid)
+	var id := GameState.add_photo(texture, subjects, label, GameState.current_location, _shows(location, subjects))
 	# Only the main subject (what you aimed at) counts, so one wide shot doesn't "photograph" everyone.
 	if not subjects.is_empty():
 		GameState.set_flag(("photo_%s_%s" % [GameState.current_location, subjects[0]]).to_lower())
@@ -249,6 +249,21 @@ func _subjects() -> Array[String]:
 	for entry in scored:
 		found.append(entry[1])
 	return found
+
+
+## What the main subject is, for reactions (its `photo_as`, or its name).
+static func _shows(location: Location, subjects: Array[String]) -> Array[String]:
+	var shows: Array[String] = []
+	if subjects.is_empty():
+		return shows
+	var node := location.find_child(subjects[0], true, false) if location else null
+	var names: String = node.get("photo_as") if node and node.get("photo_as") else ""
+	if names == "":
+		var regex := RegEx.create_from_string("([0-9]+|Day)$")
+		names = regex.sub(regex.sub(subjects[0], ""), "").to_lower()
+	for name in names.split(",", false):
+		shows.append(name.strip_edges())
+	return shows
 
 
 ## The whole scene, without the viewfinder. null when nothing

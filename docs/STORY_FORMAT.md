@@ -38,6 +38,7 @@ the line and its choices.
 | `~ card art_name \| text \| button \| options` | Full-screen picture with text and a button. Use `none` for no picture. Options are optional, see below. |
 | `~ goto park` | Moves the detective to a location. |
 | `~ unlock park` | Adds a place to the map (the map button flashes). |
+| `~ unlock alex_house quiet` | Adds it to the map without the flash or the red "new" circle (somewhere the player doesn't need to go yet). |
 | `~ case_open case_01` / `~ case_solve case_01` | Shows a case in the notebook / strikes it through as solved. |
 | `~ clue clue_id` | Adds a clue to its case in the notebook (clues are listed in `case_01.json`). |
 | `~ meet alex` | Unlocks a character's page in the notebook. |
@@ -54,6 +55,16 @@ the line and its choices.
 | `~ end_game` | Shows the end screens and saves the playtest log. |
 | `~ sfx sound_name` | Plays a sound from `audio/` (see docs/AUDIO_LIST.md). A new sound cuts off the last one. |
 | `~ voice voice_pigeon_deal` | Plays a recorded line; put it on the line before the dialogue it reads. Clicking on stops it. |
+| `~ voice_pitch Alex 1.3` | Alex's gibberish voice talks at that pitch (1 = normal) until the story ends. Each character's voice is set in `resources/characters.json`. |
+
+**Showing photos.** Once the player has a photo, every talk menu (a line with
+choices, spoken by anyone but the Detective or Jason) gets a **Show photo**
+button. The player picks a photo; the game plays `show_photo_<who>` (e.g.
+`show_photo_alex`, or `photo_default`), then the menu comes back. While it
+plays these flags are on: `showing_<what>` for what the photo shows (set
+`photo_as` on a hotspot, e.g. `alex_dog,animal`; otherwise its name),
+`showing_place_<place>`, `showing_self` and `showing_too_many` (3rd photo this
+talk). See the end of `case_02.story`.
 | `~ viewfinder` | Looks through the camera until the player clicks (Arya's gift). |
 | `~ tool notebook` | Shows a HUD tool: `notebook`, `map`, `camera`, or `pigeon` (the companion). They start hidden. |
 

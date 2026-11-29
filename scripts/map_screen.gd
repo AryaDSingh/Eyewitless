@@ -17,6 +17,9 @@ var _trail := Control.new()
 var _trail_seen := 0  # stops already drawn; a new one grows in when the map opens
 var _grow := 1.0  # 0..1 while the newest leg of the trail draws itself
 var _time := 0.0
+## Ruby's Poop GPS switch, under Close: shows or hides the poop trail (once there is one).
+var gps := TextureButton.new()
+const GPS_SCALE := 2.0
 
 @onready var _pins: Control = %Pins
 @onready var _close_button: Button = %CloseButton
@@ -36,6 +39,20 @@ func _ready() -> void:
 	Tape.stick(_title, 96, 40)
 	Tape.stick(_close_button)
 	_close_button.pressed.connect(close)
+	gps.name = "PoopGps"
+	gps.toggle_mode = true
+	gps.button_pressed = true
+	gps.texture_normal = preload("res://art/ui/poop_gps_off.png")
+	gps.texture_pressed = preload("res://art/ui/poop_gps_on.png")
+	gps.ignore_texture_size = true
+	gps.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	gps.size = gps.texture_normal.get_size() * GPS_SCALE
+	gps.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	gps.toggled.connect(func(on: bool):
+		_trail.visible = on
+		Audio.play_sfx("sfx_light_switch")
+		EventLog.log_event("poop_gps", {"on": on}))
+	add_child(gps)
 	for pin in get_pins():
 		pin.pressed.connect(_on_pin_pressed.bind(pin))
 	# Over the map drawing, under the labels.
@@ -49,6 +66,9 @@ func _ready() -> void:
 func open() -> void:
 	refresh()
 	show()
+	gps.visible = not trail_stops().is_empty()
+	var close_rect := _close_button.get_global_rect()
+	gps.global_position = Vector2(close_rect.end.x - gps.size.x, close_rect.end.y + 24)
 	var stops := trail_stops()
 	if stops.size() > _trail_seen and _trail_seen > 0:
 		_grow = 0.0

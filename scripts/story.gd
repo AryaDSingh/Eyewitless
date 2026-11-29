@@ -15,7 +15,7 @@ const STORY_FILES: Array[String] = [
 const COMMANDS: Array[String] = [
 	"card", "goto", "set", "unset", "if", "unlock", "map", "case_open", "case_solve",
 	"clue", "meet", "note", "hint", "blink", "hold_photo", "bubble", "notebook",
-	"log", "wait", "end_game", "sfx", "voice", "tool", "viewfinder", "time", "shake", "hop",
+	"log", "wait", "end_game", "sfx", "voice", "tool", "viewfinder", "time", "shake", "hop", "voice_pitch",
 ]
 const SPEAKER_PATTERN := "^([A-Za-z][A-Za-z0-9_ ]{0,30}):\\s+(.+)$"
 
@@ -24,6 +24,7 @@ var ui: Node
 var is_running := false
 
 var _queue: Array[String] = []
+var _photos_shown: Dictionary = {}  # who -> photos shown to them this conversation
 var _speaker_regex := RegEx.create_from_string(SPEAKER_PATTERN)
 
 
@@ -40,6 +41,7 @@ func run(knot: String) -> void:
 		_queue.append(knot)
 		return
 	is_running = true
+	_photos_shown.clear()
 	started.emit()
 	var next := knot
 	while next != "":
@@ -47,6 +49,7 @@ func run(knot: String) -> void:
 		if next == "" and not _queue.is_empty():
 			next = _queue.pop_front()
 	is_running = false
+	GameState.voice_pitch.clear()
 	finished.emit()
 
 
@@ -144,6 +147,14 @@ func _check_target(target: String, where: String, problems: Array[String]) -> vo
 var choices_picked_before: Array[bool] = []
 
 
+## True while the line on screen gets the Show photo button (the dialogue box
+## adds it after the choices; picking it returns choices.size()).
+var offer_photo := false
+
+## Never in Jason's menus (he's with the Detective) or the Detective's own.
+const NO_PHOTO_SPEAKERS: Array[String] = ["", "detective", "pigeon", "pigeon_unnamed"]
+
+
 ## Leaving a talk or a pick ("Never mind.", "Keep looking.", "Yes.") never greys out.
 func _is_exit_choice(target: String) -> bool:
 	return target == "talk_bye" or target.begins_with("pick_")
@@ -158,12 +169,23 @@ func _run_knot(knot: String) -> String:
 	for entry in knots[knot]:
 		match entry.type:
 			"line":
-				var choice_texts: Array[String] = []
-				choices_picked_before.clear()
-				for choice in entry.choices:
-					choice_texts.append(choice.text)
-					choices_picked_before.append(GameState.picked_choices.has(choice.target + "|" + choice.text))
-				var picked: int = await ui.show_line(entry.speaker, entry.text, choice_texts)
+				var picked := 0
+				# A talk menu gets the Show photo button once there's a photo; after the
+				# reaction, the same menu comes back.
+				var photo_menu: bool = not entry.choices.is_empty() and not GameState.photos.is_empty() 					and entry.speaker.to_lower() not in NO_PHOTO_SPEAKERS
+				while true:
+					var choice_texts: Array[String] = []
+					choices_picked_before.clear()
+					for choice in entry.choices:
+						choice_texts.append(choice.text)
+						choices_picked_before.append(GameState.picked_choices.has(choice.target + "|" + choice.text))
+					offer_photo = photo_menu and not GameState.photos.is_empty()
+					picked = await ui.show_line(entry.speaker, entry.text, choice_texts)
+					var showing: bool = offer_photo and picked == entry.choices.size()
+					offer_photo = false
+					if not showing:
+						break
+					await _show_photo(entry.speaker)
 				if not entry.choices.is_empty():
 					var choice: Dictionary = entry.choices[clampi(picked, 0, entry.choices.size() - 1)]
 					EventLog.log_event("choice", {"knot": knot, "choice": choice.text})
@@ -177,6 +199,35 @@ func _run_knot(knot: String) -> String:
 				if jump != "":
 					return jump
 	return ""
+
+
+## The Show photo button: pick a photo, then their reaction plays:
+## show_photo_<who> (photo_default if they have none), with flags on while it
+## plays: showing_<what> for what the photo shows (its `photo_as`),
+## showing_place_<location>, showing_self (a photo of them) and
+## showing_too_many (the 3rd photo or more shown to them this conversation).
+func _show_photo(speaker: String) -> void:
+	var photo: Dictionary = await ui.pick_photo()
+	if photo.is_empty():
+		return
+	var who := speaker.to_lower().trim_suffix("_mad")
+	_photos_shown[who] = _photos_shown.get(who, 0) + 1
+	var shows: Array = photo.get("shows", [])
+	var flags: Array[String] = ["showing_place_" + photo.location]
+	for what in shows:
+		flags.append("showing_" + what)
+	if who in shows:
+		flags.append("showing_self")
+	if _photos_shown[who] >= 3:
+		flags.append("showing_too_many")
+	for flag in flags:
+		GameState.flags[flag] = true
+	EventLog.log_event("photo_shown", {"to": who, "photo": photo.id, "shows": shows, "location": photo.location})
+	var next := "show_photo_" + who if knots.has("show_photo_" + who) else "photo_default"
+	while next != "":
+		next = await _run_knot(next)
+	for flag in flags:
+		GameState.flags.erase(flag)
 
 
 func _run_command(command: String, args: String) -> String:
@@ -197,7 +248,9 @@ func _run_command(command: String, args: String) -> String:
 			if GameState.has_flag(flag.trim_prefix("!")) == wanted:
 				return condition[1]
 		"unlock":
-			GameState.unlock_location(args)
+			# `~ unlock alex_house quiet`: on the map, without the badge and red "new" circle.
+			var parts := args.split(" ", false)
+			GameState.unlock_location(parts[0], parts.size() > 1 and parts[1] == "quiet")
 		"time":
 			GameState.set_night(args == "night")
 		"map":
@@ -223,6 +276,10 @@ func _run_command(command: String, args: String) -> String:
 			ui.hold_photo(args)
 		"viewfinder":
 			await ui.look_through_camera()
+		"voice_pitch":
+			# `~ voice_pitch Alex 1.3`: Alex talks at that pitch until the story ends.
+			var parts := args.rsplit(" ", false, 1)
+			GameState.voice_pitch[parts[0].to_lower()] = parts[1].to_float() if parts.size() == 2 else 1.0
 		"hop":
 			ui.hop_hotspot(args)
 		"shake":

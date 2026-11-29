@@ -463,7 +463,19 @@ func _build_photo_page(photo: Dictionary) -> void:
 			GameState.remove_photo(photo.id)
 			_selected = ""
 			_rebuild())
-	_detail.add_child(bin)
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 16)
+	buttons.add_child(bin)
+	_detail.add_child(buttons)
+	# Like a clue in Case 1: hold it up in the corner, to compare with the scene.
+	var hold := Button.new()
+	hold.theme_type_variation = &"SmallTagButton"
+	hold.text = "Hold up"
+	hold.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	hold.pressed.connect(func():
+		if Audio.try_click(self):
+			hold_clue(photo.id))
+	buttons.add_child(hold)
 
 
 func _build_character_page(character_id: String) -> void:

@@ -38,6 +38,7 @@ var location: Location
 var options := OptionsPanel.new()
 var shake_screen := ShakeScreen.new()
 var camera_screen := CameraScreen.new()
+var photo_picker := PhotoPicker.new()
 
 
 func _ready() -> void:
@@ -73,6 +74,7 @@ func _ready() -> void:
 	camera_screen.location_layer = location_layer
 	camera_screen.location_getter = func(): return location
 	add_child(camera_screen)
+	add_child(photo_picker)
 	add_child(options)  # last, so it's on top of everything
 	title_screen.settings_pressed.connect(options.open)
 	title_screen.skip_pressed.connect(dev_skip_case1)
@@ -268,6 +270,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func show_line(speaker: String, text: String, choices: Array[String]) -> int:
 	return await dialogue_box.show_line(speaker, text, choices)
+
+
+## The Show photo button's picker. Returns the photo, or {} for Never mind.
+func pick_photo() -> Dictionary:
+	return await photo_picker.pick()
 
 
 func hide_dialogue() -> void:

@@ -35,6 +35,7 @@ var photos: Array[Dictionary] = []
 var _photos_taken := 0
 var current_location := ""
 var picked_choices: Dictionary = {}  # "target knot|choice text" -> true; the dialogue box greys these out
+var voice_pitch: Dictionary = {}  # speaker -> pitch, from `~ voice_pitch`; cleared when the story ends
 var is_night := false  # `~ time night` / `~ time day`; the HUD icon and location tint follow it
 
 
@@ -65,6 +66,7 @@ func reset() -> void:
 	_photos_taken = 0
 	PlaceholderArt.runtime_textures.clear()
 	picked_choices.clear()
+	voice_pitch.clear()
 	current_location = ""
 	is_night = false
 	changed.emit()
@@ -103,12 +105,18 @@ func has_flag(flag: String) -> bool:
 	return flags.has(flag)
 
 
-func unlock_location(location_id: String) -> void:
+## quiet: on the map, but no badge on the map icon and no red "new" circle
+## (marked as visited for the map's look), so it doesn't read as "go here".
+func unlock_location(location_id: String, quiet := false) -> void:
 	if location_id in unlocked_locations:
 		return
 	unlocked_locations.append(location_id)
-	EventLog.log_event("location_unlocked", {"location": location_id})
-	location_unlocked.emit(location_id)
+	EventLog.log_event("location_unlocked", {"location": location_id, "quiet": quiet})
+	if quiet:
+		if location_id not in visited_locations:
+			visited_locations.append(location_id)
+	else:
+		location_unlocked.emit(location_id)
 	changed.emit()
 
 
@@ -179,12 +187,13 @@ func meet(character_id: String) -> void:
 
 
 ## Keeps a camera photo. Returns its id (also its picture's id for Polaroid / PlaceholderArt).
-func add_photo(texture: Texture2D, subjects: Array[String], label: String, location: String) -> String:
+## shows: what the main subject is (camera_screen._shows), for reactions.
+func add_photo(texture: Texture2D, subjects: Array[String], label: String, location: String, shows: Array[String] = []) -> String:
 	_photos_taken += 1
 	var id := "photo_%d" % _photos_taken
 	if texture:
 		PlaceholderArt.runtime_textures[id] = texture
-	photos.append({"id": id, "subjects": subjects, "label": label, "location": location, "night": is_night})
+	photos.append({"id": id, "subjects": subjects, "shows": shows, "label": label, "location": location, "night": is_night})
 	changed.emit()
 	return id
 
@@ -235,6 +244,31 @@ func get_character(name_or_id: String) -> Dictionary:
 		if characters[id].get("name", "").to_lower() == key:
 			return characters[id]
 	return {}
+
+
+## The gibberish voice a speaker talks in while their line types:
+## {bank, pitch, drunk}, or {} for just the soft tick. Set per character in
+## characters.json ("voice": {"bank": "female_low", "pitch": 1.15}); "tick"
+## = no gibberish (the Detective, and Jason, who's voice acted). Anyone with
+## no voice set gets one picked from their name: different for everyone,
+## but always the same for the same name.
+func voice_for(speaker: String) -> Dictionary:
+	if speaker == "":
+		return {}
+	var voice = get_character(speaker).get("voice")
+	if voice is String:
+		return {}
+	var result: Dictionary
+	if voice is Dictionary:
+		result = voice.duplicate()
+	else:
+		var banks := Audio.voice_banks()
+		if banks.is_empty():
+			return {}
+		var h := absi(speaker.to_lower().hash())
+		result = {"bank": banks[h % banks.size()], "pitch": 0.85 + float(h / 7 % 100) / 250.0}
+	result.pitch = voice_pitch.get(speaker.to_lower(), result.get("pitch", 1.0))
+	return result
 
 
 func _load_json(path: String) -> Dictionary:

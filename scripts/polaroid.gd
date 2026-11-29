@@ -22,6 +22,7 @@ var _photo := PlaceholderArt.new()
 var _caption := Label.new()
 var _torn := false
 var _tape := Control.new()  # drawn over the photo, so it's its own node
+var _time := TextureRect.new()  # a sun or moon on camera photos: when it was taken
 
 
 func _init() -> void:
@@ -34,12 +35,18 @@ func _init() -> void:
 	_caption.add_theme_font_override("font", CAPTION_FONT)
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_caption.clip_text = true  # never past the paper (and never wider than its box, so it can be narrowed for the sun/moon)
 	for child: Control in [_frame, _clip, _photo, _caption]:
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_frame)
 	add_child(_clip)
 	_clip.add_child(_photo)
 	add_child(_caption)
+	_time.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_time.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_time.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_time.hide()
+	add_child(_time)
 	_tape.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tape.draw.connect(_draw_tape)
 	add_child(_tape)
@@ -62,6 +69,12 @@ func setup(art_id: String, caption := "", known := true, silhouette := false) ->
 	# No drawing yet: a black box looks broken, and the grey box's label would give the name away.
 	_photo.show_placeholder = not silhouette
 	_caption.text = ("???" if silhouette else caption) if known else ""
+	# A photo the player took (GameState.photos): a sun or moon beside the place.
+	_time.hide()
+	for photo in GameState.photos:
+		if photo.id == art_id:
+			_time.texture = PlaceholderArt.find_texture("time_night" if photo.night else "time_day")
+			_time.visible = _time.texture != null
 	_layout()
 	return self
 
@@ -75,14 +88,19 @@ func _layout() -> void:
 	_photo.size = _clip.size
 	_caption.position = Vector2(0, PHOTO_AREA.end.y * size.y)
 	_caption.size = Vector2(size.x, size.y * (0.93 - PHOTO_AREA.end.y))
+	if _time.visible:
+		# The icon at the right end of the strip; the place centred in what's left.
+		var icon := _caption.size.y * 0.7
+		_time.size = Vector2(icon, icon)
+		_time.position = Vector2(size.x * 0.9 - icon, _caption.position.y + (_caption.size.y - icon) / 2)
+		_caption.size.x = _time.position.x
 	# As big as the strip allows, but shrunk to fit long captions inside the paper's edges.
 	var font_size := maxi(12, int(size.y * 0.14))
-	var room := size.x * 0.9
+	var room := _caption.size.x * 0.85
 	var font := _caption.get_theme_font("font")
 	while font_size > 12 and font.get_string_size(_caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room:
 		font_size -= 1
 	_caption.add_theme_font_size_override("font_size", font_size)
-	_caption.clip_text = true  # never past the paper, even at the smallest size
 
 
 ## Tape across the middle of the torn photo's top edge (only the part of the
