@@ -234,7 +234,7 @@ Arya: HA! That'll teach you to mess with my scarf, you feathered menace! Oh, Det
 
 === camera_tutorial
 ~ tool camera
-~ card camera_intro | | NEXT | pop
+# Card skipped until Ruby draws it (art/camera_intro.png): ~ card camera_intro | | NEXT | pop
 Arya: You can explore the town and take photos of the clues with it. (And if a pigeon looks suspicious, get its good side, for the wanted poster!)
 ~ viewfinder
 Detective: Thanks! Now what do we do with the pigeon?
@@ -253,9 +253,10 @@ Arya: OK. You do 1000 hours of social service; help the Detective solve cases!
 ~ voice voice_pigeon_deal
 Pigeon_unnamed: Fair enough, guv. You got yerself a deal!
 Arya: And wear a hat to cover your bald head…
-~ card pigeon_hat | | NEXT | pop
+# Card skipped until Ruby draws it (art/pigeon_hat.png, the small party hat Jason wears in Case 2): ~ card pigeon_hat | | NEXT | pop
 ~ voice voice_pigeon_mick
 Pigeon_unnamed: [i]Yeah, yeah, take the mick, why don't ya…[/i]
+Arya: Off you go now, it's getting dark.
 ~ voice voice_pigeon_home
 Pigeon_unnamed: We oughta get home, guv. You don't want to be out here at night.
 Detective: By the way, what's your name?

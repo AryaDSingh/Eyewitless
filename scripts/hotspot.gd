@@ -73,7 +73,7 @@ var _linger_id := 0  # only the latest linger timer counts
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	mouse_default_cursor_shape = Control.CURSOR_HELP  # Ruby's magnifier (main.gd sets the cursors)
 	_ran = run_off_flag != "" and GameState.has_flag(run_off_flag)
 	if not hop_spots.is_empty():
 		position = hop_spots[0]
@@ -84,7 +84,7 @@ func _ready() -> void:
 	if chase_knot != "":
 		_tag = Button.new()
 		_tag.name = "ChaseTag"
-		_tag.text = "Chase"
+		_tag.text = "Grab"
 		_tag.theme_type_variation = &"SmallTagButton"
 		_tag.pressed.connect(chase)
 		_tag.mouse_entered.connect(_hover_tag.bind(true, true))
@@ -98,7 +98,15 @@ func _ready() -> void:
 		_update_tag()
 
 
-## The Chase tag: asks whether to chase it (chase_knot).
+## Jason's poop for fun (main.gd poop mode): people and animals, not scenery.
+func can_be_pooped() -> bool:
+	for prefix in ["townie_", "park_", "plaza_pigeon", "alex_", "dog_running"]:
+		if art_id.begins_with(prefix):
+			return true
+	return false
+
+
+## The Grab tag: asks whether to go for it (chase_knot).
 func chase() -> void:
 	if Story.is_running or not Audio.try_click(self):
 		return
@@ -191,10 +199,7 @@ func refresh_visibility() -> void:
 
 func _draw() -> void:
 	super._draw()
-	if art_from_tracked:  # Jason's poop, so you know it's the one
-		var p := Vector2(size.x * 0.45, size.y * 0.25)
-		for blob in [[Vector2(0, 6), 12.0], [Vector2(0, -3), 9.0], [Vector2(1, -11), 5.0]]:
-			draw_circle(p + blob[0], blob[1], Color(0.45, 0.28, 0.1))
+	# (No poop drawn on the art: the chased animal is just itself.)
 
 
 var _spot := 0

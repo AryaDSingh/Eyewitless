@@ -74,7 +74,7 @@ func _setup() -> void:
 		switch.name = "Lamp%d" % (i + 1)
 		switch.size = Vector2(160, 170)
 		switch.mouse_filter = Control.MOUSE_FILTER_STOP
-		switch.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		switch.mouse_default_cursor_shape = Control.CURSOR_HELP
 		switch.gui_input.connect(_on_switch_input.bind(i))
 		_location.add_child(switch)
 		_lamps.append({"cones": cones, "bulb": bulb, "on": true, "pos": p, "switch": switch})

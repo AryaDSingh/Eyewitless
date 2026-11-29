@@ -20,7 +20,10 @@ const MASTER_VOLUME := 0.5
 ## Gibberish voices: each bank is one file of syllables, audio/voice_bank_<bank>.ogg,
 ## with where each syllable starts and ends (seconds) in this file.
 const VOICE_BANKS_FILE := "res://resources/voice_banks.json"
-const BABBLE_DB := -6.0
+## People talking: the gibberish and recorded voices, about 33% louder than
+## the files (playtest, 2026-11-29).
+const BABBLE_DB := -3.5
+const VOICE_DB := 2.5
 ## Clicking a different thing than last time only waits this long.
 const SWITCH_COOLDOWN := 0.25
 
@@ -54,6 +57,7 @@ func _ready() -> void:
 	_ambience = _add_player("Sounds")
 	_sfx = _add_player("Sounds")
 	_voice = _add_player("Sounds")
+	_voice.volume_db = VOICE_DB
 	_tick = _add_player("Sounds")
 	_tick.volume_db = -14.0
 	_babble = _add_player("Sounds")

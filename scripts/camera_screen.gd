@@ -38,6 +38,11 @@ var _aim := Vector2(-1, -1)  # tests: a fixed point to aim at instead of the mou
 ## Where the player is aiming, on screen. The crosshair, until the view reaches
 ## a scene edge; then the aim keeps going towards the edge (things at the edge can be the subject).
 var _aim_screen := Vector2.ZERO
+## Focus brackets: corner marks around what the photo will count as its main
+## subject (no name), so the player knows what they're photographing.
+var _focus := Control.new()
+var _focus_rect := Rect2()
+const FOCUS_INK := Color(1, 1, 1, 0.9)
 
 
 func _ready() -> void:
@@ -50,6 +55,10 @@ func _ready() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
+	_focus.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_focus.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_focus.draw.connect(_draw_focus)
+	add_child(_focus)
 	_frame.texture = FRAME
 	_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -180,6 +189,9 @@ func _process(_delta: float) -> void:
 	location_layer.scale = Vector2(zoom, zoom)
 	location_layer.position = screen / 2.0 - centre * zoom
 	_aim_screen = screen / 2.0 + (target - centre) * zoom
+	var scored := _scored_subjects()
+	_focus_rect = scored[0][2] if not scored.is_empty() else Rect2()
+	_focus.queue_redraw()
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -217,6 +229,8 @@ func snap() -> void:
 		GameState.set_flag(("photo_%s_%s" % [GameState.current_location, subjects[0]]).to_lower())
 	Audio.play_sfx("sfx_camera_shutter")
 	_flash.color.a = 0.9
+	_focus.modulate = Color(1, 0.85, 0.2)  # the brackets blink: that's what it counted
+	create_tween().tween_property(_focus, "modulate", Color.WHITE, 0.6)
 	create_tween().tween_property(_flash, "color:a", 0.0, 0.35)
 	_show_print(id, label)
 	EventLog.log_event("photo_taken", {"location": GameState.current_location, "subjects": subjects, "zoom": zoom})
@@ -228,10 +242,18 @@ func snap() -> void:
 ## the aim first (the first is the main subject). Hidden from the
 ## player; reactions (showing photos) use it.
 func _subjects() -> Array[String]:
-	var location := location_getter.call() as Location if location_getter.is_valid() else null
 	var found: Array[String] = []
+	for entry in _scored_subjects():
+		found.append(entry[1])
+	return found
+
+
+## [distance from the aim, name, on-screen rect] for everything at least half
+## in view, nearest the aim first.
+func _scored_subjects() -> Array:
+	var location := location_getter.call() as Location if location_getter.is_valid() else null
 	if location == null:
-		return found
+		return []
 	var screen := get_viewport_rect().size
 	var view := Rect2(Vector2.ZERO, screen)
 	var aim := _aim_screen
@@ -239,16 +261,25 @@ func _subjects() -> Array[String]:
 	for node in location.find_children("*", "Control", true, false):
 		if not (node is Hotspot or node is Wanderer) or not (node as Control).is_visible_in_tree():
 			continue
-		var r := (node as Control).get_global_rect()
+		var r := (node as Control).get_global_rect().abs()  # abs: a drawing flipped to face left has a negative width
 		if r.get_area() <= 0.0 or r.intersection(view).get_area() < r.get_area() * 0.5:
 			continue
 		# Distance from the aim to the thing's box (0 when the aim is on it); ties go to the nearer middle.
 		var d := Vector2(maxf(maxf(r.position.x - aim.x, aim.x - r.end.x), 0.0), maxf(maxf(r.position.y - aim.y, aim.y - r.end.y), 0.0)).length()
-		scored.append([d + r.get_center().distance_to(aim) * 0.001, String(node.name)])
+		scored.append([d + r.get_center().distance_to(aim) * 0.001, String(node.name), r])
 	scored.sort_custom(func(x, y): return x[0] < y[0])
-	for entry in scored:
-		found.append(entry[1])
-	return found
+	return scored
+
+
+func _draw_focus() -> void:
+	if not _focus_rect.has_area():
+		return
+	var r := _focus_rect.grow(10)
+	var arm := minf(36.0, minf(r.size.x, r.size.y) / 3)
+	for corner in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
+		var sx := 1.0 if corner.x == r.position.x else -1.0
+		var sy := 1.0 if corner.y == r.position.y else -1.0
+		_focus.draw_polyline(PackedVector2Array([corner + Vector2(0, sy * arm), corner, corner + Vector2(sx * arm, 0)]), FOCUS_INK, 5.0, true)
 
 
 ## What the main subject is, for reactions (its `photo_as`, or its name).

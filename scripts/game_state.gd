@@ -32,6 +32,10 @@ var counters: Dictionary = {}    # name -> int, e.g. bar_lamp_clicks
 ## Story photos (clues like Alex's ruined photo) live on the case pages and don't count.
 const PHOTO_SLOTS := 9
 var photos: Array[Dictionary] = []
+## The office case board (CaseBoard): photos taken off the notebook. In the
+## photo box, or pinned to a case ("case": its id). Doesn't count toward the 9.
+const ARCHIVE_SLOTS := 1000
+var archive: Array[Dictionary] = []
 var _photos_taken := 0
 var current_location := ""
 var picked_choices: Dictionary = {}  # "target knot|choice text" -> true; the dialogue box greys these out
@@ -63,6 +67,7 @@ func reset() -> void:
 	notes.clear()
 	counters.clear()
 	photos.clear()
+	archive.clear()
 	_photos_taken = 0
 	PlaceholderArt.runtime_textures.clear()
 	picked_choices.clear()
@@ -196,6 +201,48 @@ func add_photo(texture: Texture2D, subjects: Array[String], label: String, locat
 	photos.append({"id": id, "subjects": subjects, "shows": shows, "label": label, "location": location, "night": is_night})
 	changed.emit()
 	return id
+
+
+## Moves a photo off the notebook (or around the board): into the photo box
+## (case_id "") or pinned to a case. Returns false if it can't.
+func store_photo(id: String, case_id := "") -> bool:
+	for photo in archive:
+		if photo.id == id:
+			photo.case = case_id
+			changed.emit()
+			return true
+	if archive.size() >= ARCHIVE_SLOTS:
+		return false
+	for photo in photos:
+		if photo.id == id:
+			photos.erase(photo)
+			photo.case = case_id
+			archive.append(photo)
+			changed.emit()
+			return true
+	return false
+
+
+## Brings a photo from the board or the box back into the notebook, if there's room.
+func take_out_photo(id: String) -> bool:
+	if photos.size() >= PHOTO_SLOTS:
+		return false
+	for photo in archive:
+		if photo.id == id:
+			archive.erase(photo)
+			photo.erase("case")
+			photos.append(photo)
+			changed.emit()
+			return true
+	return false
+
+
+func pinned_photos(case_id: String) -> Array[Dictionary]:
+	var pinned: Array[Dictionary] = []
+	for photo in archive:
+		if photo.get("case", "") == case_id:
+			pinned.append(photo)
+	return pinned
 
 
 ## Throws a photo away (the Photos tab's button), freeing its slot.

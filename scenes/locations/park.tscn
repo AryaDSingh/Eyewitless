@@ -260,6 +260,19 @@ bubble = "We're the Samanthas! Has anyone seen our left shoes?"
 show_if_flag = "find_dog"
 metadata/parallax = 24.0
 
+[node name="Tom" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1756.1
+offset_top = 558.8
+offset_right = 1884.2
+offset_bottom = 889.6
+script = ExtResource("3_hotspot")
+art_id = "townie_tom"
+placeholder_color = Color(0.86, 0.78, 0.66, 1)
+knot = "tom_talk"
+show_if_flag = "find_dog"
+metadata/parallax = 40.0
+
 [node name="Dog4" type="Control" parent="."]
 layout_mode = 0
 offset_left = 1556.4
@@ -517,19 +530,6 @@ chase_knot = "pick_kangaroos"
 bubble = "*thump thump*"
 show_if_flag = "find_dog"
 run_off_flag = "bolt_kangaroos"
-metadata/parallax = 40.0
-
-[node name="Tom" type="Control" parent="."]
-layout_mode = 0
-offset_left = 1735.0
-offset_top = 600.0
-offset_right = 1915.0
-offset_bottom = 1065.0
-script = ExtResource("3_hotspot")
-art_id = "townie_tom"
-placeholder_color = Color(0.86, 0.78, 0.66, 1)
-knot = "tom_talk"
-show_if_flag = "find_dog"
 metadata/parallax = 40.0
 
 [node name="AlexDog" type="Control" parent="."]

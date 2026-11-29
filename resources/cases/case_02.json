@@ -1,6 +1,7 @@
 {
   "id": "case_02",
   "title": "Lost Dog!",
+  "poops": 2,
   "client": "alex",
   "letter_points": [
     "Alex's dog, Pipi, ran off after a flock of pigeons appeared near the bar, and one pooped on him.",

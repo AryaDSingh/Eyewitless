@@ -69,6 +69,7 @@ func open(letter_art: String) -> void:
 	_shakes = 0
 	_travel = 0.0
 	_holding = false
+	mouse_default_cursor_shape = Control.CURSOR_DRAG
 	_label.show()
 	show()
 	EventLog.log_event("shake_opened", {"art": letter_art})
@@ -84,6 +85,8 @@ func finish() -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		_holding = event.pressed
+		# Ruby's cursors: an open hand over the letter, a fist while shaking (main.gd).
+		mouse_default_cursor_shape = Control.CURSOR_CAN_DROP if _holding else Control.CURSOR_DRAG
 		_travel = 0.0
 	elif event is InputEventMouseMotion and _holding:
 		var dx: float = event.relative.x

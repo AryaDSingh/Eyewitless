@@ -39,9 +39,28 @@ var options := OptionsPanel.new()
 var shake_screen := ShakeScreen.new()
 var camera_screen := CameraScreen.new()
 var photo_picker := PhotoPicker.new()
+var case_board := CaseBoard.new()
+
+
+## Jason's poop for fun: click his HUD icon, then someone. Splat, a blob, a
+## reaction. No tracking (Case 2's tracking is the story's own pick).
+var poop_mode := false
+const POOP_LINES := {
+	"felix": "SEE?! Spies!", "marwan": "My capybaras!", "arya": "Not AGAIN!",
+	"alex": "Ew! Not in front of Pipi!", "tom": "Well, I'll be…", "regina": "NO!",
+	"bartender": "That's going on your tab.",
+	"hoolala": "Ooh la la! Do it again, darling!",
+}
+const POOP_GENERIC := ["Oi!", "Ew!", "…Rude.", "Really?!", "My good shirt!"]
 
 
 func _ready() -> void:
+	# Ruby's cursors: the magnifier over things in a scene; the hand and fist on the shake screen.
+	# The arrow is a stand-in in her ink style until she draws one.
+	Input.set_custom_mouse_cursor(preload("res://art/ui/cursor_arrow.png"), Input.CURSOR_ARROW, Vector2(5, 4))
+	Input.set_custom_mouse_cursor(preload("res://art/ui/cursor_inspect_hover.png"), Input.CURSOR_HELP, Vector2(17, 17))
+	Input.set_custom_mouse_cursor(preload("res://art/ui/cursor_letter_hover.png"), Input.CURSOR_DRAG, Vector2(28, 28))
+	Input.set_custom_mouse_cursor(preload("res://art/ui/cursor_letter_shaking.png"), Input.CURSOR_CAN_DROP, Vector2(38, 38))
 	Story.ui = self
 	Story.started.connect(_on_story_started)
 	Story.finished.connect(_on_story_finished)
@@ -51,6 +70,11 @@ func _ready() -> void:
 	hud.notebook_pressed.connect(_on_notebook_pressed)
 	hud.map_pressed.connect(_on_map_pressed)
 	hud.camera_pressed.connect(_on_camera_pressed)
+	hud.pigeon_pressed.connect(func(): set_poop_mode(not poop_mode and not Story.is_running))
+	hud.poop_gps_pressed.connect(func():
+		if not Story.is_running:
+			map_screen.gps.button_pressed = true
+			open_map())
 	map_screen.travel_requested.connect(travel_to)
 	GameState.changed.connect(func(): _idle = 0.0)
 	# A quick fade from paper colour when arriving somewhere (under the HUD).
@@ -75,6 +99,12 @@ func _ready() -> void:
 	camera_screen.location_getter = func(): return location
 	add_child(camera_screen)
 	add_child(photo_picker)
+	# Under the dialogue box, so Jason can comment while it's open.
+	add_child(case_board)
+	move_child(case_board, dialogue_box.get_index())
+	case_board.say = func(speaker: String, text: String):
+		await dialogue_box.show_line(speaker, text, [])
+		dialogue_box.hide()
 	add_child(options)  # last, so it's on top of everything
 	title_screen.settings_pressed.connect(options.open)
 	title_screen.skip_pressed.connect(dev_skip_case1)
@@ -172,8 +202,61 @@ func dev_skip_case1() -> void:
 	Story.run("case2_start")
 
 
+## Poop mode: the cursor becomes a poop until Jason's let fly (or Esc, or Jason again).
+func set_poop_mode(on: bool) -> void:
+	poop_mode = on
+	var cursor: Texture2D = preload("res://art/ui/cursor_poop.png") if on else preload("res://art/ui/cursor_inspect_hover.png")
+	Input.set_custom_mouse_cursor(cursor, Input.CURSOR_HELP, Vector2(24, 24) if on else Vector2(17, 17))
+	Input.set_custom_mouse_cursor(preload("res://art/ui/cursor_poop.png") if on else preload("res://art/ui/cursor_arrow.png"), Input.CURSOR_ARROW, Vector2(24, 24) if on else Vector2(5, 4))
+	EventLog.log_event("poop_mode", {"on": on})
+
+
+func _poop_on(hotspot: Hotspot) -> void:
+	set_poop_mode(false)
+	if not hotspot.can_be_pooped():
+		return
+	# A white drop falls onto their head and bursts into a big cartoon splat (Ruby's blob art).
+	var drawn := hotspot.get_drawn_rect()
+	var head := hotspot.get_global_transform() * Vector2(drawn.get_center().x, drawn.position.y + drawn.size.y * 0.08)
+	var drop := PlaceholderArt.new()
+	drop.art_id = "poop_blob_1"
+	drop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	drop.size = Vector2(34, 30)
+	drop.z_index = 60
+	drop.top_level = true
+	drop.position = Vector2(head.x - 17, -40)
+	add_child(drop)
+	var fall := create_tween()
+	fall.tween_property(drop, "position:y", head.y - 15, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await fall.finished
+	drop.queue_free()
+	Audio.play_sfx("sfx_poop_splat")
+	var splat := PlaceholderArt.new()
+	splat.art_id = "poop_blob_%d" % randi_range(2, 4)
+	splat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	splat.size = Vector2(150, 125)
+	splat.pivot_offset = splat.size / 2
+	splat.z_index = 60
+	splat.top_level = true
+	splat.position = head - splat.size / 2
+	splat.scale = Vector2.ONE * 0.3
+	splat.rotation = randf_range(-0.5, 0.5)
+	add_child(splat)
+	var burst := create_tween()
+	burst.tween_property(splat, "scale", Vector2.ONE * 1.2, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	burst.tween_interval(0.35)
+	burst.tween_property(splat, "modulate:a", 0.0, 0.4)
+	burst.tween_callback(splat.queue_free)
+	var who: String = hotspot.photo_as.split(",")[0] if hotspot.photo_as != "" else String(hotspot.name).to_lower()
+	hotspot.say(POOP_LINES.get(who, POOP_GENERIC.pick_random()))
+	EventLog.log_event("pooped_on", {"location": GameState.current_location, "hotspot": String(hotspot.name)})
+
+
 func _on_hotspot_clicked(hotspot: Hotspot) -> void:
 	if Story.is_running:
+		return
+	if poop_mode:
+		_poop_on(hotspot)
 		return
 	EventLog.log_event("hotspot_clicked", {"location": GameState.current_location, "hotspot": String(hotspot.name)})
 	if hotspot.knot != "":
@@ -231,6 +314,8 @@ func look_through_camera() -> void:
 
 func _on_story_started() -> void:
 	hud.set_buttons_enabled(false)
+	if poop_mode:
+		set_poop_mode(false)
 
 
 func _on_story_finished() -> void:
@@ -255,7 +340,9 @@ func _on_location_unlocked(location_id: String) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	# Escape closes the notebook or map.
 	if event.is_action_pressed("ui_cancel"):
-		if map_screen.visible:
+		if poop_mode:
+			set_poop_mode(false)
+		elif map_screen.visible:
 			map_screen.close()
 		elif notebook.visible and not Story.is_running:
 			notebook.close()
@@ -270,6 +357,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func show_line(speaker: String, text: String, choices: Array[String]) -> int:
 	return await dialogue_box.show_line(speaker, text, choices)
+
+
+## The case board (`~ board`, the Board on the office wall). Returns when it's closed.
+## only_box: just the photo box (Case 2 has it before the board).
+func open_board(only_box := false) -> void:
+	hud.hide()  # the board has its own Close; the HUD icons would sit on it
+	case_board.open(only_box)
+	await case_board.closed
+	hud.show()
 
 
 ## The Show photo button's picker. Returns the photo, or {} for Never mind.
@@ -357,13 +453,9 @@ func open_notebook(page: String, close_label: String) -> void:
 
 func end_game() -> void:
 	EventLog.log_event("game_end", {"seconds": snappedf(EventLog.elapsed_seconds(), 0.1)})
-	if await EventLog.upload():
-		await card_screen.show_card("none", "Thanks for playing!\nYour playtest log was sent to the team.", "NEXT")
-	else:
-		var on_web := OS.has_feature("web")
-		await card_screen.show_card("none", "Thanks for playing!\nPlease tell the team what you thought.",
-			"Download playtest log" if on_web else "Save playtest log")
-		EventLog.download()
+	# The playtest log still goes to the team, quietly (nothing on screen about it).
+	EventLog.upload()
+	await card_screen.show_card("none", "Thanks for playing!", "NEXT")
 	await card_screen.show_card("none", "THE END", "Play again")
 	Story.stop()
 	GameState.reset()

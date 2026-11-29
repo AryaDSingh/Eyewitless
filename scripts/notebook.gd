@@ -169,7 +169,7 @@ func hold_clue(clue_id: String) -> void:
 
 ## The red stamp for a closed case: the drawn SOLVED stamp, or a placeholder
 ## for "SOLVED?" and "NOT SOLVED".
-func _make_stamp(result: String) -> Control:
+static func _make_stamp(result: String) -> Control:
 	if result == "SOLVED" or result == "SOLVED?":
 		var tex: Texture2D = STAMP_SOLVED if result == "SOLVED" else STAMP_SOLVED_QUESTION
 		var art := TextureRect.new()

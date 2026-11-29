@@ -33,6 +33,7 @@ func _init() -> void:
 	_clip.clip_contents = true
 	_photo.cover = true
 	_caption.add_theme_font_override("font", CAPTION_FONT)
+	_caption.add_theme_stylebox_override("normal", StyleBoxEmpty.new())  # the theme's label padding would push it off small polaroids
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_caption.clip_text = true  # never past the paper (and never wider than its box, so it can be narrowed for the sun/moon)
@@ -51,6 +52,11 @@ func _init() -> void:
 	_tape.draw.connect(_draw_tape)
 	add_child(_tape)
 	resized.connect(_layout)
+
+
+## Laid out again once on screen: sizes set before that can be reset on the way in.
+func _ready() -> void:
+	_layout()
 
 
 ## Sets what's in the photo. Returns itself so it can be chained.
@@ -95,12 +101,14 @@ func _layout() -> void:
 		_time.position = Vector2(size.x * 0.9 - icon, _caption.position.y + (_caption.size.y - icon) / 2)
 		_caption.size.x = _time.position.x
 	# As big as the strip allows, but shrunk to fit long captions inside the paper's edges.
-	var font_size := maxi(12, int(size.y * 0.14))
+	var font_size := maxi(12, mini(int(size.y * 0.14), int(_caption.size.y * 0.8)))  # never taller than the strip
 	var room := _caption.size.x * 0.85
 	var font := _caption.get_theme_font("font")
 	while font_size > 12 and font.get_string_size(_caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room:
 		font_size -= 1
 	_caption.add_theme_font_size_override("font_size", font_size)
+	# Again after the font: a font change can grow the label past its strip.
+	_caption.size = Vector2(_time.position.x if _time.visible else size.x, size.y * (0.93 - PHOTO_AREA.end.y))
 
 
 ## Tape across the middle of the torn photo's top edge (only the part of the

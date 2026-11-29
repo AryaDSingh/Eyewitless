@@ -194,10 +194,10 @@ metadata/parallax = 60.0
 
 [node name="TrailAnimal" type="Control" parent="."]
 layout_mode = 0
-offset_left = 1450
-offset_top = 860.0
-offset_right = 1620.0
-offset_bottom = 980.0
+offset_left = 1750.0
+offset_top = 900.0
+offset_right = 1910.0
+offset_bottom = 1020.0
 script = ExtResource("3_hotspot")
 photo_as = "trail,animal"
 placeholder_color = Color(0.8, 0.72, 0.6, 1)
@@ -210,16 +210,16 @@ metadata/parallax = 60.0
 
 [node name="Dancer" type="Control" parent="."]
 layout_mode = 0
-offset_left = 1400
-offset_top = 380.0
-offset_right = 1680.0
-offset_bottom = 830.0
+offset_left = 1364.3
+offset_top = 430.2
+offset_right = 1756.5
+offset_bottom = 1060.6
 script = ExtResource("3_hotspot")
 art_id = "townie_bar_dancer"
 placeholder_color = Color(0.8, 0.8, 0.8, 1)
 bubble = "*dances to music nobody else can hear*"
 show_if_flag = "find_dog"
-metadata/parallax = 24.0
+metadata/parallax = 70.0
 
 [node name="Lights" type="Node2D" parent="."]
 script = ExtResource("9_lights")

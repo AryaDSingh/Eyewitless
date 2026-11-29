@@ -21,6 +21,10 @@ extends Control
 signal closed
 
 const ART_SIZE := Vector2(1200, 620)
+## Photo cards ("framed": a clue photo) are this tall, so the details read (playtest).
+const FRAMED_HEIGHT := 820.0
+## The photo pinned to a letter opens this tall when clicked.
+const PINNED_ZOOM_HEIGHT := 820.0
 const LETTER_SIZE := Vector2(1600, 860)
 const LETTER_FONT_MAX := 34
 const LETTER_FONT_MIN := 18
@@ -57,8 +61,31 @@ const PULL_LIFT := 0.06  # how far the letter slides up on hover (fraction of it
 @onready var _button: Button = %Button
 
 
+## Click the photo pinned to a letter to see it big; click again to put it back.
+var _pinned_zoom := Control.new()
+
+
 func _ready() -> void:
 	hide()
+	_pinned.mouse_filter = Control.MOUSE_FILTER_STOP
+	_pinned.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_pinned.gui_input.connect(_on_pinned_input.bind(true))
+	_pinned_zoom.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_pinned_zoom.mouse_filter = Control.MOUSE_FILTER_STOP
+	_pinned_zoom.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.5)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_pinned_zoom.add_child(dim)
+	var big := Polaroid.new()
+	big.size = Vector2(PINNED_ZOOM_HEIGHT * Polaroid.ASPECT, PINNED_ZOOM_HEIGHT)
+	big.set_anchors_preset(Control.PRESET_CENTER)
+	big.position = -big.size / 2
+	_pinned_zoom.add_child(big)
+	_pinned_zoom.gui_input.connect(_on_pinned_input.bind(false))
+	_pinned_zoom.hide()
+	add_child(_pinned_zoom)
 	_button.pressed.connect(_on_button_pressed)
 	for layer: TextureRect in [_pull_letter, _pull_front]:
 		layer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -83,6 +110,14 @@ func _ready() -> void:
 
 ## Shows a card and waits until its button (or picture) is clicked.
 ## Use "none" as the art id for a card with text only.
+func _on_pinned_input(event: InputEvent, open: bool) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		accept_event()
+		_pinned_zoom.visible = open
+		if open:
+			EventLog.log_event("letter_photo_zoomed")
+
+
 func show_card(art_id: String, text: String, button_text: String, options := "") -> void:
 	var words := options.split(" ", false)
 	var letter := "letter" in words
@@ -104,7 +139,7 @@ func show_card(art_id: String, text: String, button_text: String, options := "")
 	# The picture is clipped to this box, so zooming in never covers the text.
 	_art_clip.custom_minimum_size = LETTER_SIZE if letter else ART_SIZE
 	if framed:
-		_art_clip.custom_minimum_size = Vector2(ART_SIZE.y * Polaroid.ASPECT, ART_SIZE.y)
+		_art_clip.custom_minimum_size = Vector2(FRAMED_HEIGHT * Polaroid.ASPECT, FRAMED_HEIGHT)
 	_art.visible = not framed
 	_photo_card.visible = framed
 	_photo_card.setup(art_id)
@@ -117,6 +152,8 @@ func show_card(art_id: String, text: String, button_text: String, options := "")
 	_letter_text.text = text if letter else ""
 	_pinned.visible = photo != ""
 	_pinned.setup(photo)
+	_pinned_zoom.hide()
+	_pinned_zoom.get_child(1).setup(photo)
 	# An empty caption still takes up its line, so the button doesn't jump between cards.
 	_text.text = "" if letter else (text if text != "" else " ")
 	_text.visible = not letter

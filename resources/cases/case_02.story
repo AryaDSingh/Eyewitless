@@ -10,7 +10,7 @@
 === case2_start
 ~ log case2_start
 ~ set case2
-Pigeon: Right, guv. Sun's goin' down. Let's call it a night.
+Pigeon: See, guv? Told ya. Sun's goin' down.
 Detective: [i]First case solved, and a pigeon for a partner. What a day.[/i]
 Pigeon: Oi, I 'eard that.
 Detective: You were meant to.
@@ -59,7 +59,17 @@ Detective: [i]It's too late for that. Home.[/i]
 
 # --- Scene 1: Office, night. Sleeping, then the window breaks -----------------
 
+# The photo box in the office (from Case 2): store photos (the notebook only
+# holds 9). The case board on the wall (CDD 2.8: pin photos to cases) comes at
+# the end of Case 2 (board_unlocked). Timing may be revisited (Arya, 2026-11-29).
+=== office_photo_box
+~ board box
+
+=== office_board
+~ board
+
 === office_bed
+~ if go_to_bed_end -> bed_last_night
 ~ if !go_to_bed -> bed_not_now
 ~ if alex_left -> bed_morning
 ~ unset go_to_bed
@@ -477,7 +487,7 @@ Detective: [i]Hang on… I've seen those legs before.[/i]
 -> pick_sure_alex_dog
 
 === pick_sure_alex_dog
-Pigeon: You sure you want to chase this one, guv?
+Pigeon: You sure you want to grab this one, guv?
 * Yes. -> pick_go_alex_dog
 * Let me look again. -> pick_none
 
@@ -497,7 +507,7 @@ Detective: [i]Easy now… nice and slow…[/i]
 -> pick_sure_dog_1
 
 === pick_sure_dog_1
-Pigeon: You sure you want to chase this one, guv?
+Pigeon: You sure you want to grab this one, guv?
 * Yes. -> pick_go_dog_1
 * Let me look again. -> pick_none
 
@@ -517,7 +527,7 @@ Detective: [i]Easy now… nice and slow…[/i]
 -> pick_sure_dog_2
 
 === pick_sure_dog_2
-Pigeon: You sure you want to chase this one, guv?
+Pigeon: You sure you want to grab this one, guv?
 * Yes. -> pick_go_dog_2
 * Let me look again. -> pick_none
 
@@ -537,7 +547,7 @@ Detective: [i]Easy now… nice and slow…[/i]
 -> pick_sure_dog_3
 
 === pick_sure_dog_3
-Pigeon: You sure you want to chase this one, guv?
+Pigeon: You sure you want to grab this one, guv?
 * Yes. -> pick_go_dog_3
 * Let me look again. -> pick_none
 
@@ -557,7 +567,7 @@ Detective: [i]Easy now… nice and slow…[/i]
 -> pick_sure_dog_4
 
 === pick_sure_dog_4
-Pigeon: You sure you want to chase this one, guv?
+Pigeon: You sure you want to grab this one, guv?
 * Yes. -> pick_go_dog_4
 * Let me look again. -> pick_none
 
@@ -577,7 +587,7 @@ Detective: [i]Easy now… nice and slow…[/i]
 -> pick_sure_dog_5
 
 === pick_sure_dog_5
-Pigeon: You sure you want to chase this one, guv?
+Pigeon: You sure you want to grab this one, guv?
 * Yes. -> pick_go_dog_5
 * Let me look again. -> pick_none
 
@@ -597,7 +607,7 @@ Detective: [i]Easy now… nice and slow…[/i]
 -> pick_sure_cat_1
 
 === pick_sure_cat_1
-Pigeon: You sure you want to chase this one, guv?
+Pigeon: You sure you want to grab this one, guv?
 * Yes. -> pick_go_cat_1
 * Let me look again. -> pick_none
 
@@ -617,7 +627,7 @@ Detective: [i]Easy now… nice and slow…[/i]
 -> pick_sure_cat_2
 
 === pick_sure_cat_2
-Pigeon: You sure you want to chase this one, guv?
+Pigeon: You sure you want to grab this one, guv?
 * Yes. -> pick_go_cat_2
 * Let me look again. -> pick_none
 
@@ -636,7 +646,7 @@ Detective: [i]Easy now… nice and slow…[/i]
 -> pick_sure_kazama
 
 === pick_sure_kazama
-Pigeon: You sure you want to chase this one, guv?
+Pigeon: You sure you want to grab this one, guv?
 * Yes. -> pick_go_kazama
 * Let me look again. -> pick_none
 
@@ -655,7 +665,7 @@ Detective: [i]Easy now… nice and slow…[/i]
 -> pick_sure_kangaroos
 
 === pick_sure_kangaroos
-Pigeon: You sure you want to chase this one, guv?
+Pigeon: You sure you want to grab this one, guv?
 * Yes. -> pick_go_kangaroos
 * Let me look again. -> pick_none
 
@@ -715,6 +725,9 @@ Detective: [i]I can't believe I'm relying on magical poo… but let's see.[/i]
 ~ set trail_at_street
 Pigeon: Check yer map, guv!
 ~ blink map
+# Poop for fun from here on: Jason's HUD icon (main.gd poop mode). No tracking.
+Pigeon: An' if anyone gets on yer nerves, guv… just give us the nod.
+~ tool pigeon
 
 
 # --- Following the poop trail: bar, plaza, then Alex's house -----------------------
@@ -913,6 +926,12 @@ Alex: That is not my dog… but I can keep it.
 
 === ending_go_home
 ~ set case2_done
+# Pipi's (or whoever's) chase is over: the poop trail comes off the map.
+~ unset trail_park
+~ unset trail_street
+~ unset trail_bar
+~ unset trail_plaza
+~ unset trail_alex_house
 Pigeon: Right, guv. Back to the office.
 ~ blink map
 
@@ -937,7 +956,61 @@ Pigeon: Don't. Say. A word, guv.
 === office_end_notebook
 # Opening the case page plays its stamp (SOLVED, SOLVED? or NOT SOLVED).
 ~ notebook case_02
-# shortcut: no Case 3 yet, so the playtest ends here.
+# The case board (drawn on the office wall all along) starts working now (CDD 2.8).
+Detective: [i]This is starting to get complicated…[/i]
+Pigeon: Oi, guv. Wot's that over there? Why not use that?
+Detective: [i]The case board. Right.[/i]
+~ set board_unlocked
+Pigeon: An' after that… bed, innit? *yawn*
+~ set go_to_bed_end
+
+
+# --- The last morning: a pile of letters, then the end -------------------------
+# Sleep once more; in the morning a pile of letters waits. The one on top
+# depends on how Case 2 ended (Ruby's letters art, art/letters_*.png).
+
+=== bed_last_night
+~ unset go_to_bed_end
+Detective: [i]Bed. Finally. Again.[/i]
+~ sfx sfx_snore
+~ card office_sleeping | Zzz… | NEXT | pop
+~ sfx sfx_morning
+~ card none | The next morning… | NEXT | pop
+~ set letters_pile
+Pigeon: Blimey, guv. You got post. LOTS of post.
+
+=== letters_pile
+~ unset letters_pile
+~ if case2_solved -> letters_pick_alex
+~ if tracked_kazama -> letters_pick_amy
+~ if tracked_kangaroos -> letters_pick_marwan
+~ if tracked_cat_1 -> letters_pick_regina
+~ if tracked_cat_2 -> letters_pick_regina
+-> letters_pick_dog_owner
+
+=== letters_pick_alex
+~ card letters_alex | | NEXT | pop
+-> letters_end
+
+=== letters_pick_amy
+~ card letters_amy | | NEXT | pop
+-> letters_end
+
+=== letters_pick_marwan
+~ card letters_marwan | | NEXT | pop
+-> letters_end
+
+=== letters_pick_regina
+~ card letters_regina | | NEXT | pop
+-> letters_end
+
+=== letters_pick_dog_owner
+~ card letters_dog_owner | | NEXT | pop
+-> letters_end
+
+=== letters_end
+Detective: [i]Oh brother.[/i]
+Pigeon: Ha! Busy day, guv!
 ~ end_game
 
 
@@ -1042,6 +1115,8 @@ Alex: Hey, that's me! …Delete that.
 
 === alex_photo_arya
 ~ if !showing_place_office_window -> photo_default
+# Counts as asking about Arya: the letter gets its P.S. (alex_letter_ps).
+~ set asked_alex_arya
 Alex: Arya… flapping at your window? Okay… that IS weird.
 
 === alex_photo_trail

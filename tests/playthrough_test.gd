@@ -208,6 +208,7 @@ func _play_case2() -> void:
 	await get_tree().process_frame
 	_expect(not main.location._step_back.visible, "the Step back tab hides while the camera is open (never in a photo)")
 	await main.camera_screen.snap()
+	_expect("Arya" in GameState.photos[-1].subjects, "Arya counts as in the window photo, whichever way he's running")
 	main.camera_screen.close()
 	await get_tree().process_frame
 	_expect(main.location._step_back.visible, "the Step back tab is back after the camera")
@@ -327,6 +328,7 @@ func _play_case2() -> void:
 	main.notebook.close()
 	await _settle()
 	await _check_show_photo()
+	await _check_board()
 	var alex_dog: Hotspot = main.location.get_hotspot("AlexDog")
 	_expect(not alex_dog._tag.visible and alex_dog.knot == "", "Chase tags are hidden until you hover; clicking an animal only gets a bubble")
 	alex_dog.mouse_entered.emit()
@@ -364,6 +366,16 @@ func _play_case2() -> void:
 		"by day the street door goes back inside without bedtime")
 	await _travel("bar")
 	_expect(EventLog.has_event_with("knot", "bar_felix_hat"), "Felix sticks to the hat")
+	_expect(main.hud.is_tool_shown("pigeon"), "Jason's icon shows after the magic-poo reveal")
+	main.hud.pigeon_pressed.emit()
+	_expect(main.poop_mode, "clicking Jason turns on poop mode")
+	await _click("Dennis")
+	await get_tree().create_timer(0.5).timeout  # the drop falls
+	_expect(EventLog.count_events("pooped_on") == 1 and not main.poop_mode, "Jason poops on someone for fun")
+	main.hud.pigeon_pressed.emit()
+	await _click("Taps")
+	await get_tree().create_timer(0.5).timeout
+	_expect(EventLog.count_events("pooped_on") == 1, "the scenery can't be pooped on")
 	_expect(main.location.get_hotspot("TrailAnimal").art_id == "alex_dog", "the picked animal hides at the bar")
 	await _click("TrailAnimal")
 	_expect(GameState.has_flag("trail_at_plaza"), "it bolts, and the trail grows to the plaza")
@@ -379,6 +391,10 @@ func _play_case2() -> void:
 	await _click("TrailAnimal")
 	_expect(GameState.has_flag("caught"), "caught it in the plaza crowd")
 	_expect(main.map_screen.trail_stops().size() == 5, "the trail ends at Alex's house")
+	main.map_screen.gps.button_pressed = false
+	main.hud.poop_gps_pressed.emit()
+	_expect(main.map_screen.visible and main.map_screen.gps.button_pressed, "the HUD Poop GPS opens the map with the trail on")
+	main.map_screen.close()
 	await _travel("alex_house")
 	_expect(GameState.has_flag("case2_solved") and GameState.has_flag("jason_hat"), "Alex's dog solves the case and Jason gets a hat")
 	_expect(GameState.case_results.get("case_02") == "SOLVED", "the right dog gets the SOLVED stamp")
@@ -393,6 +409,7 @@ func _play_case2() -> void:
 		_expect(GameState.case_results.get("case_02") == ending[1], "giving Alex %s gets %s" % [ending[0], ending[1]])
 		_expect(ending[2] == "" or GameState.has_flag(ending[2]), "%s gets the wacky hat" % ending[0])
 	_expect(GameState.has_flag("gave_kazama") and GameState.has_flag("gave_kangaroos"), "Kazama and the kangaroos set up the next letters")
+	_expect(main.map_screen.trail_stops().is_empty(), "the poop trail clears once the case is over")
 	main.map_screen.get_pin("park").pressed.emit()
 	await _settle()
 	_expect(GameState.current_location == "alex_house" and EventLog.has_event_with("knot", "go_office_first"),
@@ -400,6 +417,12 @@ func _play_case2() -> void:
 	await _travel("office")
 	_expect(main.location.get_hotspot("PigeonCigar") == null and main.location.get_hotspot("Pigeon") == null,
 		"Jason isn't a clickable in the office (he's with you)")
+	_expect(GameState.has_flag("board_unlocked") and main.location.get_hotspot("Board").visible, "the case board works after Case 2")
+	await _click("Bed")
+	_expect(GameState.has_flag("letters_pile") and main.location.get_hotspot("LettersPile").visible, "next morning, a pile of letters")
+	await _shot("letters_pile")
+	await _click("LettersPile")
+	_expect(EventLog.has_event_with("knot", "letters_end"), "a letter from the pile, then the end")
 	_expect(EventLog.has_event("game_end"), "the game reaches the end screen")
 
 
@@ -418,6 +441,15 @@ func _settle() -> void:
 				await get_tree().create_timer(2.0).timeout  # let the card's animation finish
 			await _check_layout("card " + main.card_screen.get_node("%Art").art_id)
 			await _shot("card_" + main.card_screen.get_node("%Art").art_id)
+			var pinned: Polaroid = main.card_screen.get_node("%Pinned")
+			if pinned.visible:
+				var click := InputEventMouseButton.new()
+				click.button_index = MOUSE_BUTTON_LEFT
+				click.pressed = true
+				main.card_screen._on_pinned_input(click, true)
+				_expect(main.card_screen._pinned_zoom.visible, "clicking the photo pinned to a letter shows it big")
+				await _shot("letter_photo_zoom")
+				main.card_screen._on_pinned_input(click, false)
 			main.card_screen.press()
 		elif main.shake_screen.visible:
 			await _check_layout("hold and shake")
@@ -434,6 +466,10 @@ func _settle() -> void:
 			# (This branch repeats while the clean letter fades out, so the count keeps growing.)
 			_expect(main.shake_screen._shakes >= 3, "shaking left and right knocks the poop off")
 			main.shake_screen.finish()
+		elif main.case_board.visible:
+			_expect(main.case_board.box_only or GameState.has_flag("board_unlocked"), "the case board only opens after Case 2")
+			await _shot("case_board_end" if not main.case_board.box_only else "photo_box")
+			main.case_board.close_board()
 		elif main.camera_screen.visible:
 			await _check_layout("camera")
 			if screenshot_dir != "":
@@ -506,6 +542,37 @@ func _check_show_photo() -> void:
 	box.choose(box.get_choice_texts().size() - 1)  # I'm on it.
 	await _until(func(): return not Story.is_running)
 	_expect(EventLog.count_events("photo_shown") == 3, "showing photos is logged")
+
+
+## The office case board: box a photo (frees a notebook slot), pin it to a
+## case (Jason comments the first time), take it back out.
+func _check_board() -> void:
+	var board: CaseBoard = main.case_board
+	var count := GameState.photos.size()
+	var id: String = GameState.photos[0].id
+	Story.run("office_photo_box")
+	await _until(func(): return board.visible)
+	board.select(id)
+	_expect(board.box_only and not board._cases.visible, "the photo box opens without the case cards")
+	_expect(not board._actions.get_children().any(func(b): return b is Button and b.text.begins_with("Pin")), "no pinning in the photo box")
+	board.close_board()
+	await _until(func(): return not Story.is_running)
+	Story.run("office_board")
+	await _until(func(): return board.visible)
+	board.select(id)
+	board._move(id, "")
+	_expect(GameState.photos.size() == count - 1 and GameState.archive.size() == 1, "the photo box takes a photo off the notebook")
+	board._pin(id, "case_02")
+	await _until(func(): return main.dialogue_box.visible)
+	_expect(main.dialogue_box._text.text.contains("Frame it"), "Jason comments on the first pinned photo")
+	await _shot("case_board")
+	main.dialogue_box.advance()
+	main.dialogue_box.advance()
+	_expect(GameState.pinned_photos("case_02").size() == 1, "a photo can be pinned to a case")
+	board._take_out(id)
+	_expect(GameState.photos.size() == count and GameState.archive.is_empty(), "a pinned photo can go back to the notebook")
+	board.close_board()
+	await _until(func(): return not Story.is_running)
 
 
 func _until(condition: Callable) -> void:
