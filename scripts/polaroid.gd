@@ -75,9 +75,9 @@ func setup(art_id: String, caption := "", known := true, silhouette := false) ->
 	# No drawing yet: a black box looks broken, and the grey box's label would give the name away.
 	_photo.show_placeholder = not silhouette
 	_caption.text = ("???" if silhouette else caption) if known else ""
-	# A photo the player took (GameState.photos): a sun or moon beside the place.
+	# A photo the player took (notebook or photo box): a sun or moon beside the place.
 	_time.hide()
-	for photo in GameState.photos:
+	for photo in GameState.photos + GameState.archive:
 		if photo.id == art_id:
 			_time.texture = PlaceholderArt.find_texture("time_night" if photo.night else "time_day")
 			_time.visible = _time.texture != null

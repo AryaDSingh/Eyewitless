@@ -141,7 +141,7 @@ script = ExtResource("2_art")
 art_id = "bg_bar_stools"
 show_placeholder = false
 cover = true
-metadata/parallax = 60.0
+metadata/parallax = 40.0
 
 [node name="Felix" type="Control" parent="."]
 layout_mode = 0

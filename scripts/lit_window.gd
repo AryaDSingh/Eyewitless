@@ -34,6 +34,7 @@ var _light := 1.0  # 1 = on, 0 = off
 var _blind := 0.0  # 0 = open, 1 = shut
 var _blind_view := Control.new()
 var _closing := false
+var _has_blind_art := false  # street_window_blinds.png drawn? (looked up once)
 
 
 func _ready() -> void:
@@ -49,6 +50,7 @@ func _ready() -> void:
 	if GameState.has_flag(close_flag) or GameState.has_flag(shut_flag):
 		_light = 0.0
 		_blind = 1.0
+	_has_blind_art = PlaceholderArt.find_texture(BLIND_ART) != null
 	GameState.changed.connect(_on_changed)
 
 
@@ -56,7 +58,7 @@ func _on_changed() -> void:
 	if _closing or _blind >= 1.0 or not (GameState.has_flag(close_flag) or GameState.has_flag(shut_flag)):
 		return
 	_closing = true
-	Audio.play_sfx("sfx_blinds")
+	set_process(true)
 	var tween := create_tween()
 	tween.tween_property(self, "_blind", 1.0, blind_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_property(self, "_light", 0.0, 0.35)
@@ -72,6 +74,8 @@ func _process(_delta: float) -> void:
 	_blind_view.self_modulate = lit
 	queue_redraw()
 	_blind_view.queue_redraw()
+	if _light <= 0.0 and _blind >= 1.0:
+		set_process(false)  # dark and shut: nothing moves any more
 
 
 func _draw() -> void:
@@ -90,7 +94,7 @@ func _draw() -> void:
 
 
 func _draw_blind() -> void:
-	if _blind <= 0.0 or (PlaceholderArt.find_texture(BLIND_ART) != null and _blind >= 1.0):
+	if _blind <= 0.0 or (_has_blind_art and _blind >= 1.0):
 		return
 	var w := glass.size.x
 	var h := glass.size.y * _blind

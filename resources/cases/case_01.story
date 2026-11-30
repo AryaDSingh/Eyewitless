@@ -79,6 +79,7 @@ Arya_mad: Talk with Alex; I think they are walking their dogs at the park.
 
 === arya_talk
 ~ if find_dog -> arya_day
+~ if case2 -> arya_night
 ~ if alex_done -> arya_felix
 Arya: Talk with Alex; I think they are walking their dogs at the park.
 
@@ -106,8 +107,8 @@ Regina: NO!
 ~ meet marwan
 Detective: Are you Alex?
 Marwan: No! I'm Marwan; these are my capybaras!
-Detective: Wait, aren't these Patagonian maras... never mind.
-~ note marwan | Not Alex. Says his pets are capybaras (they're Patagonian maras).
+Detective: [i]Those are kangaroos.[/i] ...Never mind.
+~ note marwan | Not Alex. Says his pets are capybaras (they're kangaroos).
 
 === alex_talk
 ~ if alex_done -> alex_after
@@ -213,7 +214,14 @@ Felix: The real ones are in the plaza!
 === plaza_done
 ~ hold_photo off
 
-# Until he says his name, his lines are "Pigeon_unnamed" (shown as The Pigeon).
+# The Arrest tag on a wrong pigeon (plaza.tscn: it says "Oi! Unhand me!" in a
+# bubble first). No penalty; wrong arrests are in the event log for playtests.
+=== arrest_wrong
+~ log arrest_wrong
+Detective: [i]Not my bird.[/i]
+
+# The Arrest tag on ScarfPigeon (plaza.tscn). Until he says his name, his lines
+# are "Pigeon_unnamed" (shown as The Pigeon).
 === pigeon_found
 ~ set pigeon_caught
 ~ hold_photo off
@@ -253,7 +261,8 @@ Arya: OK. You do 1000 hours of social service; help the Detective solve cases!
 ~ voice voice_pigeon_deal
 Pigeon_unnamed: Fair enough, guv. You got yerself a deal!
 Arya: And wear a hat to cover your bald head…
-# Card skipped until Ruby draws it (art/pigeon_hat.png, the small party hat Jason wears in Case 2): ~ card pigeon_hat | | NEXT | pop
+# Jason in the hat he wears from Case 2 on (his portrait drawing).
+~ card portrait_pigeon_hat | | NEXT | pop
 ~ voice voice_pigeon_mick
 Pigeon_unnamed: [i]Yeah, yeah, take the mick, why don't ya…[/i]
 Arya: Off you go now, it's getting dark.

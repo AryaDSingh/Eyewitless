@@ -38,6 +38,7 @@ var _aim := Vector2(-1, -1)  # tests: a fixed point to aim at instead of the mou
 ## Where the player is aiming, on screen. The crosshair, until the view reaches
 ## a scene edge; then the aim keeps going towards the edge (things at the edge can be the subject).
 var _aim_screen := Vector2.ZERO
+var _held_target := Vector2(-1, -1)  # the last aim, kept while the mouse is on a button
 ## Focus brackets: corner marks around what the photo will count as its main
 ## subject (no name), so the player knows what they're photographing.
 var _focus := Control.new()
@@ -73,6 +74,9 @@ func _ready() -> void:
 	_full_label.text = "Notebook's full. I'll clear some photos at the office."
 	_full_label.add_theme_font_size_override("font_size", 38)
 	_full_label.add_theme_color_override("font_color", INK)
+	# Readable on a bright scene too.
+	_full_label.add_theme_color_override("font_outline_color", Color(1, 1, 1, 0.9))
+	_full_label.add_theme_constant_override("outline_size", 10)
 	_full_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_full_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_full_label.offset_left = -600
@@ -99,7 +103,7 @@ func _ready() -> void:
 	_close.text = "Close ×"
 	_close.position = Vector2(140, 24)
 	_close.pressed.connect(func():
-		if Audio.try_click(self):
+		if Audio.try_click(_close):  # its own cooldown: Close right after a photo still works
 			close())
 	add_child(_close)
 	_flash.color = Color(1, 1, 1, 0)
@@ -120,11 +124,13 @@ func _setup_button(button: TextureButton, art: String, size: Vector2, action: Ca
 	button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	button.custom_minimum_size = size
 	button.pressed.connect(func():
-		if Audio.try_click(self):
+		# Zoom has no cooldown (tap + twice); the shutter keeps the photo cooldown, per button.
+		if button != _shutter or Audio.try_click(button):
 			action.call())
 
 
 func open() -> void:
+	_held_target = Vector2(-1, -1)  # a fresh aim each time it opens
 	zoom = 1.0
 	_aim = Vector2(-1, -1)
 	_print_hide()
@@ -137,7 +143,7 @@ func open() -> void:
 
 
 func close() -> void:
-	if not visible:
+	if not visible or _snapping:  # mid-photo (one frame): the capture would show it again
 		return
 	hide()
 	var location := location_getter.call() as Location if location_getter.is_valid() else null
@@ -184,6 +190,10 @@ func _process(_delta: float) -> void:
 	# the aim moves off the crosshair towards the edge instead.
 	var screen := get_viewport_rect().size
 	var target: Vector2 = _aim if _aim.x >= 0 		else (get_viewport().get_mouse_position() / screen).clamp(Vector2.ZERO, Vector2.ONE) * screen
+	# Reaching for the zoom / shutter / Close buttons doesn't drag the view (or the subject) along.
+	if _aim.x < 0 and get_viewport().gui_get_hovered_control() is BaseButton and _held_target.x >= 0:
+		target = _held_target
+	_held_target = target
 	var half := screen / (2.0 * zoom)
 	var centre := target.clamp(half, screen - half)
 	location_layer.scale = Vector2(zoom, zoom)
@@ -266,8 +276,14 @@ func _scored_subjects() -> Array:
 		# Its corners through its real transform: a drawing flipped to face left (scale.x -1)
 		# makes get_global_rect() report a rect shifted up and over.
 		var xf := (node as Control).get_global_transform()
-		var box := Rect2(xf * Vector2.ZERO, Vector2.ZERO)
-		for corner in [Vector2((node as Control).size.x, 0), (node as Control).size, Vector2(0, (node as Control).size.y)]:
+		# The drawing, not the whole box (transparent margins don't count).
+		var local := (node as PlaceholderArt).get_drawn_rect()
+		if node is Hotspot and not (node as Hotspot).hidden_by.is_empty():
+			local = _visible_part(node as Hotspot)  # Felix: only what shows past the houses
+			if not local.has_area():
+				continue
+		var box := Rect2(xf * local.position, Vector2.ZERO)
+		for corner in [Vector2(local.end.x, local.position.y), local.end, Vector2(local.position.x, local.end.y)]:
 			box = box.expand(xf * corner)
 		var r := box
 		if r.get_area() <= 0.0 or r.intersection(view).get_area() < r.get_area() * 0.5:
@@ -277,6 +293,20 @@ func _scored_subjects() -> Array:
 		scored.append([d + r.get_center().distance_to(aim) * 0.001, String(node.name), r])
 	scored.sort_custom(func(x, y): return x[0] < y[0])
 	return scored
+
+
+## The part of a hotspot that isn't hidden behind its `hidden_by` layer (a coarse
+## 10x10 sample of its clickable points), in its own coordinates.
+func _visible_part(hotspot: Hotspot) -> Rect2:
+	var seen := Rect2()
+	var found := false
+	for i in 10:
+		for j in 10:
+			var p := Vector2((i + 0.5) / 10.0 * hotspot.size.x, (j + 0.5) / 10.0 * hotspot.size.y)
+			if hotspot._has_point(p):
+				seen = seen.expand(p) if found else Rect2(p, Vector2.ZERO)
+				found = true
+	return seen.grow(hotspot.size.x / 20.0) if found else Rect2()
 
 
 func _draw_focus() -> void:

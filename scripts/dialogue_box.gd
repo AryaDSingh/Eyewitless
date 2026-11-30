@@ -189,7 +189,7 @@ func _on_typing_finished() -> void:
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.pressed.connect(_on_choice_pressed.bind(i))
 		if i < Story.choices_picked_before.size() and Story.choices_picked_before[i]:
-			button.modulate = Color(1, 1, 1, 0.5)  # asked before: faded ink, still clickable
+			button.modulate = Color(1, 1, 1, 0.7)  # asked before: faded ink, still clickable (and readable)
 		_choices.add_child(button)
 		if first == null:
 			first = button

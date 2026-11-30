@@ -219,10 +219,22 @@ func _photo_button(photo: Dictionary, width: float) -> Button:
 	button.add_child(polaroid)
 	button.pivot_offset = button.custom_minimum_size / 2
 	button.modulate = Color(1, 1, 0.75) if photo.id == _selected else Color.WHITE
-	button.pressed.connect(func():
-		_selected = photo.id
-		_rebuild())
+	button.set_meta("photo_id", photo.id)
+	button.pressed.connect(_select_photo.bind(photo.id))
 	return button
+
+
+## Clicking a photo: only the highlight and the action row change (rebuilding every
+## Polaroid is slow with a big photo box).
+func _select_photo(photo_id: String) -> void:
+	_selected = photo_id
+	for button in find_children("*", "Button", true, false):
+		if button.has_meta("photo_id"):
+			button.modulate = Color(1, 1, 0.75) if button.get_meta("photo_id") == _selected else Color.WHITE
+	for child in _actions.get_children():
+		_actions.remove_child(child)
+		child.queue_free()
+	_show_selected()
 
 
 ## The picked photo, big, and the buttons for where it can go.

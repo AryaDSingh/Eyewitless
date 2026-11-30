@@ -10,9 +10,6 @@ signal clicked(hotspot: Hotspot)
 ## Speech bubbles stay this long, plus BUBBLE_PER_WORD for each word.
 const BUBBLE_SECONDS := 2.5
 const BUBBLE_PER_WORD := 0.25
-## The Chase tag shows while this flag is set and until CHASE_UNTIL is (Case 2's dog hunt).
-const CHASE_WHILE := "dog_hunt"
-const CHASE_UNTIL := "tracked"
 const BUBBLE_MIN_WIDTH := 240.0
 ## Bubbles stay below the row of HUD icons (options, notebook, map) at the top.
 const HUD_BOTTOM := 150.0
@@ -55,6 +52,14 @@ const TAIL_INSET := 100.0
 ## Something you can chase: a "Chase" tag floats over it (during the hunt) and
 ## plays this knot. Clicking the animal itself only gets its bubble and sound.
 @export var chase_knot := ""
+## The tag's word, and when it shows: while tag_while is set, until tag_until is
+## (Case 2's dog hunt: "Grab"; Case 1's plaza: "Arrest" once you have Felix's photo).
+@export var tag_text := "Grab"
+@export var tag_while := "dog_hunt"
+@export var tag_until := "tracked"
+## Said by this hotspot when its tag is pressed, before chase_knot plays
+## (a wrong pigeon: "Oi! Unhand me!").
+@export var tag_bubble := ""
 ## Peeks out from behind something (Case 2: Felix behind the houses). When it
 ## shows, it slides `peek_distance` px that way and leans `peek_lean` degrees
 ## from its feet; when its hide flag is set, it ducks back, then hides.
@@ -81,6 +86,7 @@ var _over_tag := false
 var _tag_lingering := false
 var _linger_id := 0  # only the latest linger timer counts
 var _peek_out := false
+var _hop: Tween
 var _peek_tween: Tween
 ## 0 = hidden behind (where the scene puts it), 1 = peeking out. Moves by the
 ## change only, so the location's parallax drift still adds up.
@@ -100,6 +106,9 @@ func _ready() -> void:
 	_ran = run_off_flag != "" and GameState.has_flag(run_off_flag)
 	if peek_side != 0:
 		visible = false  # peeks out when the location first refreshes
+	if not hidden_by.is_empty():
+		# Read the covering layer's pixels now, not on the first hover (a hitch on web).
+		_warm_cover.call_deferred()
 	if not hop_spots.is_empty():
 		position = hop_spots[0]
 	# Hover: lift a little (from the feet). Click: a quick squash. Reads on line art
@@ -109,7 +118,7 @@ func _ready() -> void:
 	if chase_knot != "":
 		_tag = Button.new()
 		_tag.name = "ChaseTag"
-		_tag.text = "Grab"
+		_tag.text = tag_text
 		_tag.theme_type_variation = &"SmallTagButton"
 		_tag.pressed.connect(chase)
 		_tag.mouse_entered.connect(_hover_tag.bind(true, true))
@@ -131,12 +140,17 @@ func can_be_pooped() -> bool:
 	return false
 
 
-## The Grab tag: asks whether to go for it (chase_knot).
+## The tag (Grab / Arrest): plays chase_knot.
 func chase() -> void:
-	if Story.is_running or not Audio.try_click(self):
+	# The tag's own cooldown, so pressing it right after clicking the animal still works.
+	if Story.is_running or not Audio.try_click(_tag if _tag else self):
 		return
 	EventLog.log_event("chase_pressed", {"location": GameState.current_location, "hotspot": String(name)})
-	Story.run(chase_knot)
+	Story.run(chase_knot)  # first: starting a story clears old bubbles
+	if tag_bubble != "":
+		Audio.play_sfx(Audio.take(sfx, _exchanges), sfx_pitch)
+		_exchanges += 1
+		say(tag_bubble)  # its protest shows while the story plays
 
 
 func _hover_tag(on_tag: bool, inside: bool) -> void:
@@ -168,7 +182,7 @@ func _update_tag() -> void:
 	if _tag:
 		# Not while someone's talking (it would sit on the dialogue box).
 		var wanted := _over_animal or _over_tag or _tag_lingering
-		_tag.visible = wanted and not _tag_hidden and not Story.is_running and GameState.has_flag(CHASE_WHILE) and not GameState.has_flag(CHASE_UNTIL)
+		_tag.visible = wanted and not _tag_hidden and not Story.is_running and GameState.has_flag(tag_while) and not GameState.has_flag(tag_until)
 
 
 ## Hover and clicks only count on the drawing, not its see-through corners, so
@@ -230,6 +244,12 @@ func refresh_visibility() -> void:
 	_update_tag()
 
 
+func _warm_cover() -> void:
+	var cover_layer := get_node_or_null(hidden_by) as PlaceholderArt
+	if cover_layer:
+		cover_layer.is_opaque_at(Vector2.ZERO)
+
+
 ## Peeks out (slide and lean), or ducks back then hides.
 func _peek_to(out: bool) -> void:
 	if out == _peek_out:
@@ -261,13 +281,14 @@ func _draw() -> void:
 func _breath() -> float:
 	if not can_be_pooped() or _running:
 		return 1.0
-	var animal := art_id.contains("dog") or art_id.contains("cat") or art_id.contains("pigeon") or art_id.contains("duck") or art_id.contains("mara") or art_id.contains("kangaroo")
+	var animal := art_id.contains("dog") or art_id.contains("cat") or art_id.contains("pigeon") or art_id.contains("duck") or art_id.contains("kangaroo")
 	var t := Time.get_ticks_msec() / 1000.0 * (TAU / (1.6 if animal else 3.6)) + float(absi(String(name).hash()) % 628) / 100.0
 	return 1.0 + (0.014 if animal else 0.008) * sin(t)
 
 
 func _process(_delta: float) -> void:
-	if not Engine.is_editor_hint() and is_visible_in_tree() and can_be_pooped():
+	# Breathing redraws every 3rd frame (about 20 fps), staggered so a crowd doesn't all redraw at once.
+	if not Engine.is_editor_hint() and is_visible_in_tree() and can_be_pooped() and (Engine.get_process_frames() + get_instance_id()) % 3 == 0:
 		queue_redraw()
 
 
@@ -297,7 +318,10 @@ func hop_next() -> void:
 		return
 	_dust_puff()
 	_spot = (_spot + 1) % hop_spots.size()
-	create_tween().tween_property(self, "position", hop_spots[_spot], 0.3).set_trans(Tween.TRANS_BACK)
+	if _hop:
+		_hop.kill()  # a quick second hop starts from where it is, no jump
+	_hop = create_tween()
+	_hop.tween_property(self, "position", hop_spots[_spot], 0.3).set_trans(Tween.TRANS_BACK)
 
 
 func _run_off() -> void:
@@ -326,7 +350,7 @@ func play_exchange(detective_says: Callable) -> void:
 	if question != "":
 		await detective_says.call(question)
 	if reply != "":
-		Audio.play_sfx(sfx, sfx_pitch)
+		Audio.play_sfx(Audio.take(sfx, _exchanges - 1), sfx_pitch)  # its voice's next take each click
 		await say(reply)
 	_busy = false
 
@@ -367,6 +391,8 @@ func say(text: String) -> void:
 	var pop := panel.create_tween()
 	pop.tween_property(panel, "scale", Vector2.ONE * (1.15 if shout else 1.06), 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	pop.tween_property(panel, "scale", Vector2.ONE, 0.1).set_trans(Tween.TRANS_SINE)
+	# A tree timer, so a story awaiting this bubble (`~ bubble`) always carries on,
+	# even if the place is left meanwhile.
 	await get_tree().create_timer(BUBBLE_SECONDS + BUBBLE_PER_WORD * text.split(" ", false).size()).timeout
 	if is_instance_valid(panel):  # the map may have cleared it already
 		panel.queue_free()

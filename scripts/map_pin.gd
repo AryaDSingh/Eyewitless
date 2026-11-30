@@ -11,7 +11,7 @@ extends Button
 ## middle ends up.
 
 const NAME_FONT := preload("res://ui/fonts/CaveatBrush-Regular.ttf")
-const STICKER_WIDTH := 58.0
+const STICKER_WIDTH := 80.0
 const PAPER := Color(0.965, 0.957, 0.925)
 const INK := Color(0.12, 0.11, 0.1)
 const FADED := Color(0.55, 0.55, 0.55)

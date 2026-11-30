@@ -14,6 +14,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_location")
 location_id = "park"
+ambience = "amb_park"
 display_name = "Park"
 on_enter_knot = "park_enter"
 
@@ -152,6 +153,7 @@ offset_right = 1050.3
 offset_bottom = 741.8
 script = ExtResource("3_hotspot")
 speaker_name = "Luke"
+photo_as = "luke"
 art_id = "park_luke"
 placeholder_color = Color(0.8, 0.8, 0.8, 1)
 bubble = "Yes, my hair is inspired by a mountain range."
@@ -399,21 +401,6 @@ sfx = "sfx_dog_bark"
 sfx_pitch = 1.1
 metadata/parallax = 40.0
 hide_if_flag = "find_dog"
-[node name="Mara1" type="Control" parent="."]
-layout_mode = 0
-offset_left = 980.8
-offset_top = 830.2
-offset_right = 1082.7
-offset_bottom = 934.3
-script = ExtResource("3_hotspot")
-photo_as = "mara,animal"
-art_id = "park_mara_1"
-show_placeholder = false
-ask = "|Are you a rabbit?|A very big guinea pig, then?"
-bubble = "*squeak*|*squeaks, offended*|*nods slowly*"
-sfx = "sfx_mara_squeak"
-metadata/parallax = 40.0
-hide_if_flag = "find_dog"
 [node name="Walker1" type="Control" parent="."]
 layout_mode = 0
 offset_left = 530.8
@@ -473,22 +460,36 @@ placeholder_color = Color(0.75, 0.7, 0.85, 1)
 knot = "marwan_talk"
 metadata/parallax = 40.0
 hide_if_flag = "find_dog"
-[node name="Mara2" type="Control" parent="."]
+[node name="Kangaroo1" type="Control" parent="."]
 layout_mode = 0
-offset_left = 1112.0
-offset_top = 843.4
-offset_right = 1196.1
-offset_bottom = 939.8
+offset_left = 951.5
+offset_top = 745
+offset_right = 1068.5
+offset_bottom = 936.0
 script = ExtResource("3_hotspot")
-photo_as = "mara,animal"
-art_id = "park_mara_2"
+photo_as = "kangaroos,animal"
+art_id = "park_kangaroo_1"
+show_placeholder = false
+ask = "|Are you a capybara?"
+bubble = "*thump*|*stares. Definitely not a capybara.*"
+hide_if_flag = "find_dog"
+metadata/parallax = 40.0
+
+[node name="Kangaroo2" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1132.5
+offset_top = 853
+offset_right = 1297.5
+offset_bottom = 940.0
+script = ExtResource("3_hotspot")
+photo_as = "kangaroos,animal"
+art_id = "park_kangaroo_2"
 show_placeholder = false
 ask = "|What are you eating?"
-bubble = "Wheek!|*keeps chewing. You don't ask again.*"
-sfx = "sfx_mara_squeak"
-sfx_pitch = 1.25
-metadata/parallax = 40.0
+bubble = "*chews*|*keeps chewing*"
 hide_if_flag = "find_dog"
+metadata/parallax = 40.0
+
 [node name="Alex" type="Control" parent="."]
 layout_mode = 0
 offset_left = 1296.8

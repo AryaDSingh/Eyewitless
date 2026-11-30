@@ -24,6 +24,8 @@ const START_KNOT := "start"
 
 var _idle := 0.0
 var _arrive_fade := ColorRect.new()
+var _arrive_tween: Tween
+var _speed_before_pause := 1.0
 ## Falling asleep (`~ sleep` / `~ wake`): a dim over the room, Zzz from the bed, eyelids.
 var _sleep := Control.new()
 var _sleep_dim := ColorRect.new()
@@ -133,7 +135,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	var free := not Story.is_running and not notebook.visible and not map_screen.visible 			and not card_screen.visible and not title_screen.visible and not options.visible and not shake_screen.visible and not camera_screen.visible and location != null
+	var free := not Story.is_running and not dialogue_box.visible and not poop_mode and not case_board.visible and not photo_picker.visible and not notebook.visible and not map_screen.visible 			and not card_screen.visible and not title_screen.visible and not options.visible and not shake_screen.visible and not camera_screen.visible and location != null
 	if nudge_after <= 0 or not free:
 		return
 	_idle += delta
@@ -303,13 +305,16 @@ func _poop_on(hotspot: Hotspot) -> void:
 	burst.tween_callback(splat.queue_free)
 	_feathers(head)
 	impact()
+	if not is_instance_valid(hotspot):  # left the place while the drop fell
+		return
 	var who: String = hotspot.photo_as.split(",")[0] if hotspot.photo_as != "" else String(hotspot.name).to_lower()
 	hotspot.say(POOP_LINES.get(who, POOP_GENERIC.pick_random()))
 	EventLog.log_event("pooped_on", {"location": GameState.current_location, "hotspot": String(hotspot.name)})
 
 
 func _on_hotspot_clicked(hotspot: Hotspot) -> void:
-	if Story.is_running:
+	# Not while a quick exchange's question is still up (two lines would share one click).
+	if Story.is_running or dialogue_box.visible:
 		return
 	if poop_mode:
 		_poop_on(hotspot)
@@ -331,6 +336,8 @@ func _detective_says(text: String) -> void:
 
 func _on_notebook_pressed() -> void:
 	if not Story.is_running:
+		if poop_mode:
+			set_poop_mode(false)
 		clear_bubbles()
 		notebook.open()
 
@@ -344,6 +351,8 @@ func _on_camera_pressed() -> void:
 	EventLog.log_event("camera_pressed")
 	if Story.is_running or location == null:
 		return
+	if poop_mode:
+		set_poop_mode(false)
 	open_camera()
 
 
@@ -402,7 +411,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			set_poop_mode(false)
 		elif map_screen.visible:
 			map_screen.close()
-		elif notebook.visible and not Story.is_running:
+		elif notebook.visible:  # also when a story opened it (same as its Close button)
 			notebook.close()
 		elif location and not card_screen.visible:
 			location.step_back()
@@ -454,8 +463,11 @@ func go_to(location_id: String) -> void:
 		location.queue_free()
 	location = load(path).instantiate()
 	location_layer.add_child(location)
+	if _arrive_tween:
+		_arrive_tween.kill()  # a quick second arrival doesn't fight the first fade
 	_arrive_fade.color.a = 1.0
-	create_tween().tween_property(_arrive_fade, "color:a", 0.0, 0.35).set_trans(Tween.TRANS_SINE)
+	_arrive_tween = create_tween()
+	_arrive_tween.tween_property(_arrive_fade, "color:a", 0.0, 0.35).set_trans(Tween.TRANS_SINE)
 	location.hotspot_clicked.connect(_on_hotspot_clicked)
 	Audio.play_music(location.music)
 	Audio.play_ambience(location.ambience)
@@ -472,9 +484,12 @@ func impact() -> void:
 		return
 	EventLog.log_event("impact", {"shake": OptionsPanel.screen_shake, "pause": OptionsPanel.impact_pause})
 	if OptionsPanel.impact_pause:
+		# Back to the speed it was (tests run faster); an overlapping pause keeps the first one's.
+		if Engine.time_scale > 0.0:
+			_speed_before_pause = Engine.time_scale
 		Engine.time_scale = 0.0
 		await get_tree().create_timer(0.1, true, false, true).timeout  # real time
-		Engine.time_scale = 1.0
+		Engine.time_scale = _speed_before_pause
 	if OptionsPanel.screen_shake:
 		var shake := create_tween()
 		for offset in [Vector2(10, -6), Vector2(-8, 5), Vector2(6, 4), Vector2(-3, -2), Vector2.ZERO]:
@@ -508,6 +523,7 @@ func blink(target: String) -> void:
 ## `~ sleep`: the room dims, a few Z's float up from the bed, then the eyes
 ## close (black from the top and bottom). Stays shut until `~ wake`.
 func sleep_effect() -> void:
+	hide_dialogue()  # the last line ("Bed. Finally.") is clicked through, then the box goes
 	var screen := get_viewport_rect().size
 	_lids[0].position = Vector2.ZERO
 	_lids[0].size = Vector2(screen.x, 0)

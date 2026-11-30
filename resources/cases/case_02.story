@@ -28,6 +28,8 @@ Detective: You were meant to.
 Detective: [i]That letter first.[/i]
 
 === office_enter
+# The ending scene plays once (it unlocks the board); after that, just the office.
+~ if board_unlocked -> office_quiet
 ~ if case2_done -> office_case2_end
 ~ if go_home -> home_arrive
 ~ if morning -> office_day
@@ -151,7 +153,15 @@ Detective: [i]He's gone.[/i]
 # --- Scene 4: outside (next) ---------------------------------------------------
 
 === office_door
+# Morning: Alex's letter first (as the map does, main.gd travel_to).
+~ if morning -> office_door_morning
 ~ goto street
+
+=== office_door_morning
+~ if !letter_read -> letter_first
+~ goto street
+
+=== office_quiet
 
 
 # --- Scene 4: the street at night --------------------------------------------
@@ -300,7 +310,7 @@ Pigeon: Night, guv. Again.
 === morning_office
 ~ log case2_morning
 ~ card jason_pipe_coffee | | NEXT | pop
-Pigeon: Mornin', guv! A letter came in last night, slid right under the door.
+Pigeon: Mornin', guv! A letter came for ya, slid right under the door.
 Pigeon: This is awkward, guv… sorry, guv.
 Pigeon: I 'ad a coffee wiv me pipe an'… probably pooped on it.
 # The Letter hotspot in office.tscn plays office_letter.
@@ -383,6 +393,10 @@ Felix: A dog? *hic* Big fella. Wore a little hat. They all wear hats now.
 ~ note felix | Says the lost dog was big and wore a hat.
 
 # Arya (flower shop): normal by day, denies being out (saw_arya).
+# Case 2 starts at night in the flower shop, right after the pigeon was caught.
+=== arya_night
+Arya: Off home, Detective. I've had enough pigeons for one day.
+
 === arya_day
 ~ if saw_arya -> arya_day_both
 -> arya_day_dog
@@ -423,7 +437,7 @@ Regina: What now?
 Regina: …A sausage on legs. Ran past my cats. Now leave me alone.
 ~ note regina | On the lost dog: "a sausage on legs".
 
-# Marwan (park): now with kangaroos, still calls them capybaras.
+# Marwan (park): with his kangaroos, still calls them capybaras.
 === marwan_day
 ~ meet marwan
 ~ if tracked_kangaroos -> marwan_day_kangaroos
@@ -1056,12 +1070,12 @@ Detective: [i]That letter isn't going to clean itself.[/i]
 === nudge_street_door
 ~ if nudged_street_door -> nudge_none
 ~ set nudged_street_door
-Detective: [i]The office door. Back inside.[/i]
+Detective: [i]Back across to the office.[/i]
 
 === nudge_inside
 ~ if nudged_inside -> nudge_none
 ~ set nudged_inside
-Detective: [i]Bed. Now.[/i]
+Detective: [i]Back to the office. Then bed.[/i]
 
 === nudge_window
 ~ if nudged_window -> nudge_none
@@ -1071,7 +1085,7 @@ Detective: [i]That note… the window.[/i]
 === nudge_door
 ~ if nudged_door -> nudge_none
 ~ set nudged_door
-Detective: [i]The door. Outside.[/i]
+Detective: [i]Outside. The street.[/i]
 
 === nudge_home
 ~ if nudged_home -> nudge_none
@@ -1151,6 +1165,8 @@ Alex: Hey, that's me! …Delete that.
 Alex: Arya… flapping at your window? Okay… that IS weird.
 
 === alex_photo_trail
+# Only Pipi gets "is that him?"; another tracked animal is just not him.
+~ if !tracked_alex_dog -> alex_photo_wrong
 Alex: Is that… him?! Where?!
 
 === alex_photo_wrong

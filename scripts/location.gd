@@ -145,6 +145,6 @@ func refresh() -> void:
 	var tint := Color(0.45, 0.5, 0.75) if GameState.is_night else Color.WHITE
 	for child in get_children():
 		if child is CanvasItem and child != _step_back:  # the Step back tab is UI, not part of the scene
-			child.modulate = tint
+			child.modulate = Color(tint, child.modulate.a)  # keeps a fade going (dust puffs)
 	for hotspot in get_hotspots():
 		hotspot.refresh_visibility()

@@ -51,7 +51,13 @@ photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_18"
 show_placeholder = false
 bubble = "Brrr-roo."
-sfx = "pigeon_accent_da"
+sfx = "pigeon_accent_french"
+chase_knot = "arrest_wrong"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Oi! Unhand me!"
+
 
 [node name="Pigeon12" type="Control" parent="."]
 layout_mode = 0
@@ -64,7 +70,13 @@ photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_13"
 show_placeholder = false
 bubble = "Coo coo coo!"
-sfx = "pigeon_accent_extra"
+sfx = "pigeon_accent_marriage_mentor"
+chase_knot = "arrest_wrong"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Oi! Unhand me!"
+
 
 [node name="Pigeon15" type="Control" parent="."]
 layout_mode = 0
@@ -77,7 +89,13 @@ photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_16"
 show_placeholder = false
 bubble = "*preens*"
-sfx = "pigeon_accent_kit_pigeon"
+sfx = "pigeon_accent_amy"
+chase_knot = "arrest_wrong"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Oi! Unhand me!"
+
 
 [node name="Townie1" type="Control" parent="."]
 layout_mode = 0
@@ -117,6 +135,12 @@ art_id = "plaza_pigeon_20"
 show_placeholder = false
 bubble = "*pecks a crumb*"
 sfx = "pigeon_accent_orlando"
+chase_knot = "arrest_wrong"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Oi! Unhand me!"
+
 
 [node name="Townie2" type="Control" parent="."]
 layout_mode = 0
@@ -156,6 +180,12 @@ art_id = "plaza_pigeon_1"
 show_placeholder = false
 bubble = "Marwan"
 sfx = "pigeon_accent_rafa"
+chase_knot = "arrest_wrong"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Oi! Unhand me!"
+
 
 [node name="Pigeon20" type="Control" parent="."]
 layout_mode = 0
@@ -169,6 +199,12 @@ art_id = "plaza_pigeon_21"
 show_placeholder = false
 bubble = "Coo, sir."
 sfx = "pigeon_accent_diego"
+chase_knot = "arrest_wrong"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Oi! Unhand me!"
+
 
 [node name="Pigeon4" type="Control" parent="."]
 layout_mode = 0
@@ -181,7 +217,13 @@ photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_3"
 show_placeholder = false
 bubble = "Coo."
-sfx = "pigeon_accent_amy"
+sfx = "pigeon_accent_pigeon_sounds"
+chase_knot = "arrest_wrong"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Oi! Unhand me!"
+
 
 [node name="Pigeon11" type="Control" parent="."]
 layout_mode = 0
@@ -195,6 +237,12 @@ art_id = "plaza_pigeon_12"
 show_placeholder = false
 bubble = "*pecks the ground*"
 sfx = "pigeon_accent_emma_parrot"
+chase_knot = "arrest_wrong"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Oi! Unhand me!"
+
 
 [node name="Pigeon13" type="Control" parent="."]
 layout_mode = 0
@@ -207,7 +255,13 @@ photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_14"
 show_placeholder = false
 bubble = "Brrr."
-sfx = "pigeon_accent_pigeon_sounds"
+sfx = "pigeon_accent_extra"
+chase_knot = "arrest_wrong"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Oi! Unhand me!"
+
 
 [node name="Pigeon10" type="Control" parent="."]
 layout_mode = 0
@@ -221,6 +275,12 @@ art_id = "plaza_pigeon_5"
 show_placeholder = false
 bubble = "Brrr."
 sfx = "pigeon_accent_kit_pigeon"
+chase_knot = "arrest_wrong"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Oi! Unhand me!"
+
 
 [node name="Pigeon8" type="Control" parent="."]
 layout_mode = 0
@@ -234,6 +294,12 @@ art_id = "plaza_pigeon_9"
 show_placeholder = false
 bubble = "It's MY scarf!"
 sfx = "pigeon_accent_ed_chicken"
+chase_knot = "arrest_wrong"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Oi! Unhand me!"
+
 
 [node name="Pigeon5" type="Control" parent="."]
 layout_mode = 0
@@ -247,6 +313,12 @@ art_id = "plaza_pigeon_7"
 show_placeholder = false
 bubble = "Brrr-roo?"
 sfx = "pigeon_accent_da"
+chase_knot = "arrest_wrong"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Oi! Unhand me!"
+
 
 [node name="Pigeon16" type="Control" parent="."]
 layout_mode = 0
@@ -259,7 +331,13 @@ photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_17"
 show_placeholder = false
 bubble = "*puffs up*"
-sfx = "pigeon_accent_rafa"
+sfx = "pigeon_accent_simon"
+chase_knot = "arrest_wrong"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Oi! Unhand me!"
+
 
 [node name="Pigeon6" type="Control" parent="."]
 layout_mode = 0
@@ -272,7 +350,13 @@ photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_4"
 show_placeholder = false
 bubble = "Coo coo."
-sfx = "pigeon_accent_simon"
+sfx = "pigeon_accent_mihir"
+chase_knot = "arrest_wrong"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Oi! Unhand me!"
+
 
 [node name="Pigeon14" type="Control" parent="."]
 layout_mode = 0
@@ -285,7 +369,13 @@ photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_15"
 show_placeholder = false
 bubble = "Coo~"
-sfx = "pigeon_accent_amy"
+sfx = "pigeon_accent_pigeon_sounds"
+chase_knot = "arrest_wrong"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Oi! Unhand me!"
+
 
 [node name="Pigeon7" type="Control" parent="."]
 layout_mode = 0
@@ -298,7 +388,13 @@ photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_8"
 show_placeholder = false
 bubble = "*flap flap*"
-sfx = "pigeon_accent_mihir"
+sfx = "pigeon_accent_pigeon_sounds"
+chase_knot = "arrest_wrong"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Oi! Unhand me!"
+
 
 [node name="Pigeon18" type="Control" parent="."]
 layout_mode = 0
@@ -311,7 +407,13 @@ photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_19"
 show_placeholder = false
 bubble = "Hmph."
-sfx = "pigeon_accent_simon"
+sfx = "pigeon_accent_pigeon_sounds"
+chase_knot = "arrest_wrong"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Oi! Unhand me!"
+
 
 [node name="Pigeon1" type="Control" parent="."]
 layout_mode = 0
@@ -324,22 +426,13 @@ photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_6"
 show_placeholder = false
 bubble = "Who? Me!"
-sfx = "pigeon_accent_orlando"
-hide_if_flag = "find_dog"
+sfx = "pigeon_accent_pigeon_sounds"
+chase_knot = "arrest_wrong"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Oi! Unhand me!"
 
-[node name="Pigeon1Day" type="Control" parent="."]
-layout_mode = 0
-offset_left = 63.2
-offset_top = 805.6
-offset_right = 237.5
-offset_bottom = 1030.7
-script = ExtResource("3_hotspot")
-photo_as = "pigeon,animal"
-art_id = "plaza_pigeon_6"
-show_placeholder = false
-bubble = "[Pigeon: day line to come]"
-sfx = "pigeon_accent_orlando"
-show_if_flag = "find_dog"
 
 [node name="ScarfPigeon" type="Control" parent="."]
 layout_mode = 0
@@ -351,9 +444,14 @@ script = ExtResource("3_hotspot")
 photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_11"
 show_placeholder = false
-knot = "pigeon_found"
+bubble = "I ain't done nuffin'!"
+chase_knot = "pigeon_found"
 hide_if_flag = "pigeon_caught"
 sfx = "sfx_pigeon_wings"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+
 
 [node name="Pigeon3" type="Control" parent="."]
 layout_mode = 0
@@ -366,22 +464,13 @@ photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_2"
 show_placeholder = false
 bubble = "Not me!"
-sfx = "pigeon_accent_diego"
-hide_if_flag = "find_dog"
+sfx = "pigeon_accent_pigeon_sounds"
+chase_knot = "arrest_wrong"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Oi! Unhand me!"
 
-[node name="Pigeon3Day" type="Control" parent="."]
-layout_mode = 0
-offset_left = 393.4
-offset_top = 833.8
-offset_right = 607.3
-offset_bottom = 1045.7
-script = ExtResource("3_hotspot")
-photo_as = "pigeon,animal"
-art_id = "plaza_pigeon_2"
-show_placeholder = false
-bubble = "[Pigeon: day line to come]"
-sfx = "pigeon_accent_diego"
-show_if_flag = "find_dog"
 
 [node name="TrailAnimal" type="Control" parent="."]
 layout_mode = 0

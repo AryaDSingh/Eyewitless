@@ -5,7 +5,7 @@ extends Control
 
 signal start_pressed
 signal settings_pressed
-## shortcut: "Skip to Case 2" for testing while Case 2 is built; remove before release.
+## "Skip to Case 2" for testing: hidden; F12 on the title screen shows it (any build).
 signal skip_pressed
 
 @onready var _start_button: Button = %StartButton
@@ -29,7 +29,15 @@ func _ready() -> void:
 	skip.pressed.connect(func():
 		if Audio.try_click(self):
 			skip_pressed.emit())
+	skip.hide()
 	add_child(skip)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if visible and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F12:
+		var skip := get_node(^"SkipButton") as Button
+		skip.visible = not skip.visible
+		get_viewport().set_input_as_handled()  # not the editor's dev menu too
 
 
 ## Shows the title screen and waits for START.

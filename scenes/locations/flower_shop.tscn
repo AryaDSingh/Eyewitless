@@ -142,4 +142,4 @@ script = ExtResource("2_art")
 art_id = "bg_flower_shop_pots"
 show_placeholder = false
 cover = true
-metadata/parallax = 60.0
+metadata/parallax = 40.0

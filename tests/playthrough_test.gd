@@ -100,7 +100,7 @@ func _play() -> void:
 	await _click("Walker1", true)
 	_check_animals()
 	await _click("Cat1")
-	await _click("Mara2")
+	await _click("Kangaroo2")
 	await _click("Dog2", true)
 	_expect(not GameState.has_flag("alex_done"), "the animals aren't Alex")
 	await _click("Marwan")
@@ -174,7 +174,14 @@ func _play() -> void:
 	await _click("Pigeon2", true)
 	await _click("Pigeon4", true)  # a very short reply ("Coo.") still gets a whole bubble
 	_expect("case_01" not in GameState.solved_cases, "a wrong pigeon doesn't solve the case")
+	# The Arrest tag (got Felix's photo): a wrong pigeon protests, the right one is caught.
+	main.location.get_hotspot("Pigeon2").chase()
+	await _settle()
+	_expect(EventLog.has_event_with("knot", "arrest_wrong") and "case_01" not in GameState.solved_cases, "arresting a wrong pigeon doesn't solve the case")
 	await _click("ScarfPigeon")
+	_expect("case_01" not in GameState.solved_cases, "clicking the right pigeon only gets its bubble")
+	main.location.get_hotspot("ScarfPigeon").chase()
+	await _settle()
 	_expect("case_01" in GameState.solved_cases, "the right pigeon solves the case")
 	_expect(main.hud.is_tool_shown("camera"), "Arya's gift unlocks the camera")
 	_expect(EventLog.has_event("camera_opened"), "Arya's gift opens the camera")
@@ -239,6 +246,7 @@ func _play_case2() -> void:
 	await _shot("street_night")
 	# Felix peeks from behind the houses: only the gaps between them show him.
 	var peek1: Hotspot = main.location.get_hotspot("FelixPeek1")
+	await get_tree().create_timer(0.6).timeout  # his slide-out (0.45 s) is done
 	var houses := main.location.find_child("Houses", false, false) as PlaceholderArt
 	# Points on his drawing: the ones behind a house wall don't click, the ones in the gap do.
 	var behind := 0
@@ -559,9 +567,10 @@ func _check_voices() -> void:
 	_expect(Audio._random_take("pigeon_accent_rafa").begins_with("pigeon_accent_rafa_"), "a pigeon plays one of its accent's takes")
 	OptionsPanel.screen_shake = true
 	OptionsPanel.impact_pause = true
+	var speed := Engine.time_scale
 	await main.impact()
 	await get_tree().create_timer(0.4).timeout
-	_expect(Engine.time_scale == 1.0 and main.position == Vector2.ZERO and EventLog.has_event("impact"), "the test shake and pause play and settle back")
+	_expect(Engine.time_scale == speed and main.position == Vector2.ZERO and EventLog.has_event("impact"), "the test shake and pause play and settle back")
 	OptionsPanel.screen_shake = false
 	OptionsPanel.impact_pause = false
 
@@ -701,8 +710,8 @@ func _check_no_page_flash() -> void:
 ## Each park animal is its own drawing: clicking it hits the animal, not its
 ## owner (the animals were cut out of the owners' pictures).
 func _check_animals() -> void:
-	var owners := {"Cat": "Walker1", "Mara": "Marwan", "Dog": "Alex"}
-	for animal in ["Cat1", "Cat2", "Mara1", "Mara2", "Dog1", "Dog2", "Dog3", "Dog4", "Dog5"]:
+	var owners := {"Cat": "Walker1", "Kangaroo": "Marwan", "Dog": "Alex"}
+	for animal in ["Cat1", "Cat2", "Kangaroo1", "Kangaroo2", "Dog1", "Dog2", "Dog3", "Dog4", "Dog5"]:
 		var hotspot: Hotspot = main.location.get_hotspot(animal)
 		if hotspot == null:
 			_fail("the park has no %s" % animal)

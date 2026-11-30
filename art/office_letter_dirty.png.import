@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c11fk345ru7u2"
-path="res://.godot/imported/park_mara_2.png-ff5b81dac2314904a28b6f3f93898a89.ctex"
+uid="uid://dlky5m8pfj3cy"
+path="res://.godot/imported/office_letter_dirty.png-7e210cb9cdc99396c2d77730f4d8552b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/park_mara_2.png"
-dest_files=["res://.godot/imported/park_mara_2.png-ff5b81dac2314904a28b6f3f93898a89.ctex"]
+source_file="res://art/office_letter_dirty.png"
+dest_files=["res://.godot/imported/office_letter_dirty.png-7e210cb9cdc99396c2d77730f4d8552b.ctex"]
 
 [params]
 

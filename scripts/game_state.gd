@@ -70,6 +70,7 @@ func reset() -> void:
 	archive.clear()
 	_photos_taken = 0
 	PlaceholderArt.runtime_textures.clear()
+	PlaceholderArt._images.clear()  # pixel copies for clicks (old photos too)
 	picked_choices.clear()
 	voice_pitch.clear()
 	current_location = ""

@@ -204,9 +204,12 @@ func _celebrate(case_id: String) -> void:
 		entry.text = title
 	_stamp.modulate.a = 0.0
 	await get_tree().process_frame
+	if not is_instance_valid(_stamp) or (entry and not is_instance_valid(entry)):
+		return  # the page was rebuilt meanwhile
 	_stamp.pivot_offset = _stamp.size / 2
 	_stamp.scale = Vector2(2.5, 2.5)
-	var tween := create_tween()
+	# Owned by the case's line (or the stamp): if the page is rebuilt mid-way, it just stops.
+	var tween := (entry if entry else _stamp).create_tween()
 	tween.tween_interval(0.8)
 	tween.tween_property(_stamp, "modulate:a", 1.0, 0.1)
 	tween.parallel().tween_property(_stamp, "scale", Vector2.ONE, 0.44).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -223,6 +226,8 @@ func _celebrate(case_id: String) -> void:
 		tween.tween_interval(0.6)
 		tween.tween_property(line, "size:x", entry.get_content_width(), 0.9).set_ease(Tween.EASE_OUT)
 		tween.tween_callback(func():
+			if not is_instance_valid(entry):
+				return
 			line.queue_free()
 			entry.text = "[s]%s[/s]  [color=#c22]%s[/color]" % [title, GameState.case_results.get(case_id, "SOLVED")]
 			entry.pivot_offset = Vector2(0, entry.size.y / 2)
@@ -294,8 +299,7 @@ func _paginate() -> void:
 
 
 func _flip(step: int) -> void:
-	if not Audio.try_click(self):
-		return
+	# No click cooldown: flipping fast through pages should just work.
 	Audio.play_sfx("sfx_page_turn")
 	_show_page(clampi(_page + step, 0, _page_count - 1))
 	EventLog.log_event("notebook_flip", {"page": _page})
@@ -460,7 +464,7 @@ func _build_photo_page(photo: Dictionary) -> void:
 	bin.text = "Throw away"
 	bin.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	bin.pressed.connect(func():
-		if Audio.try_click(self):
+		if Audio.try_click(bin):
 			EventLog.log_event("photo_removed", {"photo": photo.id})
 			GameState.remove_photo(photo.id)
 			_selected = ""
@@ -475,7 +479,7 @@ func _build_photo_page(photo: Dictionary) -> void:
 	hold.text = "Hold up"
 	hold.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	hold.pressed.connect(func():
-		if Audio.try_click(self):
+		if Audio.try_click(hold):
 			hold_clue(photo.id))
 	buttons.add_child(hold)
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://coj3mewyfaujv"
-path="res://.godot/imported/park_mara_1.png-551ffde2f7b4eddc2bfe4800c89dd214.ctex"
+uid="uid://bjk7jg2k2rwjn"
+path="res://.godot/imported/park_kangaroo_1.png-62e2678cc0953ac0fc711d4022393079.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/park_mara_1.png"
-dest_files=["res://.godot/imported/park_mara_1.png-551ffde2f7b4eddc2bfe4800c89dd214.ctex"]
+source_file="res://art/park_kangaroo_1.png"
+dest_files=["res://.godot/imported/park_kangaroo_1.png-62e2678cc0953ac0fc711d4022393079.ctex"]
 
 [params]
 

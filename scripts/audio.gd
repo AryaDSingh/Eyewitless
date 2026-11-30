@@ -15,7 +15,9 @@ const FADE_SECONDS := 1.0
 const SILENT_DB := -40.0
 const CLICK_COOLDOWN := 1.0
 ## Overall volume (1.0 = the files as they are).
-const MASTER_VOLUME := 0.5
+const MASTER_VOLUME := 1.0
+## Where the Music and Sounds sliders in Options start (0..1), so there's room to turn up.
+const DEFAULT_SLIDER := 0.5
 
 ## Gibberish voices: each bank is one file of syllables, audio/voice_bank_<bank>.ogg,
 ## with where each syllable starts and ends (seconds) in this file.
@@ -53,6 +55,8 @@ func _ready() -> void:
 	# The Music and Sounds buses are in default_bus_layout.tres: buses made in
 	# code don't work in web builds.
 	set_volume(MASTER_VOLUME, "Master")
+	set_volume(DEFAULT_SLIDER, "Music")
+	set_volume(DEFAULT_SLIDER, "Sounds")
 	_music = _add_player("Music")
 	_ambience = _add_player("Sounds")
 	_sfx = _add_player("Sounds")
@@ -170,6 +174,14 @@ func _next_syllable() -> void:
 	_babble.volume_db = BABBLE_DB + (2.3 if _babble_voice.get("shout", false) else 0.0)
 	_syllable_end = syllable[1]
 	_babble.play(syllable[0])
+
+
+## The n-th take of a sound (id_1, id_2, ... in turn), so one pigeon steps through
+## its voice's takes on each click. A sound with no numbered takes is just itself.
+func take(id: String, n: int) -> String:
+	_random_take(id)  # fills _takes[id]
+	var takes: Array = _takes[id]
+	return id if takes.is_empty() else takes[n % takes.size()]
 
 
 func _random_take(id: String) -> String:

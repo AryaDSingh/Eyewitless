@@ -69,8 +69,8 @@ Lx's flower shop is the model for the rest:
 | `townie_arya` | 280×600 | Flower shop |
 | `townie_alex` | 800×575 | Park. Alex tangled in the leads of their 5 dogs. The dogs are cut out into `park_dog_1` … `_5`, so this picture has holes where they stand |
 | `townie_dog_walker_1` | 490×390 | Regina, the cat walker ("NO!"). Her cats are cut out into `park_cat_1` (big) and `park_cat_2` (small) |
-| `townie_marwan` | 220×520 | Marwan. His 2 "capybaras" (Patagonian maras) are cut out into `park_mara_1` and `_2` |
-| `park_cat_*`, `park_mara_*`, `park_dog_*` | — | The park animals, each clickable on its own. Cut from Samantha's owner drawings (leads cut at the collar). To redraw one, keep it in the same spot on the owner's canvas |
+| `townie_marwan` | 220×520 | Marwan. His 2 "capybaras" (really kangaroos) are cut from `park_marwan_kangaroos` into `park_kangaroo_1` and `_2` |
+| `park_cat_*`, `park_kangaroo_*`, `park_dog_*` | — | The park animals, each clickable on its own. Cut from Samantha's owner drawings (leads cut at the collar). To redraw one, keep it in the same spot on the owner's canvas |
 | `townie_felix` | 260×560 | Bar (drunk) |
 | `townie_felix_sober` | 260×560 | Bar, after the pond |
 | `townie_arya_mad` | 290×600 | Flower shop, first talk: Arya holding the ruined scarf |
