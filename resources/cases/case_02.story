@@ -1202,7 +1202,7 @@ Felix: Detective, I'm not a photo album. *hic*
 ~ if !showing_felix -> photo_default
 ~ set felix_photo_shown
 Felix: …That's my evil twin. *hic*
-Detective: [i]Same hat.[/i]
+Detective: [i]Same jacket.[/i]
 Felix: We share.
 
 === felix_photo_self
@@ -1225,22 +1225,33 @@ Bartender: Hey, that's me! …Delete that.
 
 === show_photo_marwan
 ~ if showing_too_many -> marwan_photo_album
+~ if showing_kangaroos -> marwan_photo_roos
 ~ if showing_self -> marwan_photo_self
 -> photo_default
 
 === marwan_photo_album
 Marwan: Detective, I'm not a photo album.
 
+=== marwan_photo_roos
+Marwan: My capybaras! Majestic, aren't they?
+Detective: [i]Kangaroos.[/i]
+Marwan: Capybaras.
+
 === marwan_photo_self
 Marwan: Hey, that's me! …Delete that.
 
 === show_photo_regina
 ~ if showing_too_many -> regina_photo_album
+~ if showing_cat -> regina_photo_cats
 ~ if showing_self -> regina_photo_self
 -> photo_default
 
 === regina_photo_album
 Regina: Detective, I'm not a photo album.
+
+=== regina_photo_cats
+Regina: Don't photograph my cats!
+Regina: …Send me a copy.
 
 === regina_photo_self
 Regina: Hey, that's me! …Delete that.
