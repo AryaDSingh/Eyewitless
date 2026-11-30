@@ -30,6 +30,22 @@ Detective: [i]That letter first.[/i]
 === office_enter
 ~ if case2_done -> office_case2_end
 ~ if go_home -> home_arrive
+~ if morning -> office_day
+~ if alex_left -> office_night_back
+~ if street_mutter -> office_heard_dog
+
+=== office_day
+
+# Came home by the map instead of the street door (night, Case 2).
+# Before Alex's scene: it plays anyway, so the night can't get stuck.
+=== office_heard_dog
+Detective: [i]Wait… was that barking outside?[/i]
+~ goto street
+-> street_door
+
+# After Alex has gone: bedtime, the same as coming in by the door.
+=== office_night_back
+~ set go_to_bed
 
 === home_arrive
 ~ unset go_home
@@ -79,6 +95,7 @@ Detective: [i]Bed. Finally.[/i]
 ~ card office_sleeping | Zzz… | NEXT | pop
 # Missing sound: a rock through the window, then night ambience.
 ~ sfx sfx_window_break
+~ impact
 ~ card office_window_broken | CRASH! | NEXT | pop
 Pigeon: Wot was that?!
 Detective: [i]My window. My one window.[/i]
@@ -274,8 +291,9 @@ Pigeon: Night, guv. Again.
 === morning_office
 ~ log case2_morning
 ~ card jason_pipe_coffee | | NEXT | pop
+Pigeon: Mornin', guv! A letter came in last night, slid right under the door.
 Pigeon: This is awkward, guv… sorry, guv.
-Pigeon: I 'ad a coffee wiv me pipe an'… probably pooped on yer letter.
+Pigeon: I 'ad a coffee wiv me pipe an'… probably pooped on it.
 # The Letter hotspot in office.tscn plays office_letter.
 ~ set letter_waiting
 
@@ -382,7 +400,7 @@ Arya: No, I've been sleeping back at the shop. What are you talking about?
 Arya: Short little thing? It sniffed my tulips yesterday. Long as a bench, that one. Floppy ears.
 ~ note arya | Saw a short little dog by the shop yesterday: very long body, floppy ears.
 
-# Regina (park): one word, then one detail.
+# Regina (park): one detail, grudgingly.
 # Always the full menu; options already asked are greyed out (dialogue_box.gd).
 === regina_day
 ~ meet regina
@@ -393,7 +411,6 @@ Regina: What now?
 === regina_dog
 ~ set asked_regina_dog
 ~ set dog_detail_2
-~ bubble Walker1 | NO!
 Regina: …A sausage on legs. Ran past my cats. Now leave me alone.
 ~ note regina | On the lost dog: "a sausage on legs".
 
@@ -778,6 +795,7 @@ Pigeon: Nearly 'ad it, guv!
 
 === trail_catch_3
 ~ set caught
+~ impact
 ~ if tracked_alex_dog -> caught_dog
 ~ if tracked_dog_1 -> caught_dog
 ~ if tracked_dog_2 -> caught_dog
@@ -990,7 +1008,10 @@ Pigeon: Blimey, guv. You got post. LOTS of post.
 
 === letters_pick_alex
 ~ card letters_alex | | NEXT | pop
--> letters_end
+# The good ending: a happy note, not "Oh brother".
+Detective: [i]A thank-you note. Huh. I could get used to this.[/i]
+Pigeon: Don't go gettin' soft on me, guv!
+~ end_game
 
 === letters_pick_amy
 ~ card letters_amy | | NEXT | pop
@@ -1200,11 +1221,18 @@ Regina: Hey, that's me! …Delete that.
 
 === show_photo_tom
 ~ if showing_too_many -> tom_photo_album
+~ if showing_place_street -> tom_photo_window
 ~ if showing_self -> tom_photo_self
 -> photo_default
 
 === tom_photo_album
 Tom: Detective, I'm not a photo album.
+
+# A photo of him at his window, taken from the street at night.
+=== tom_photo_window
+~ if !showing_tom -> photo_default
+Tom: Well, I'll be… that's me brushin' my pearly whites! You takin' pictures through folks' windows, partner?
+Detective: [i]…This looks worse than I thought.[/i]
 
 === tom_photo_self
 Tom: Hey, that's me! …Delete that.

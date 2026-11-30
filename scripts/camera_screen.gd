@@ -261,7 +261,13 @@ func _scored_subjects() -> Array:
 	for node in location.find_children("*", "Control", true, false):
 		if not (node is Hotspot or node is Wanderer) or not (node as Control).is_visible_in_tree():
 			continue
-		var r := (node as Control).get_global_rect().abs()  # abs: a drawing flipped to face left has a negative width
+		# Its corners through its real transform: a drawing flipped to face left (scale.x -1)
+		# makes get_global_rect() report a rect shifted up and over.
+		var xf := (node as Control).get_global_transform()
+		var box := Rect2(xf * Vector2.ZERO, Vector2.ZERO)
+		for corner in [Vector2((node as Control).size.x, 0), (node as Control).size, Vector2(0, (node as Control).size.y)]:
+			box = box.expand(xf * corner)
+		var r := box
 		if r.get_area() <= 0.0 or r.intersection(view).get_area() < r.get_area() * 0.5:
 			continue
 		# Distance from the aim to the thing's box (0 when the aim is on it); ties go to the nearer middle.

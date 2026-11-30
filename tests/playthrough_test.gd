@@ -207,6 +207,12 @@ func _play_case2() -> void:
 	main.open_camera()
 	await get_tree().process_frame
 	_expect(not main.location._step_back.visible, "the Step back tab hides while the camera is open (never in a photo)")
+	var arya: Control = main.location.find_child("Arya", true, false)
+	arya.scale.x = -1.0  # facing left
+	var centre := arya.get_global_transform() * (arya.size / 2)
+	var scored: Array = main.camera_screen._scored_subjects()
+	_expect(not scored.is_empty() and (scored.filter(func(e): return e[1] == "Arya")[0][2] as Rect2).has_point(centre),
+		"the focus box sits on Arya when he faces left")
 	await main.camera_screen.snap()
 	_expect("Arya" in GameState.photos[-1].subjects, "Arya counts as in the window photo, whichever way he's running")
 	main.camera_screen.close()
@@ -239,7 +245,11 @@ func _play_case2() -> void:
 	main.map_screen.get_pin("bar").pressed.emit()
 	await _settle()
 	_expect(GameState.current_location == "street", "at night the map only goes to the office")
-	await _click("OfficeDoor")
+	# Going home by the map (not the street door) still plays Alex's scene, so the night can't get stuck.
+	main.map_screen.open()
+	main.map_screen.get_pin("office").pressed.emit()
+	await _settle()
+	_expect(EventLog.has_event_with("knot", "office_heard_dog"), "taking the map home first hears the dog outside")
 	_expect(GameState.has_flag("saw_dog_night") and GameState.has_flag("asked_alex_arya")
 		and GameState.has_flag("alex_left"), "a dog runs past, then Alex asks for help")
 	await _click("OfficeDoor")
@@ -366,13 +376,14 @@ func _play_case2() -> void:
 		"by day the street door goes back inside without bedtime")
 	await _travel("bar")
 	_expect(EventLog.has_event_with("knot", "bar_felix_hat"), "Felix sticks to the hat")
-	_expect(main.hud.is_tool_shown("pigeon"), "Jason's icon shows after the magic-poo reveal")
-	main.hud.pigeon_pressed.emit()
-	_expect(main.poop_mode, "clicking Jason turns on poop mode")
+	_expect(main.hud.is_tool_shown("poop_gps"), "the poop button shows after the magic-poo reveal")
+	main.hud.poop_gps_pressed.emit()
+	_expect(main.poop_mode and main.location.get_hotspot("Dennis").mouse_default_cursor_shape == Control.CURSOR_CROSS,
+		"the poop button turns on poop mode (splat cursor over people)")
 	await _click("Dennis")
 	await get_tree().create_timer(0.5).timeout  # the drop falls
 	_expect(EventLog.count_events("pooped_on") == 1 and not main.poop_mode, "Jason poops on someone for fun")
-	main.hud.pigeon_pressed.emit()
+	main.hud.poop_gps_pressed.emit()
 	await _click("Taps")
 	await get_tree().create_timer(0.5).timeout
 	_expect(EventLog.count_events("pooped_on") == 1, "the scenery can't be pooped on")
@@ -391,10 +402,6 @@ func _play_case2() -> void:
 	await _click("TrailAnimal")
 	_expect(GameState.has_flag("caught"), "caught it in the plaza crowd")
 	_expect(main.map_screen.trail_stops().size() == 5, "the trail ends at Alex's house")
-	main.map_screen.gps.button_pressed = false
-	main.hud.poop_gps_pressed.emit()
-	_expect(main.map_screen.visible and main.map_screen.gps.button_pressed, "the HUD Poop GPS opens the map with the trail on")
-	main.map_screen.close()
 	await _travel("alex_house")
 	_expect(GameState.has_flag("case2_solved") and GameState.has_flag("jason_hat"), "Alex's dog solves the case and Jason gets a hat")
 	_expect(GameState.case_results.get("case_02") == "SOLVED", "the right dog gets the SOLVED stamp")
@@ -422,7 +429,7 @@ func _play_case2() -> void:
 	_expect(GameState.has_flag("letters_pile") and main.location.get_hotspot("LettersPile").visible, "next morning, a pile of letters")
 	await _shot("letters_pile")
 	await _click("LettersPile")
-	_expect(EventLog.has_event_with("knot", "letters_end"), "a letter from the pile, then the end")
+	_expect(EventLog.has_event_with("knot", "letters_pick_alex") or EventLog.has_event_with("knot", "letters_end"), "a letter from the pile, then the end")
 	_expect(EventLog.has_event("game_end"), "the game reaches the end screen")
 
 
@@ -515,6 +522,13 @@ func _check_voices() -> void:
 	_expect(Audio.is_babbling(), "a voice babbles while a line types")
 	Audio.stop_babble()
 	_expect(Audio._random_take("pigeon_accent_rafa").begins_with("pigeon_accent_rafa_"), "a pigeon plays one of its accent's takes")
+	OptionsPanel.screen_shake = true
+	OptionsPanel.impact_pause = true
+	await main.impact()
+	await get_tree().create_timer(0.4).timeout
+	_expect(Engine.time_scale == 1.0 and main.position == Vector2.ZERO and EventLog.has_event("impact"), "the test shake and pause play and settle back")
+	OptionsPanel.screen_shake = false
+	OptionsPanel.impact_pause = false
 
 
 ## The Show photo button in a talk menu: pick a photo, they react, the menu

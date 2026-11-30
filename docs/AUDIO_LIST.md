@@ -72,8 +72,8 @@ A missing file is skipped, so the game still runs.
 | Name | What | Source |
 |---|---|---|
 | `voice_bank_male_deep`, `_male_high`, `_male_medium`, `_male_medium_2`, `_female_low` | Gibberish voice banks (silences cut out) | MaleVoiceDeep/High/Medium/Medium2, FemaleVoiceLow.m4a |
-| `pigeon_accent_<name>_<n>` | Plaza pigeons' accents, one accent per pigeon: orlando, rafa, diego, amy, da, simon, mihir, meg_goose, kit_pigeon, emma_parrot | The named clips in Raw audio |
-| `pigeon_accent_extra_*`, `_marcus_chicken_1`, `_ed_chicken_1`, `_jessie_chicken_1`, `_pigeon_sounds_1` | Spare accents, not used yet | 1.mp3, 2.mp3, Marcus/Ed/Jessie chicken, PigeonSounds |
+| `pigeon_accent_<name>_<n>` | Plaza pigeons' accents, one accent per pigeon: orlando, rafa, diego, amy, da, simon, mihir, ed_chicken, kit_pigeon, emma_parrot. meg_goose is Daisy's goose (Gerald) | The named clips in Raw audio |
+| `pigeon_accent_extra_*`, `_marcus_chicken_1`, `_jessie_chicken_1`, `_pigeon_sounds_1` | Spare accents, not used yet | 1.mp3, 2.mp3, Marcus/Ed/Jessie chicken, PigeonSounds |
 
 CC0 means no credit is required, but it's listed here so the team knows where
 each sound came from. Links: https://opengameart.org and https://bigsoundbank.com

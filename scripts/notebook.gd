@@ -211,6 +211,8 @@ func _celebrate(case_id: String) -> void:
 	tween.tween_property(_stamp, "modulate:a", 1.0, 0.1)
 	tween.parallel().tween_property(_stamp, "scale", Vector2.ONE, 0.44).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_callback(Audio.play_sfx.bind("sfx_stamp"))
+	if Story.ui and Story.ui.has_method("impact"):
+		tween.tween_callback(Story.ui.impact)
 	if entry:
 		var line := ColorRect.new()
 		line.color = Color(0.17, 0.17, 0.17)

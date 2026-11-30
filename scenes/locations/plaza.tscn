@@ -146,7 +146,7 @@ photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_9"
 show_placeholder = false
 bubble = "It's MY scarf!"
-sfx = "pigeon_accent_meg_goose"
+sfx = "pigeon_accent_ed_chicken"
 
 [node name="Pigeon11" type="Control" parent="."]
 layout_mode = 0

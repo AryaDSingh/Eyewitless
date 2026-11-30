@@ -49,6 +49,9 @@ const TAIL_INSET := 100.0
 ## (`~ if showing_<name>`). Comma list, e.g. "alex_dog,animal". Empty = the
 ## node name in lower case, without numbers or "Day" (FelixPeek2 -> felixpeek).
 @export var photo_as := ""
+## Their name, shown in their speech bubbles ("Marcus: Wanna climb with me?").
+## Empty = no name (pigeons, ducks, things).
+@export var speaker_name := ""
 ## Something you can chase: a "Chase" tag floats over it (during the hunt) and
 ## plays this knot. Clicking the animal itself only gets its bubble and sound.
 @export var chase_knot := ""
@@ -198,8 +201,45 @@ func refresh_visibility() -> void:
 
 
 func _draw() -> void:
-	super._draw()
 	# (No poop drawn on the art: the chased animal is just itself.)
+	var breath := 1.0 if Engine.is_editor_hint() else _breath()
+	if breath != 1.0:
+		draw_set_transform(Vector2(0, size.y * (1.0 - breath)), 0.0, Vector2(1, breath))
+	super._draw()
+	draw_set_transform(Vector2.ZERO)
+
+
+## Micro effect: people and animals breathe a little (a slow squash from the
+## feet; animals quicker), each at its own phase so a crowd doesn't move in step.
+## Only the drawing moves: clicks and the hotspot's box stay put.
+func _breath() -> float:
+	if not can_be_pooped() or _running:
+		return 1.0
+	var animal := art_id.contains("dog") or art_id.contains("cat") or art_id.contains("pigeon") or art_id.contains("duck") or art_id.contains("mara") or art_id.contains("kangaroo")
+	var t := Time.get_ticks_msec() / 1000.0 * (TAU / (1.6 if animal else 3.6)) + float(absi(String(name).hash()) % 628) / 100.0
+	return 1.0 + (0.014 if animal else 0.008) * sin(t)
+
+
+func _process(_delta: float) -> void:
+	if not Engine.is_editor_hint() and is_visible_in_tree() and can_be_pooped():
+		queue_redraw()
+
+
+## A little dust puff where it hopped from (the plaza catch).
+func _dust_puff() -> void:
+	var puff := Control.new()
+	puff.top_level = true
+	puff.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var feet := get_global_transform() * Vector2(size.x / 2, size.y)
+	puff.position = feet
+	puff.draw.connect(func():
+		for blob in [[Vector2(-22, -6), 13.0], [Vector2(0, -10), 16.0], [Vector2(22, -6), 12.0]]:
+			puff.draw_circle(blob[0], blob[1], Color(0.85, 0.83, 0.8, 0.85)))
+	get_parent().add_child(puff)
+	var tween := puff.create_tween().set_parallel()
+	tween.tween_property(puff, "scale", Vector2(1.8, 1.4), 0.5).set_ease(Tween.EASE_OUT)
+	tween.tween_property(puff, "modulate:a", 0.0, 0.5)
+	tween.chain().tween_callback(puff.queue_free)
 
 
 var _spot := 0
@@ -209,6 +249,7 @@ var _spot := 0
 func hop_next() -> void:
 	if hop_spots.is_empty():
 		return
+	_dust_puff()
 	_spot = (_spot + 1) % hop_spots.size()
 	create_tween().tween_property(self, "position", hop_spots[_spot], 0.3).set_trans(Tween.TRANS_BACK)
 
@@ -254,7 +295,7 @@ func say(text: String) -> void:
 	panel.add_theme_stylebox_override("panel", _bubble_style(
 			"shout" if shout else "left"))
 	var label := Label.new()
-	label.text = text
+	label.text = text if speaker_name == "" else "%s: %s" % [speaker_name, text]
 	label.add_theme_font_size_override("font_size", 36)
 	panel.add_child(label)
 	# The bubble art's ends (tail 150 + far side 40) don't shrink, so short replies
@@ -274,8 +315,15 @@ func say(text: String) -> void:
 	# Not scaled by the hotspot's hover/click bounce, which would push it off screen.
 	panel.top_level = true
 	panel.position = top_left
+	# Pops in from the tail: small, a little overshoot, settle (shouts pop bigger).
+	panel.pivot_offset = Vector2(TAIL_INSET, bubble_size.y) if not shout else bubble_size / 2
+	panel.scale = Vector2.ONE * 0.6
+	var pop := panel.create_tween()
+	pop.tween_property(panel, "scale", Vector2.ONE * (1.15 if shout else 1.06), 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	pop.tween_property(panel, "scale", Vector2.ONE, 0.1).set_trans(Tween.TRANS_SINE)
 	await get_tree().create_timer(BUBBLE_SECONDS + BUBBLE_PER_WORD * text.split(" ", false).size()).timeout
-	panel.queue_free()
+	if is_instance_valid(panel):  # the map may have cleared it already
+		panel.queue_free()
 
 
 static func _bubble_style(kind: String) -> StyleBoxTexture:

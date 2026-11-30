@@ -9,7 +9,6 @@ signal notebook_pressed
 signal map_pressed
 signal camera_pressed
 signal poop_gps_pressed
-signal pigeon_pressed
 
 const BADGE_FONT := preload("res://ui/fonts/CaveatBrush-Regular.ttf")
 const ICONS := {
@@ -69,12 +68,6 @@ func _ready() -> void:
 	gps_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	gps_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 22)
 	_poop_gps_button.add_child(gps_icon)
-	# Jason (bottom left): click him for poop mode (main.gd).
-	_companion.mouse_filter = Control.MOUSE_FILTER_STOP
-	_companion.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_companion.gui_input.connect(func(event: InputEvent):
-		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and Audio.try_click(_companion):
-			pigeon_pressed.emit())
 	_objective.hide()
 	_held_photo.hide()
 	# Click the held photo to put it away.

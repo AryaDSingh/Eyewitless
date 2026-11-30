@@ -15,7 +15,7 @@ const STORY_FILES: Array[String] = [
 const COMMANDS: Array[String] = [
 	"card", "goto", "set", "unset", "if", "unlock", "map", "case_open", "case_solve",
 	"clue", "meet", "note", "hint", "blink", "hold_photo", "bubble", "notebook",
-	"log", "wait", "end_game", "sfx", "voice", "tool", "viewfinder", "time", "shake", "hop", "voice_pitch", "board",
+	"log", "wait", "end_game", "sfx", "voice", "tool", "viewfinder", "time", "shake", "hop", "voice_pitch", "board", "impact",
 ]
 const SPEAKER_PATTERN := "^([A-Za-z][A-Za-z0-9_ ]{0,30}):\\s+(.+)$"
 
@@ -276,6 +276,9 @@ func _run_command(command: String, args: String) -> String:
 			ui.hold_photo(args)
 		"viewfinder":
 			await ui.look_through_camera()
+		"impact":
+			# A big moment: shake / freeze if switched on in Options (main.gd impact).
+			ui.impact()
 		"board":
 			# The case board on the office wall (scripts/case_board.gd).
 			# `~ board box`: just the photo box.

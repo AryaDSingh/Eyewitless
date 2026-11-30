@@ -94,7 +94,7 @@ Arya: Find that pigeon!
 ~ if find_dog -> regina_day
 ~ meet regina
 Detective: Are you Alex?
-~ bubble Walker1 | NO!
+Regina: NO!
 ~ if regina_noted -> regina_done
 ~ set regina_noted
 ~ note regina | Not Alex. Very sure about that.

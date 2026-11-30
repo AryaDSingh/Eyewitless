@@ -70,11 +70,8 @@ func _ready() -> void:
 	hud.notebook_pressed.connect(_on_notebook_pressed)
 	hud.map_pressed.connect(_on_map_pressed)
 	hud.camera_pressed.connect(_on_camera_pressed)
-	hud.pigeon_pressed.connect(func(): set_poop_mode(not poop_mode and not Story.is_running))
-	hud.poop_gps_pressed.connect(func():
-		if not Story.is_running:
-			map_screen.gps.button_pressed = true
-			open_map())
+	# The HUD poop button: poop mode (the map has the GPS switch).
+	hud.poop_gps_pressed.connect(func(): set_poop_mode(not poop_mode and not Story.is_running))
 	map_screen.travel_requested.connect(travel_to)
 	GameState.changed.connect(func(): _idle = 0.0)
 	# A quick fade from paper colour when arriving somewhere (under the HUD).
@@ -202,12 +199,50 @@ func dev_skip_case1() -> void:
 	Story.run("case2_start")
 
 
-## Poop mode: the cursor becomes a poop until Jason's let fly (or Esc, or Jason again).
+## A few white feathers flutter down past the splat (Jason was here).
+func _feathers(at: Vector2) -> void:
+	for i in 3:
+		var feather := Control.new()
+		feather.top_level = true
+		feather.z_index = 61
+		feather.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		feather.size = Vector2(26, 12)
+		feather.pivot_offset = feather.size / 2
+		feather.draw.connect(func():
+			var shape := PackedVector2Array()
+			for a in 16:
+				var t := TAU * a / 16
+				shape.append(Vector2(13 + 12 * cos(t), 6 + 4.5 * sin(t)))
+			feather.draw_colored_polygon(shape, Color(0.98, 0.98, 0.96))
+			shape.append(shape[0])
+			feather.draw_polyline(shape, Color(0.12, 0.11, 0.1), 1.5, true)
+			feather.draw_line(Vector2(2, 6), Vector2(24, 6), Color(0.12, 0.11, 0.1), 1.0))
+		feather.position = at + Vector2(randf_range(-70, 70), randf_range(-140, -60))
+		feather.rotation = randf_range(-1.0, 1.0)
+		add_child(feather)
+		var fall := create_tween().set_parallel()
+		fall.tween_property(feather, "position:y", feather.position.y + randf_range(120, 180), 1.6).set_ease(Tween.EASE_OUT)
+		fall.tween_property(feather, "position:x", feather.position.x + randf_range(-30, 30), 1.6).set_trans(Tween.TRANS_SINE)
+		fall.tween_property(feather, "rotation", feather.rotation + randf_range(-1.2, 1.2), 1.6)
+		fall.tween_property(feather, "modulate:a", 0.0, 0.6).set_delay(1.0)
+		fall.chain().tween_callback(feather.queue_free)
+
+
+## Poop mode (the HUD poop button): the cursor is a poop, and a splat over
+## anyone who can be pooped on; clicking them lets fly. Esc or the button again cancels.
+const POOP_CURSOR := preload("res://art/ui/cursor_poop.png")
+const SPLAT_CURSOR := preload("res://art/ui/cursor_splat.png")
+
+
 func set_poop_mode(on: bool) -> void:
 	poop_mode = on
-	var cursor: Texture2D = preload("res://art/ui/cursor_poop.png") if on else preload("res://art/ui/cursor_inspect_hover.png")
-	Input.set_custom_mouse_cursor(cursor, Input.CURSOR_HELP, Vector2(24, 24) if on else Vector2(17, 17))
-	Input.set_custom_mouse_cursor(preload("res://art/ui/cursor_poop.png") if on else preload("res://art/ui/cursor_arrow.png"), Input.CURSOR_ARROW, Vector2(24, 24) if on else Vector2(5, 4))
+	Input.set_custom_mouse_cursor(POOP_CURSOR if on else preload("res://art/ui/cursor_inspect_hover.png"), Input.CURSOR_HELP, Vector2(24, 24) if on else Vector2(17, 17))
+	Input.set_custom_mouse_cursor(POOP_CURSOR if on else preload("res://art/ui/cursor_arrow.png"), Input.CURSOR_ARROW, Vector2(24, 24) if on else Vector2(5, 4))
+	Input.set_custom_mouse_cursor(SPLAT_CURSOR if on else null, Input.CURSOR_CROSS, Vector2(24, 24))
+	if location:
+		for hotspot in location.get_hotspots():
+			if hotspot.can_be_pooped():
+				hotspot.mouse_default_cursor_shape = Control.CURSOR_CROSS if on else Control.CURSOR_HELP
 	EventLog.log_event("poop_mode", {"on": on})
 
 
@@ -247,6 +282,8 @@ func _poop_on(hotspot: Hotspot) -> void:
 	burst.tween_interval(0.35)
 	burst.tween_property(splat, "modulate:a", 0.0, 0.4)
 	burst.tween_callback(splat.queue_free)
+	_feathers(head)
+	impact()
 	var who: String = hotspot.photo_as.split(",")[0] if hotspot.photo_as != "" else String(hotspot.name).to_lower()
 	hotspot.say(POOP_LINES.get(who, POOP_GENERIC.pick_random()))
 	EventLog.log_event("pooped_on", {"location": GameState.current_location, "hotspot": String(hotspot.name)})
@@ -275,12 +312,13 @@ func _detective_says(text: String) -> void:
 
 func _on_notebook_pressed() -> void:
 	if not Story.is_running:
+		clear_bubbles()
 		notebook.open()
 
 
 func _on_map_pressed() -> void:
 	if not Story.is_running:
-		map_screen.open()
+		open_map()
 
 
 func _on_camera_pressed() -> void:
@@ -314,6 +352,7 @@ func look_through_camera() -> void:
 
 func _on_story_started() -> void:
 	hud.set_buttons_enabled(false)
+	clear_bubbles()  # old ones; the story's own `~ bubble`s come after this
 	if poop_mode:
 		set_poop_mode(false)
 
@@ -407,7 +446,34 @@ func go_to(location_id: String) -> void:
 		Story.run(location.on_enter_knot)
 
 
+## Big moments (the window crash, a splat, the catch, a SOLVED stamp): a short
+## screen shake and/or a brief freeze, each only if switched on in Options (playtest).
+func impact() -> void:
+	if not (OptionsPanel.screen_shake or OptionsPanel.impact_pause):
+		return
+	EventLog.log_event("impact", {"shake": OptionsPanel.screen_shake, "pause": OptionsPanel.impact_pause})
+	if OptionsPanel.impact_pause:
+		Engine.time_scale = 0.0
+		await get_tree().create_timer(0.1, true, false, true).timeout  # real time
+		Engine.time_scale = 1.0
+	if OptionsPanel.screen_shake:
+		var shake := create_tween()
+		for offset in [Vector2(10, -6), Vector2(-8, 5), Vector2(6, 4), Vector2(-3, -2), Vector2.ZERO]:
+			shake.tween_property(self, "position", offset, 0.05)
+
+
+## Speech bubbles still up go when something takes over the screen: the map,
+## the notebook, or a real conversation starting (they'd block it otherwise).
+func clear_bubbles() -> void:
+	for bubble in get_tree().root.find_children("*", "PanelContainer", true, false):
+		if bubble.has_meta("speech_bubble"):
+			bubble.queue_free()
+
+
 func open_map() -> void:
+	clear_bubbles()
+	if poop_mode:
+		set_poop_mode(false)
 	hud.stop_blink("map")
 	map_screen.open()
 
