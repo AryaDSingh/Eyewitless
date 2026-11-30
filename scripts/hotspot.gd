@@ -17,7 +17,11 @@ const BUBBLE_LEFT := preload("res://art/ui/bubble_speech_left.png")
 const BUBBLE_RIGHT := preload("res://art/ui/bubble_speech_right.png")
 const BUBBLE_SHOUT := preload("res://art/ui/bubble_shout.png")
 ## How far the bubble's tail is from its side, in pixels.
-const TAIL_INSET := 100.0
+## The tail's tip, from the left edge of the (left-tailed) bubble art.
+const TAIL_TIP := 75.0
+## Mouth height and head size, as parts of a drawing's height (people drawn head to toe).
+const MOUTH_AT := 0.11
+const HEAD_HALF := 0.065
 
 ## Story knot to play when clicked (see resources/cases/*.story).
 @export var knot := ""
@@ -378,15 +382,30 @@ func say(text: String) -> void:
 	# Speech goes in front of everything (HUD icons, other people), and stays on screen.
 	panel.z_index = 50
 	var screen := get_viewport_rect().size
-	# The tail lines up with the middle of the hotspot.
-	var top_left := global_position + Vector2(size.x / 2 - TAIL_INSET, -bubble_size.y - 4)
+	# The tail comes out of the head: its tip just above the top of the head.
+	var head := _head()
+	var tip: Vector2 = head.top - Vector2(0, 6)
+	var tail_x := TAIL_TIP  # where the tip is, from the bubble's left edge
+	var top_left := tip - Vector2(tail_x, bubble_size.y)
+	if shout:
+		top_left = tip - Vector2(bubble_size.x / 2, bubble_size.y)
+	elif top_left.y < HUD_BOTTOM:
+		# No room above (the HUD): beside the head instead, the tail in at mouth level,
+		# so it never covers the face. Right side if it fits, else the mirrored bubble on the left.
+		tip = Vector2(head.right + TAIL_TIP * 0.6, head.mouth_y)
+		top_left = tip - Vector2(tail_x, bubble_size.y)
+		if top_left.x + bubble_size.x > screen.x - 8:
+			panel.add_theme_stylebox_override("panel", _bubble_style("right"))
+			tip = Vector2(head.left - TAIL_TIP * 0.6, head.mouth_y)
+			tail_x = bubble_size.x - TAIL_TIP
+			top_left = tip - Vector2(tail_x, bubble_size.y)
 	# On screen, and below the HUD icons along the top.
 	top_left = top_left.clamp(Vector2(8, HUD_BOTTOM), screen - bubble_size - Vector2(8, 8))
 	# Not scaled by the hotspot's hover/click bounce, which would push it off screen.
 	panel.top_level = true
 	panel.position = top_left
 	# Pops in from the tail: small, a little overshoot, settle (shouts pop bigger).
-	panel.pivot_offset = Vector2(TAIL_INSET, bubble_size.y) if not shout else bubble_size / 2
+	panel.pivot_offset = Vector2(tail_x, bubble_size.y) if not shout else bubble_size / 2
 	panel.scale = Vector2.ONE * 0.6
 	var pop := panel.create_tween()
 	pop.tween_property(panel, "scale", Vector2.ONE * (1.15 if shout else 1.06), 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -396,6 +415,50 @@ func say(text: String) -> void:
 	await get_tree().create_timer(BUBBLE_SECONDS + BUBBLE_PER_WORD * text.split(" ", false).size()).timeout
 	if is_instance_valid(panel):  # the map may have cleared it already
 		panel.queue_free()
+
+
+## Where the head is, on screen: its top (centred over the head, found from the
+## drawing's topmost pixels), its left and right edges, and the mouth's height.
+func _head() -> Dictionary:
+	var drawn := get_drawn_rect()
+	var head_x := drawn.get_center().x
+	var head_y := drawn.position.y  # the top of the hair, once found
+	var image: Image = _images.get(_texture) if _texture else null
+	if _texture and image == null and not cover:
+		is_drawn_at(drawn.get_center())  # loads the drawing's pixels into the cache
+		image = _images.get(_texture)
+	if image and not cover:
+		# The topmost 5% of the drawing: the top of the head (hair).
+		var w := image.get_width()
+		var top := -1
+		for y in image.get_height():
+			for x in range(0, w, 3):
+				if image.get_pixel(x, y).a > 0.5:
+					top = y
+					break
+			if top >= 0:
+				break
+		if top >= 0:
+			var band := int(image.get_height() * 0.05)
+			var lo := w
+			var hi := -1
+			for y in range(top, mini(top + band + 1, image.get_height())):
+				for x in range(0, w, 2):
+					if image.get_pixel(x, y).a > 0.5:
+						lo = mini(lo, x)
+						hi = maxi(hi, x)
+			if hi >= lo:
+				head_x = drawn.position.x + (lo + hi) / 2.0 / w * drawn.size.x
+			head_y = drawn.position.y + float(top) / image.get_height() * drawn.size.y
+	var tall := drawn.end.y - head_y  # the figure itself, top of the hair to the feet
+	var half := minf(tall * HEAD_HALF, drawn.size.x * 0.4)
+	var xf := get_global_transform()
+	return {
+		"top": xf * Vector2(head_x, head_y),
+		"left": (xf * Vector2(head_x - half, 0)).x,
+		"right": (xf * Vector2(head_x + half, 0)).x,
+		"mouth_y": (xf * Vector2(0, head_y + tall * MOUTH_AT)).y,
+	}
 
 
 static func _bubble_style(kind: String) -> StyleBoxTexture:

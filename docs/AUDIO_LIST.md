@@ -40,7 +40,7 @@ A missing file is skipped, so the game still runs.
 
 | Name | Where | Source |
 |---|---|---|
-| `amb_park` | Park | BigSoundBank #0544 "Lecocq garden", CC0, first 60 s |
+| `amb_park` | Park | Freesound community, "bird park ambience" (#74610), via Pixabay (free licence; Arya picked it) |
 | `amb_pond` | Pond | BigSoundBank #0691 "Pond in a field", CC0, first 60 s, louder |
 | `amb_plaza` | Plaza (crowd) | "Ambiente Plaza 01" by robertomikihiro, Pixabay (#460479), Pixabay Content License |
 | `amb_bar` | Bar (crowd chatter) | "Busy bar and restaurant ambience with crowd and background chatter" by jadeallencook, Pixabay (#339222), Pixabay Content License |

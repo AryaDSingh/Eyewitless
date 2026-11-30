@@ -114,5 +114,19 @@
     "full_body": "companion_pigeon",
     "location": "flower_shop",
     "voice": "tick"
+  },
+  "ganesh": {
+    "name": "Ganesh",
+    "role": "Apple seller",
+    "description": "Sells apples at the plaza. Has seen a lot of pigeons.",
+    "full_body": "townie_plaza_1",
+    "in_notebook": false
+  },
+  "nancy": {
+    "name": "Nancy",
+    "role": "Plaza regular",
+    "description": "Spends her days at the plaza. Not a fan of pigeons.",
+    "full_body": "townie_plaza_2",
+    "in_notebook": false
   }
 }
