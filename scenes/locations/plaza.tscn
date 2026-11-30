@@ -18,25 +18,73 @@ display_name = "Plaza"
 on_enter_knot = "plaza_enter"
 ambience = "amb_plaza"
 
-[node name="Background" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Floor" type="Control" parent="."]
+layout_mode = 0
+offset_left = -60.0
+offset_right = 1980.0
+offset_bottom = 1080.0
 mouse_filter = 2
 script = ExtResource("2_art")
-art_id = "bg_plaza"
-placeholder_color = Color(0.85, 0.82, 0.74, 1)
+art_id = "bg_plaza_floor"
 cover = true
+metadata/parallax = 0.0
+
+[node name="AppleStand" type="Control" parent="."]
+layout_mode = 0
+offset_left = -60.0
+offset_right = 1980.0
+offset_bottom = 1080.0
+mouse_filter = 2
+script = ExtResource("2_art")
+art_id = "bg_plaza_stand"
+cover = true
+metadata/parallax = 0.0
+
+[node name="Pigeon17" type="Control" parent="."]
+layout_mode = 0
+offset_left = 918.3
+offset_top = 272.9
+offset_right = 1018.0
+offset_bottom = 374.4
+script = ExtResource("3_hotspot")
+photo_as = "pigeon,animal"
+art_id = "plaza_pigeon_18"
+show_placeholder = false
+bubble = "Brrr-roo."
+sfx = "pigeon_accent_da"
+
+[node name="Pigeon12" type="Control" parent="."]
+layout_mode = 0
+offset_left = 811.2
+offset_top = 447.1
+offset_right = 949.2
+offset_bottom = 540.7
+script = ExtResource("3_hotspot")
+photo_as = "pigeon,animal"
+art_id = "plaza_pigeon_13"
+show_placeholder = false
+bubble = "Coo coo coo!"
+sfx = "pigeon_accent_extra"
+
+[node name="Pigeon15" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1113.7
+offset_top = 416.5
+offset_right = 1226.6
+offset_bottom = 548.1
+script = ExtResource("3_hotspot")
+photo_as = "pigeon,animal"
+art_id = "plaza_pigeon_16"
+show_placeholder = false
+bubble = "*preens*"
+sfx = "pigeon_accent_kit_pigeon"
 
 [node name="Townie1" type="Control" parent="."]
 layout_mode = 0
-offset_left = 140.0
-offset_top = 134.0
-offset_right = 340.0
-offset_bottom = 614.0
+offset_left = 294.5
+offset_top = 262.5
+offset_right = 425.9
+offset_bottom = 577.9
 script = ExtResource("3_hotspot")
 art_id = "townie_plaza_1"
 placeholder_color = Color(0.75, 0.7, 0.85, 1)
@@ -46,10 +94,10 @@ hide_if_flag = "find_dog"
 
 [node name="Townie1Day" type="Control" parent="."]
 layout_mode = 0
-offset_left = 140.0
-offset_top = 134.0
-offset_right = 340.0
-offset_bottom = 614.0
+offset_left = 294.5
+offset_top = 262.5
+offset_right = 425.9
+offset_bottom = 577.9
 script = ExtResource("3_hotspot")
 art_id = "townie_plaza_1"
 placeholder_color = Color(0.75, 0.7, 0.85, 1)
@@ -57,12 +105,25 @@ ask = "Seen a dog?"
 bubble = "Which one?! …Oh, a dog. No."
 show_if_flag = "find_dog"
 
+[node name="Pigeon19" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1231.0
+offset_top = 485.6
+offset_right = 1349.4
+offset_bottom = 638.2
+script = ExtResource("3_hotspot")
+photo_as = "pigeon,animal"
+art_id = "plaza_pigeon_20"
+show_placeholder = false
+bubble = "*pecks a crumb*"
+sfx = "pigeon_accent_orlando"
+
 [node name="Townie2" type="Control" parent="."]
 layout_mode = 0
-offset_left = 1180.0
-offset_top = -16.0
-offset_right = 1380.0
-offset_bottom = 464.0
+offset_left = 1447.8
+offset_top = 277.5
+offset_right = 1612.6
+offset_bottom = 673.0
 script = ExtResource("3_hotspot")
 art_id = "townie_plaza_2"
 placeholder_color = Color(0.75, 0.7, 0.85, 1)
@@ -72,10 +133,10 @@ hide_if_flag = "find_dog"
 
 [node name="Townie2Day" type="Control" parent="."]
 layout_mode = 0
-offset_left = 1180.0
-offset_top = -16.0
-offset_right = 1380.0
-offset_bottom = 464.0
+offset_left = 1447.8
+offset_top = 277.5
+offset_right = 1612.6
+offset_bottom = 673.0
 script = ExtResource("3_hotspot")
 art_id = "townie_plaza_2"
 placeholder_color = Color(0.75, 0.7, 0.85, 1)
@@ -83,25 +144,12 @@ ask = "Seen a dog?"
 bubble = "Ugh. Pigeons, dogs. This town."
 show_if_flag = "find_dog"
 
-[node name="Pigeon4" type="Control" parent="."]
-layout_mode = 0
-offset_left = 597.0
-offset_top = 242.0
-offset_right = 869.0
-offset_bottom = 581.0
-script = ExtResource("3_hotspot")
-photo_as = "pigeon,animal"
-art_id = "plaza_pigeon_3"
-show_placeholder = false
-bubble = "Coo."
-sfx = "pigeon_accent_amy"
-
 [node name="Pigeon2" type="Control" parent="."]
 layout_mode = 0
-offset_left = 190.0
-offset_top = 309.0
-offset_right = 539.0
-offset_bottom = 617.0
+offset_left = 323.0
+offset_top = 601.6
+offset_right = 497.5
+offset_bottom = 755.5
 script = ExtResource("3_hotspot")
 photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_1"
@@ -109,51 +157,38 @@ show_placeholder = false
 bubble = "Marwan"
 sfx = "pigeon_accent_rafa"
 
-[node name="Pigeon10" type="Control" parent="."]
+[node name="Pigeon20" type="Control" parent="."]
 layout_mode = 0
-offset_left = 1467.0
-offset_top = 214.0
-offset_right = 1744.0
-offset_bottom = 641.0
+offset_left = 1558.0
+offset_top = 587.1
+offset_right = 1722.5
+offset_bottom = 764.5
 script = ExtResource("3_hotspot")
 photo_as = "pigeon,animal"
-art_id = "plaza_pigeon_5"
+art_id = "plaza_pigeon_21"
 show_placeholder = false
-bubble = "Brrr."
-sfx = "pigeon_accent_kit_pigeon"
+bubble = "Coo, sir."
+sfx = "pigeon_accent_diego"
 
-[node name="Pigeon6" type="Control" parent="."]
+[node name="Pigeon4" type="Control" parent="."]
 layout_mode = 0
-offset_left = 841.0
-offset_top = 330.0
-offset_right = 1060.0
-offset_bottom = 651.0
+offset_left = 42.3
+offset_top = 596.1
+offset_right = 178.2
+offset_bottom = 765.5
 script = ExtResource("3_hotspot")
 photo_as = "pigeon,animal"
-art_id = "plaza_pigeon_4"
+art_id = "plaza_pigeon_3"
 show_placeholder = false
-bubble = "Coo coo."
-sfx = "pigeon_accent_simon"
-
-[node name="Pigeon8" type="Control" parent="."]
-layout_mode = 0
-offset_left = 1171.0
-offset_top = 286.0
-offset_right = 1447.0
-offset_bottom = 692.0
-script = ExtResource("3_hotspot")
-photo_as = "pigeon,animal"
-art_id = "plaza_pigeon_9"
-show_placeholder = false
-bubble = "It's MY scarf!"
-sfx = "pigeon_accent_ed_chicken"
+bubble = "Coo."
+sfx = "pigeon_accent_amy"
 
 [node name="Pigeon11" type="Control" parent="."]
 layout_mode = 0
-offset_left = 1610.0
-offset_top = 367.0
-offset_right = 1883.0
-offset_bottom = 704.0
+offset_left = 1322.1
+offset_top = 602.1
+offset_right = 1458.4
+offset_bottom = 770.5
 script = ExtResource("3_hotspot")
 photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_12"
@@ -161,12 +196,51 @@ show_placeholder = false
 bubble = "*pecks the ground*"
 sfx = "pigeon_accent_emma_parrot"
 
+[node name="Pigeon13" type="Control" parent="."]
+layout_mode = 0
+offset_left = 608.0
+offset_top = 577.1
+offset_right = 772.5
+offset_bottom = 779.5
+script = ExtResource("3_hotspot")
+photo_as = "pigeon,animal"
+art_id = "plaza_pigeon_14"
+show_placeholder = false
+bubble = "Brrr."
+sfx = "pigeon_accent_pigeon_sounds"
+
+[node name="Pigeon10" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1781.0
+offset_top = 567.2
+offset_right = 1919.5
+offset_bottom = 780.5
+script = ExtResource("3_hotspot")
+photo_as = "pigeon,animal"
+art_id = "plaza_pigeon_5"
+show_placeholder = false
+bubble = "Brrr."
+sfx = "pigeon_accent_kit_pigeon"
+
+[node name="Pigeon8" type="Control" parent="."]
+layout_mode = 0
+offset_left = 490.3
+offset_top = 635.0
+offset_right = 650.3
+offset_bottom = 870.6
+script = ExtResource("3_hotspot")
+photo_as = "pigeon,animal"
+art_id = "plaza_pigeon_9"
+show_placeholder = false
+bubble = "It's MY scarf!"
+sfx = "pigeon_accent_ed_chicken"
+
 [node name="Pigeon5" type="Control" parent="."]
 layout_mode = 0
-offset_left = 644.0
-offset_top = 403.0
-offset_right = 921.0
-offset_bottom = 721.0
+offset_left = 1169.9
+offset_top = 691.0
+offset_right = 1330.7
+offset_bottom = 875.6
 script = ExtResource("3_hotspot")
 photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_7"
@@ -174,12 +248,77 @@ show_placeholder = false
 bubble = "Brrr-roo?"
 sfx = "pigeon_accent_da"
 
+[node name="Pigeon16" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1478.6
+offset_top = 690.0
+offset_right = 1702.0
+offset_bottom = 890.2
+script = ExtResource("3_hotspot")
+photo_as = "pigeon,animal"
+art_id = "plaza_pigeon_17"
+show_placeholder = false
+bubble = "*puffs up*"
+sfx = "pigeon_accent_rafa"
+
+[node name="Pigeon6" type="Control" parent="."]
+layout_mode = 0
+offset_left = 176.7
+offset_top = 699.3
+offset_right = 303.8
+offset_bottom = 885.6
+script = ExtResource("3_hotspot")
+photo_as = "pigeon,animal"
+art_id = "plaza_pigeon_4"
+show_placeholder = false
+bubble = "Coo coo."
+sfx = "pigeon_accent_simon"
+
+[node name="Pigeon14" type="Control" parent="."]
+layout_mode = 0
+offset_left = 820.2
+offset_top = 699.7
+offset_right = 980.4
+offset_bottom = 895.2
+script = ExtResource("3_hotspot")
+photo_as = "pigeon,animal"
+art_id = "plaza_pigeon_15"
+show_placeholder = false
+bubble = "Coo~"
+sfx = "pigeon_accent_amy"
+
+[node name="Pigeon7" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1720.1
+offset_top = 792.9
+offset_right = 1880.5
+offset_bottom = 1020.7
+script = ExtResource("3_hotspot")
+photo_as = "pigeon,animal"
+art_id = "plaza_pigeon_8"
+show_placeholder = false
+bubble = "*flap flap*"
+sfx = "pigeon_accent_mihir"
+
+[node name="Pigeon18" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1363.2
+offset_top = 814.9
+offset_right = 1597.5
+offset_bottom = 1035.9
+script = ExtResource("3_hotspot")
+photo_as = "pigeon,animal"
+art_id = "plaza_pigeon_19"
+show_placeholder = false
+bubble = "Hmph."
+sfx = "pigeon_accent_simon"
+
 [node name="Pigeon1" type="Control" parent="."]
 layout_mode = 0
-offset_left = 36.0
-offset_top = 394.0
-offset_right = 300.0
-offset_bottom = 735.0
+offset_left = 63.2
+offset_top = 805.6
+offset_right = 237.5
+offset_bottom = 1030.7
 script = ExtResource("3_hotspot")
 photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_6"
@@ -190,10 +329,10 @@ hide_if_flag = "find_dog"
 
 [node name="Pigeon1Day" type="Control" parent="."]
 layout_mode = 0
-offset_left = 36.0
-offset_top = 394.0
-offset_right = 300.0
-offset_bottom = 735.0
+offset_left = 63.2
+offset_top = 805.6
+offset_right = 237.5
+offset_bottom = 1030.7
 script = ExtResource("3_hotspot")
 photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_6"
@@ -202,12 +341,26 @@ bubble = "[Pigeon: day line to come]"
 sfx = "pigeon_accent_orlando"
 show_if_flag = "find_dog"
 
+[node name="ScarfPigeon" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1060.2
+offset_top = 798.5
+offset_right = 1240.4
+offset_bottom = 1040.7
+script = ExtResource("3_hotspot")
+photo_as = "pigeon,animal"
+art_id = "plaza_pigeon_11"
+show_placeholder = false
+knot = "pigeon_found"
+hide_if_flag = "pigeon_caught"
+sfx = "sfx_pigeon_wings"
+
 [node name="Pigeon3" type="Control" parent="."]
 layout_mode = 0
-offset_left = 303.0
-offset_top = 448.0
-offset_right = 627.0
-offset_bottom = 769.0
+offset_left = 393.4
+offset_top = 833.8
+offset_right = 607.3
+offset_bottom = 1045.7
 script = ExtResource("3_hotspot")
 photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_2"
@@ -218,10 +371,10 @@ hide_if_flag = "find_dog"
 
 [node name="Pigeon3Day" type="Control" parent="."]
 layout_mode = 0
-offset_left = 303.0
-offset_top = 448.0
-offset_right = 627.0
-offset_bottom = 769.0
+offset_left = 393.4
+offset_top = 833.8
+offset_right = 607.3
+offset_bottom = 1045.7
 script = ExtResource("3_hotspot")
 photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_2"
@@ -230,39 +383,12 @@ bubble = "[Pigeon: day line to come]"
 sfx = "pigeon_accent_diego"
 show_if_flag = "find_dog"
 
-[node name="ScarfPigeon" type="Control" parent="."]
-layout_mode = 0
-offset_left = 1391.0
-offset_top = 431.0
-offset_right = 1664.0
-offset_bottom = 798.0
-script = ExtResource("3_hotspot")
-photo_as = "pigeon,animal"
-art_id = "plaza_pigeon_11"
-show_placeholder = false
-knot = "pigeon_found"
-hide_if_flag = "pigeon_caught"
-sfx = "sfx_pigeon_wings"
-
-[node name="Pigeon7" type="Control" parent="."]
-layout_mode = 0
-offset_left = 1060.0
-offset_top = 470.0
-offset_right = 1303.0
-offset_bottom = 815.0
-script = ExtResource("3_hotspot")
-photo_as = "pigeon,animal"
-art_id = "plaza_pigeon_8"
-show_placeholder = false
-bubble = "*flap flap*"
-sfx = "pigeon_accent_mihir"
-
 [node name="TrailAnimal" type="Control" parent="."]
 layout_mode = 0
-offset_left = 820.0
-offset_top = 740.0
-offset_right = 990.0
-offset_bottom = 860.0
+offset_left = 850.0
+offset_top = 935.0
+offset_right = 1010.0
+offset_bottom = 1050.0
 script = ExtResource("3_hotspot")
 photo_as = "trail,animal"
 placeholder_color = Color(0.8, 0.72, 0.6, 1)

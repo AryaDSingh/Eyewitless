@@ -234,7 +234,7 @@ Arya: HA! That'll teach you to mess with my scarf, you feathered menace! Oh, Det
 
 === camera_tutorial
 ~ tool camera
-# Card skipped until Ruby draws it (art/camera_intro.png): ~ card camera_intro | | NEXT | pop
+~ card camera_intro | | NEXT | pop
 Arya: You can explore the town and take photos of the clues with it. (And if a pigeon looks suspicious, get its good side, for the wanted poster!)
 ~ viewfinder
 Detective: Thanks! Now what do we do with the pigeon?

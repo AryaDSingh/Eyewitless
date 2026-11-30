@@ -67,88 +67,88 @@ mouse_filter = 2
 
 [node name="Office" type="Button" parent="Pins"]
 layout_mode = 0
-offset_left = 430.0
-offset_top = 390.0
-offset_right = 630.0
-offset_bottom = 450.0
+offset_left = 140.0
+offset_top = 432.0
+offset_right = 340.0
+offset_bottom = 492.0
 text = "Detective Office"
 script = ExtResource("3_pin")
 location_id = "office"
-building = Rect2(420, 215, 230, 170)
+building = Rect2(175, 496, 106, 264)
 
 [node name="Street" type="Button" parent="Pins"]
 layout_mode = 0
-offset_left = 380.0
-offset_top = 595.0
-offset_right = 580.0
-offset_bottom = 655.0
+offset_left = 278.0
+offset_top = 900.0
+offset_right = 478.0
+offset_bottom = 960.0
 text = "Street"
 script = ExtResource("3_pin")
 location_id = "street"
-building = Rect2(340, 600, 280, 45)
+building = Rect2(291, 600, 174, 296)
 
 [node name="AlexHouse" type="Button" parent="Pins"]
 layout_mode = 0
-offset_left = 160.0
-offset_top = 735.0
-offset_right = 360.0
-offset_bottom = 795.0
+offset_left = 489.0
+offset_top = 1000.0
+offset_right = 689.0
+offset_bottom = 1060.0
 text = "Alex's House"
 script = ExtResource("3_pin")
 location_id = "alex_house"
-building = Rect2(150, 530, 260, 195)
+building = Rect2(491, 617, 195, 374)
 
 [node name="FlowerShop" type="Button" parent="Pins"]
 layout_mode = 0
-offset_left = 507.0
-offset_top = 800.0
-offset_right = 707.0
-offset_bottom = 860.0
+offset_left = 740.0
+offset_top = 840.0
+offset_right = 940.0
+offset_bottom = 900.0
 text = "Flower Shop"
 script = ExtResource("3_pin")
 location_id = "flower_shop"
-building = Rect2(505, 630, 285, 165)
+building = Rect2(708, 723, 258, 121)
 
 [node name="Park" type="Button" parent="Pins"]
 layout_mode = 0
-offset_left = 1235.0
-offset_top = 185.0
-offset_right = 1435.0
-offset_bottom = 245.0
+offset_left = 420.0
+offset_top = 300.0
+offset_right = 620.0
+offset_bottom = 360.0
 text = "Park"
 script = ExtResource("3_pin")
 location_id = "park"
-building = Rect2(1130, 130, 560, 195)
+building = Rect2(570, 174, 243, 211)
 
 [node name="Pond" type="Button" parent="Pins"]
 layout_mode = 0
-offset_left = 1292.0
-offset_top = 372.0
-offset_right = 1492.0
-offset_bottom = 432.0
+offset_left = 1300.0
+offset_top = 740.0
+offset_right = 1500.0
+offset_bottom = 800.0
 text = "Pond"
 script = ExtResource("3_pin")
 location_id = "pond"
-building = Rect2(1210, 335, 370, 130)
+building = Rect2(1335, 591, 132, 148)
 
 [node name="Bar" type="Button" parent="Pins"]
 layout_mode = 0
-offset_left = 885.0
-offset_top = 560.0
-offset_right = 1085.0
-offset_bottom = 620.0
+offset_left = 890.0
+offset_top = 282.0
+offset_right = 1090.0
+offset_bottom = 342.0
 text = "Bar"
 script = ExtResource("3_pin")
 location_id = "bar"
-building = Rect2(865, 325, 240, 225)
+building = Rect2(913, 343, 158, 121)
 
 [node name="Plaza" type="Button" parent="Pins"]
 layout_mode = 0
-offset_left = 1290.0
-offset_top = 735.0
-offset_right = 1490.0
-offset_bottom = 795.0
+offset_left = 740.0
+offset_top = 466.0
+offset_right = 940.0
+offset_bottom = 526.0
 text = "Plaza"
 script = ExtResource("3_pin")
 location_id = "plaza"
-building = Rect2(1195, 480, 385, 250)
+building = Rect2(750, 527, 253, 179)

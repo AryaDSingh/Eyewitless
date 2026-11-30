@@ -261,6 +261,8 @@ func _scored_subjects() -> Array:
 	for node in location.find_children("*", "Control", true, false):
 		if not (node is Hotspot or node is Wanderer) or not (node as Control).is_visible_in_tree():
 			continue
+		if node is Hotspot and (node as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE:  # scenery layers (the cracked glass)
+			continue
 		# Its corners through its real transform: a drawing flipped to face left (scale.x -1)
 		# makes get_global_rect() report a rect shifted up and over.
 		var xf := (node as Control).get_global_transform()

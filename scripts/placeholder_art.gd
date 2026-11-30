@@ -91,6 +91,28 @@ func is_drawn_at(point: Vector2) -> bool:
 	return pixels.get_pixelv(pixel).a > 0.1
 
 
+## Like is_drawn_at, but also for `cover` pictures (a background layer's own
+## see-through parts, e.g. the gaps between houses). Not for `cover_from_top`.
+func is_opaque_at(point: Vector2) -> bool:
+	if _texture == null or not cover or cover_from_top:
+		return is_drawn_at(point)
+	var texture_size := _texture.get_size()
+	var scale := maxf(size.x / texture_size.x, size.y / texture_size.y)
+	var source := (texture_size - size / scale) / 2 + point / scale
+	if not Rect2(Vector2.ZERO, texture_size).has_point(source):
+		return false
+	if not _images.has(_texture):
+		var image := _texture.get_image()
+		if image and image.is_compressed():
+			image.decompress()
+		_images[_texture] = image
+	var pixels: Image = _images[_texture]
+	if pixels == null:
+		return true
+	var pixel := Vector2i(source / texture_size * Vector2(pixels.get_size())).clamp(Vector2i.ZERO, pixels.get_size() - Vector2i.ONE)
+	return pixels.get_pixelv(pixel).a > 0.1
+
+
 func has_texture() -> bool:
 	return _texture != null
 

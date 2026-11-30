@@ -232,15 +232,48 @@ func _play_case2() -> void:
 	_expect(GameState.has_flag("saw_arya") and GameState.current_location == "office",
 		"Step back returns to the office")
 	await _shot("office_after_window")
-	await _click("Door")
+	_expect(main.location.step_back(), "the To the street tab shows once you've seen Arya")
+	await _settle()
 	_expect(GameState.current_location == "street" and GameState.has_flag("street_mutter"),
 		"outside, Arya's gone and the Detective wants to head back")
 	await _shot("street_night")
+	# Felix peeks from behind the houses: only the gaps between them show him.
+	var peek1: Hotspot = main.location.get_hotspot("FelixPeek1")
+	var houses := main.location.find_child("Houses", false, false) as PlaceholderArt
+	# Points on his drawing: the ones behind a house wall don't click, the ones in the gap do.
+	var behind := 0
+	var in_gap := 0
+	for x in range(0, int(peek1.size.x), 4):
+		for y in range(0, int(peek1.size.y), 4):
+			var local := Vector2(x, y)
+			if not peek1.is_drawn_at(local):
+				continue
+			var on_houses := houses.is_opaque_at(houses.get_global_transform().affine_inverse() * (peek1.get_global_transform() * local))
+			if on_houses and not peek1._has_point(local):
+				behind += 1
+			elif not on_houses and peek1._has_point(local):
+				in_gap += 1
+	_expect(behind > 0 and in_gap > 0, "only the part of Felix in the gap is clickable, not what's behind a house")
 	await _click("FelixPeek1")
-	_expect(GameState.has_flag("saw_felix_peek"), "Felix ducks when clicked")
+	_expect(GameState.has_flag("saw_felix_peek") and not peek1.visible, "Felix ducks when clicked")
+	await _shot("street_felix_2")
 	await _click("FelixPeek2")
+	await _shot("street_felix_3")
+	await _click("FelixPeek3")
+	_expect(GameState.has_flag("felix_peek_3") and not main.location.get_hotspot("FelixPeek3").visible, "Felix's third peek, then he's gone")
+	await _shot("street_felix_gone")
+	# Tom at the lit window: a photo subject (no snap, so the notebook's photo count stays as it was).
+	main.open_camera()
+	main.camera_screen.set_zoom(3.0)
+	main.camera_screen.aim_at(main.location.get_hotspot("TomWindow").get_global_rect().get_center())
+	await get_tree().process_frame
+	var at_window: Array = main.camera_screen._scored_subjects()
+	_expect(not at_window.is_empty() and at_window[0][1] == "TomWindow", "Tom can be photographed through his window")
+	main.camera_screen.close()
+	await get_tree().process_frame
 	await _click("TomWindow")
 	_expect(GameState.has_flag("saw_tom") and GameState.has_flag("tom_blinds"), "Tom pulls his blinds")
+	await _shot("street_tom_blinds")
 	main.map_screen.open()
 	main.map_screen.get_pin("bar").pressed.emit()
 	await _settle()
@@ -252,12 +285,13 @@ func _play_case2() -> void:
 	_expect(EventLog.has_event_with("knot", "office_heard_dog"), "taking the map home first hears the dog outside")
 	_expect(GameState.has_flag("saw_dog_night") and GameState.has_flag("asked_alex_arya")
 		and GameState.has_flag("alex_left"), "a dog runs past, then Alex asks for help")
-	await _click("OfficeDoor")
+	_expect(main.location.step_back(), "the Back to office tab shows on the street")
+	await _settle()
 	_expect(GameState.current_location == "office", "after Alex, the door goes back inside")
 	await _click("Bed")
 	_expect(not GameState.is_night and GameState.has_flag("morning"), "back to bed, then it's morning")
 	_expect(GameState.has_flag("letter_waiting"), "in the morning there's a dirty letter")
-	_expect(main.location.get_hotspot("Door").visible, "by day the office door still leads outside")
+	_expect(main.location._step_back != null and main.location._step_back_allowed(), "by day the To the street tab still leads outside")
 	main.map_screen.get_pin("park").pressed.emit()
 	await _settle()
 	_expect(GameState.current_location == "office" and EventLog.has_event_with("knot", "letter_first"),
@@ -371,7 +405,8 @@ func _play_case2() -> void:
 	_expect(main.location.get_hotspot("TrailAnimal").art_id == "alex_dog", "the picked animal hides by the bins")
 	await _click("TrailAnimal")
 	_expect(GameState.has_flag("trail_at_bar"), "it bolts, and the trail grows to the bar")
-	await _click("OfficeDoor")
+	_expect(main.location.step_back(), "the Back to office tab shows on the street")
+	await _settle()
 	_expect(GameState.current_location == "office" and not GameState.has_flag("go_to_bed"),
 		"by day the street door goes back inside without bedtime")
 	await _travel("bar")

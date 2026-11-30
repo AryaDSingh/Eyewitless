@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://scripts/placeholder_art.gd" id="2_art"]
 [ext_resource type="Script" path="res://scripts/hotspot.gd" id="3_hotspot"]
 [ext_resource type="Script" path="res://scripts/wanderer.gd" id="4_wanderer"]
+[ext_resource type="Script" path="res://scripts/sky_layer.gd" id="9_sky"]
+[ext_resource type="Script" path="res://scripts/lit_window.gd" id="10_litwin"]
 
 [node name="Street" type="Control"]
 layout_mode = 3
@@ -17,94 +19,77 @@ script = ExtResource("1_location")
 location_id = "street"
 display_name = "Street"
 on_enter_knot = "street_enter"
+step_back_knot = "street_door"
+step_back_text = "Back to office ↓"
+step_back_tooltip = "The office is across the street, behind you."
+step_back_on_travel = false
 
 [node name="Sky" type="Control" parent="."]
 layout_mode = 0
-offset_left = -40.0
-offset_right = 2120.0
+offset_left = -60.0
+offset_right = 1980.0
 offset_bottom = 1080.0
 mouse_filter = 2
-script = ExtResource("2_art")
-art_id = "bg_street_sky"
+offset_top = 0.0
+script = ExtResource("9_sky")
+art_id = "bg_sky_day"
 placeholder_color = Color(0.6, 0.66, 0.78, 1)
 cover = true
 metadata/parallax = 0.0
 
-[node name="Houses" type="Control" parent="."]
+[node name="Trees" type="Control" parent="."]
 layout_mode = 0
-offset_left = -40.0
-offset_top = 220.0
-offset_right = 2120.0
-offset_bottom = 760.0
+offset_left = -60.0
+offset_right = 1980.0
+offset_bottom = 1080.0
 mouse_filter = 2
 script = ExtResource("2_art")
-art_id = "bg_street_houses"
-placeholder_color = Color(0.72, 0.7, 0.66, 1)
+art_id = "bg_street_trees"
 cover = true
-metadata/parallax = 14.0
-
-[node name="TomWindow" type="Control" parent="."]
-layout_mode = 0
-offset_left = 1180.0
-offset_top = 330.0
-offset_right = 1380.0
-offset_bottom = 510.0
-script = ExtResource("3_hotspot")
-photo_as = "tom"
-art_id = "townie_tom_window"
-placeholder_color = Color(0.95, 0.88, 0.55, 1)
-knot = "tom_window"
-hide_if_flag = "tom_blinds"
-metadata/parallax = 14.0
-
-[node name="TomBlinds" type="Control" parent="."]
-layout_mode = 0
-offset_left = 1180.0
-offset_top = 330.0
-offset_right = 1380.0
-offset_bottom = 510.0
-script = ExtResource("3_hotspot")
-art_id = "street_window_blinds"
-ask = "[i]Blinds shut. Quiet. Too quiet.[/i]"
-placeholder_color = Color(0.58, 0.56, 0.52, 1)
-show_if_flag = "tom_blinds"
-metadata/parallax = 14.0
+metadata/parallax = 6.0
 
 [node name="FelixPeek1" type="Control" parent="."]
 layout_mode = 0
-offset_left = 300.0
-offset_top = 470.0
-offset_right = 420.0
-offset_bottom = 700.0
+offset_left = 550.8
+offset_top = 625.0
+offset_right = 639.2
+offset_bottom = 765.0
 script = ExtResource("3_hotspot")
 photo_as = "felix"
 art_id = "townie_felix_peek"
 placeholder_color = Color(0.78, 0.7, 0.86, 1)
 knot = "felix_peek"
 hide_if_flag = "felix_peek_1"
+peek_side = 1
+peek_lean = 10.0
+hidden_by = NodePath("../Houses")
 metadata/parallax = 14.0
 
 [node name="FelixPeek2" type="Control" parent="."]
 layout_mode = 0
-offset_left = 900.0
-offset_top = 470.0
-offset_right = 1020.0
-offset_bottom = 700.0
+offset_left = 1558.5
+offset_top = 425.0
+offset_right = 1669.5
+offset_bottom = 690.0
 script = ExtResource("3_hotspot")
 photo_as = "felix"
-art_id = "townie_felix_peek"
+art_id = "townie_felix_peek_full"
 placeholder_color = Color(0.78, 0.7, 0.86, 1)
 knot = "felix_peek"
 show_if_flag = "felix_peek_1_back"
 hide_if_flag = "felix_peek_2"
+peek_side = 1
+peek_distance = 0.0
+peek_lean = 83.0
+hidden_by = NodePath("../Houses")
 metadata/parallax = 14.0
 
 [node name="FelixPeek3" type="Control" parent="."]
 layout_mode = 0
-offset_left = 1560.0
-offset_top = 470.0
-offset_right = 1680.0
-offset_bottom = 700.0
+offset_left = 1580.8
+offset_top = 650.0
+offset_right = 1669.2
+offset_bottom = 790.0
 script = ExtResource("3_hotspot")
 photo_as = "felix"
 art_id = "townie_felix_peek"
@@ -112,20 +97,67 @@ placeholder_color = Color(0.78, 0.7, 0.86, 1)
 knot = "felix_peek"
 show_if_flag = "felix_peek_2_back"
 hide_if_flag = "felix_peek_3"
+peek_side = 2
+peek_lean = 12.0
+hidden_by = NodePath("../Houses")
 metadata/parallax = 14.0
 
-[node name="Pavement" type="Control" parent="."]
+[node name="Houses" type="Control" parent="."]
 layout_mode = 0
-offset_left = -40.0
-offset_top = 760.0
-offset_right = 2120.0
+offset_left = -60.0
+offset_top = 0.0
+offset_right = 1980.0
 offset_bottom = 1080.0
 mouse_filter = 2
 script = ExtResource("2_art")
-art_id = "bg_street_front"
-placeholder_color = Color(0.5, 0.5, 0.52, 1)
+art_id = "bg_street_buildings"
+placeholder_color = Color(0.72, 0.7, 0.66, 1)
 cover = true
-metadata/parallax = 30.0
+metadata/parallax = 14.0
+
+[node name="TomWindowSpot" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1445.2
+offset_top = 417.7
+offset_right = 1616.0
+offset_bottom = 594.8
+mouse_filter = 2
+script = ExtResource("10_litwin")
+metadata/parallax = 14.0
+
+[node name="TomWindow" type="Control" parent="TomWindowSpot"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 13.0
+offset_right = 157.0
+offset_bottom = 165.0
+script = ExtResource("3_hotspot")
+photo_as = "tom"
+art_id = "townie_tom_window"
+show_placeholder = false
+knot = "tom_window"
+hide_if_flag = "tom_blinds"
+
+[node name="Frame" type="Control" parent="TomWindowSpot"]
+layout_mode = 0
+offset_right = 170.8
+offset_bottom = 177.1
+mouse_filter = 2
+script = ExtResource("2_art")
+art_id = "street_window_frame"
+show_placeholder = false
+
+[node name="TomBlinds" type="Control" parent="TomWindowSpot"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 13.0
+offset_right = 157.0
+offset_bottom = 165.0
+script = ExtResource("3_hotspot")
+art_id = "street_window_blinds"
+show_placeholder = false
+ask = "[i]Blinds shut. Quiet. Too quiet.[/i]"
+show_if_flag = "tom_blinds"
 
 [node name="TrashCan" type="Control" parent="."]
 layout_mode = 0
@@ -137,18 +169,6 @@ script = ExtResource("3_hotspot")
 art_id = "street_trash_can"
 placeholder_color = Color(0.45, 0.5, 0.45, 1)
 ask = "[i]Bins.[/i]|[i]Smells like a lead.[/i]"
-metadata/parallax = 30.0
-
-[node name="OfficeDoor" type="Control" parent="."]
-layout_mode = 0
-offset_left = 60.0
-offset_top = 420.0
-offset_right = 280.0
-offset_bottom = 860.0
-script = ExtResource("3_hotspot")
-art_id = "street_office_door"
-placeholder_color = Color(0.66, 0.56, 0.46, 1)
-knot = "street_door"
 metadata/parallax = 30.0
 
 [node name="Arya" type="Control" parent="."]
@@ -168,10 +188,10 @@ leave_flag = "arya_leaving"
 
 [node name="Dog" type="Control" parent="."]
 layout_mode = 0
-offset_left = -260.0
-offset_top = 800.0
+offset_left = -460.0
+offset_top = 805.0
 offset_right = -60.0
-offset_bottom = 940.0
+offset_bottom = 937.0
 mouse_filter = 2
 script = ExtResource("4_wanderer")
 photo_as = "alex_dog,animal"

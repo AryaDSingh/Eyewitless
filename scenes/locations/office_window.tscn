@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/location.gd" id="1_location"]
 [ext_resource type="Script" path="res://scripts/placeholder_art.gd" id="2_art"]
 [ext_resource type="Script" path="res://scripts/wanderer.gd" id="3_wanderer"]
+[ext_resource type="Script" path="res://scripts/sky_layer.gd" id="9_sky"]
 
 [node name="OfficeWindow" type="Control"]
 layout_mode = 3
@@ -17,27 +18,88 @@ location_id = "office_window"
 display_name = "Office Window"
 step_back_knot = "window_step_back"
 
-[node name="Background" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Sky" type="Control" parent="."]
+layout_mode = 0
+offset_left = -60.0
+offset_right = 1980.0
+offset_bottom = 1080.0
+mouse_filter = 2
+script = ExtResource("9_sky")
+art_id = "bg_sky_night"
+cover = true
+metadata/parallax = 2.0
+
+[node name="Trees" type="Control" parent="."]
+layout_mode = 0
+offset_left = -620.0
+offset_top = 0.0
+offset_right = 2644.0
+offset_bottom = 1728.0
 mouse_filter = 2
 script = ExtResource("2_art")
-art_id = "bg_office_window"
-placeholder_color = Color(0.55, 0.58, 0.66, 1)
+art_id = "bg_office_trees"
 cover = true
+metadata/parallax = 5.0
+
+[node name="Buildings" type="Control" parent="."]
+layout_mode = 0
+offset_left = -620.0
+offset_top = 0.0
+offset_right = 2644.0
+offset_bottom = 1728.0
+mouse_filter = 2
+script = ExtResource("2_art")
+art_id = "bg_office_buildings"
+cover = true
+metadata/parallax = 9.0
 
 [node name="Arya" type="Control" parent="."]
 layout_mode = 0
-offset_left = 300.0
-offset_top = 330.0
-offset_right = 640.0
-offset_bottom = 740.0
+offset_left = 395.2
+offset_top = 574.5
+offset_right = 657.9
+offset_bottom = 891.3
 mouse_filter = 2
 script = ExtResource("3_wanderer")
 art_id = "arya_flapping_0"
 frame_prefix = "arya_flapping_"
 frame_count = 4
+sound = "sfx_pigeon_coo"
+sound_pitch = 0.8
+metadata/parallax = 9.0
+
+[node name="Wall" type="Control" parent="."]
+layout_mode = 0
+offset_left = -620.0
+offset_top = 0.0
+offset_right = 2644.0
+offset_bottom = 1728.0
+mouse_filter = 2
+script = ExtResource("2_art")
+art_id = "bg_office_wall"
+cover = true
+metadata/parallax = 20.0
+
+[node name="Glass" type="Control" parent="."]
+layout_mode = 0
+offset_left = -620.0
+offset_top = 0.0
+offset_right = 2644.0
+offset_bottom = 1728.0
+mouse_filter = 2
+script = ExtResource("2_art")
+art_id = "bg_office_glass"
+cover = true
+metadata/parallax = 20.0
+
+[node name="Cracks" type="Control" parent="."]
+layout_mode = 0
+offset_left = -620.0
+offset_top = 0.0
+offset_right = 2644.0
+offset_bottom = 1728.0
+mouse_filter = 2
+script = ExtResource("2_art")
+art_id = "bg_office_cracks"
+cover = true
+metadata/parallax = 20.0

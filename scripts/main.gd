@@ -24,6 +24,10 @@ const START_KNOT := "start"
 
 var _idle := 0.0
 var _arrive_fade := ColorRect.new()
+## Falling asleep (`~ sleep` / `~ wake`): a dim over the room, Zzz from the bed, eyelids.
+var _sleep := Control.new()
+var _sleep_dim := ColorRect.new()
+var _lids: Array[ColorRect] = []
 
 var location: Location
 
@@ -79,6 +83,21 @@ func _ready() -> void:
 	_arrive_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_arrive_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	location_layer.add_sibling(_arrive_fade)
+	# Sleep: over the room and the HUD, under the dialogue box and cards.
+	_sleep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sleep.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sleep_dim.color = Color(0.02, 0.02, 0.06, 0)
+	_sleep_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sleep_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sleep.add_child(_sleep_dim)
+	for i in 2:
+		var lid := ColorRect.new()
+		lid.color = Color.BLACK
+		lid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_sleep.add_child(lid)
+		_lids.append(lid)
+	_sleep.hide()
+	hud.add_sibling(_sleep)
 	notebook.hold_requested.connect(func(clue_id: String): hold_photo(clue_id))
 	# Muting lasts until the game is closed, even through "Play again".
 	# Options (sound, volumes): Ruby's taped paper square with a drawn gear, top left.
@@ -127,7 +146,7 @@ func _process(delta: float) -> void:
 func travel_to(location_id: String) -> void:
 	# Close-ups (the office window) go back the way they came, so their step-back
 	# knot still runs. At night that's the office, the only place to go anyway.
-	if location and location.step_back_knot != "":
+	if location and location.step_back_knot != "" and location.step_back_on_travel:
 		Story.run(location.step_back_knot)
 		return
 	# Case 2 morning: read Alex's letter before going out.
@@ -479,7 +498,67 @@ func open_map() -> void:
 
 
 func blink(target: String) -> void:
+	if target == "step_back":  # the location's bottom tab (the street's "Back to office")
+		if location:
+			location.nudge_step_back()
+		return
 	hud.blink(target)
+
+
+## `~ sleep`: the room dims, a few Z's float up from the bed, then the eyes
+## close (black from the top and bottom). Stays shut until `~ wake`.
+func sleep_effect() -> void:
+	var screen := get_viewport_rect().size
+	_lids[0].position = Vector2.ZERO
+	_lids[0].size = Vector2(screen.x, 0)
+	_lids[1].position = Vector2(0, screen.y)
+	_lids[1].size = Vector2(screen.x, 0)
+	_sleep.show()
+	await create_tween().tween_property(_sleep_dim, "color:a", 0.55, 0.8).finished
+	var bed := location.get_hotspot("Bed") if location else null
+	var from := bed.get_global_rect().end - Vector2(320, 300) if bed else screen / 2
+	for i in 3:
+		_float_z(from + Vector2(i * 26, -i * 30), 44 + i * 16)
+		await get_tree().create_timer(0.55).timeout
+	await get_tree().create_timer(0.7).timeout
+	var close := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	close.tween_property(_lids[0], "size:y", screen.y / 2 + 2, 0.7)
+	close.tween_property(_lids[1], "size:y", screen.y / 2 + 2, 0.7)
+	close.tween_property(_lids[1], "position:y", screen.y / 2 - 2, 0.7)
+	await close.finished
+	await get_tree().create_timer(0.8).timeout
+
+
+## `~ wake`: the eyes snap open and the room comes back.
+func wake_effect() -> void:
+	if not _sleep.visible:
+		return
+	var screen := get_viewport_rect().size
+	var open := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	open.tween_property(_lids[0], "size:y", 0.0, 0.15)
+	open.tween_property(_lids[1], "size:y", 0.0, 0.15)
+	open.tween_property(_lids[1], "position:y", screen.y, 0.15)
+	open.tween_property(_sleep_dim, "color:a", 0.0, 0.35)
+	await open.finished
+	_sleep.hide()
+
+
+## One "Z" drifting up and fading (an animation over the room, not drawn on the art).
+func _float_z(at: Vector2, font_size: int) -> void:
+	var z := Label.new()
+	z.text = "Z"
+	z.add_theme_font_size_override("font_size", font_size)
+	z.add_theme_color_override("font_color", Color(0.95, 0.95, 1.0))
+	z.modulate.a = 0.0
+	z.position = at
+	_sleep.add_child(z)
+	_sleep.move_child(z, 1)  # under the eyelids
+	var tween := create_tween().set_parallel()
+	tween.tween_property(z, "position", at + Vector2(50, -170), 1.8).set_ease(Tween.EASE_OUT)
+	tween.tween_property(z, "rotation", -0.25, 1.8)
+	tween.tween_property(z, "modulate:a", 1.0, 0.4)
+	tween.chain().tween_property(z, "modulate:a", 0.0, 0.6)
+	tween.chain().tween_callback(z.queue_free)
 
 
 func show_hint(text: String) -> void:

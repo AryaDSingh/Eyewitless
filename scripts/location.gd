@@ -21,6 +21,15 @@ signal hotspot_clicked(hotspot: Hotspot)
 ## bottom plays this knot, which should `~ goto` somewhere. Shown only when no
 ## dialogue is playing. Empty = no tab.
 @export var step_back_knot := ""
+## The tab's words, and what hovering it says (e.g. the street: "Back to office ↓").
+@export var step_back_text := "Leave ↓"
+@export var step_back_tooltip := ""
+## Map travel from here plays step_back_knot too (close-ups go back the way they
+## came). Off for a tab that's just a shortcut (the street's office tab).
+@export var step_back_on_travel := true
+## Only show the tab once this flag is set (the office's "To the street" tab waits
+## until you've seen Arya). Empty = always.
+@export var step_back_if_flag := ""
 
 ## Parallax: a child with metadata "parallax" drifts sideways against the mouse,
 ## up to that many pixels at the screen edges (0 or none = still). Far layers
@@ -36,7 +45,8 @@ func _ready() -> void:
 	if step_back_knot != "":
 		_step_back = Button.new()
 		_step_back.theme_type_variation = &"CloseButton"
-		_step_back.text = "Leave ↓"
+		_step_back.text = step_back_text
+		_step_back.tooltip_text = step_back_tooltip
 		_step_back.rotation = -0.02
 		# Bottom centre. It only shows when no dialogue is playing, so the dialogue box is never there.
 		_step_back.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -44,6 +54,7 @@ func _ready() -> void:
 		_step_back.offset_bottom = -28.0
 		_step_back.offset_left = -120.0
 		_step_back.offset_right = 120.0
+		_step_back.grow_horizontal = Control.GROW_DIRECTION_BOTH  # longer words stay centred
 		_step_back.pressed.connect(step_back)
 		add_child(_step_back)
 		Tape.stick(_step_back)
@@ -55,7 +66,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if _step_back:
-		_step_back.visible = not Story.is_running and not _ui_hidden
+		_step_back.visible = not Story.is_running and not _ui_hidden and _step_back_allowed()
 	var width := get_viewport_rect().size.x
 	var target := clampf(1.0 - 2.0 * get_viewport().get_mouse_position().x / width, -1.0, 1.0)
 	var eased := lerpf(_drift, target, minf(1.0, delta * PARALLAX_EASE))
@@ -69,15 +80,37 @@ func _process(delta: float) -> void:
 			child.position.x += step * float(child.get_meta("parallax"))
 
 
+func _step_back_allowed() -> bool:
+	return step_back_if_flag == "" or GameState.has_flag(step_back_if_flag)
+
+
 ## Leaves a close-up (the Step back tab, or Esc). Returns false if there's no tab or it's hidden.
 func step_back() -> bool:
-	if _step_back == null or Story.is_running:
+	if _step_back == null or Story.is_running or not _step_back_allowed():
 		return false
 	if not Audio.try_click(self):
 		return true
 	EventLog.log_event("step_back", {"location": location_id})
 	Story.run(step_back_knot)
 	return true
+
+
+## One wiggle of the tab, once the story playing now is done (the tab hides
+## during dialogue): `~ blink step_back`, so players see where it is.
+func nudge_step_back() -> void:
+	if _step_back == null:
+		return
+	while Story.is_running:
+		await Story.finished
+	await get_tree().process_frame
+	if not is_instance_valid(_step_back) or not _step_back.visible:
+		return
+	_step_back.pivot_offset = _step_back.size / 2
+	var tween := create_tween()
+	for angle in [0.06, -0.08, 0.05, -0.02]:
+		tween.tween_property(_step_back, "rotation", angle, 0.08)
+	tween.tween_property(_step_back, "scale", Vector2(1.1, 1.1), 0.12)
+	tween.tween_property(_step_back, "scale", Vector2.ONE, 0.2)
 
 
 ## The camera hides the scene's UI (the Step back tab, speech bubbles) while it's open, so it's never in a photo.
@@ -87,7 +120,7 @@ var _ui_hidden := false
 func set_ui_hidden(hidden: bool) -> void:
 	_ui_hidden = hidden
 	if _step_back:
-		_step_back.visible = not Story.is_running and not hidden
+		_step_back.visible = not Story.is_running and not hidden and _step_back_allowed()
 	for node in find_children("*", "PanelContainer", true, false):
 		if node.has_meta("speech_bubble"):
 			node.visible = not hidden

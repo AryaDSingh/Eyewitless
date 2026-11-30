@@ -21,10 +21,17 @@ extends PlaceholderArt
 ## (`~ if showing_<name>`). Comma list, e.g. "alex_dog,animal". Empty = the
 ## node name in lower case, without numbers or "Day" (FelixPeek2 -> felixpeek).
 @export var photo_as := ""
+## A sound it makes now and then while shown (audio/<id>), e.g. Arya cooing at
+## the window. Every `sound_every` seconds (min, max), at about `sound_pitch`.
+@export var sound := ""
+@export var sound_every := Vector2(2.5, 5.0)
+@export var sound_pitch := 1.0
 
 var _time := 0.0
 var _direction := 1.0
 var _left := false  # ran off screen
+var _player: AudioStreamPlayer  # its own, so it never cuts off other sounds (the camera shutter)
+var _next_sound := 3.0  # the story plays the first coo on arrival
 
 
 func _ready() -> void:
@@ -34,6 +41,10 @@ func _ready() -> void:
 	if not Engine.is_editor_hint():
 		GameState.changed.connect(_refresh)
 		_refresh()
+	if not Engine.is_editor_hint() and sound != "":
+		_player = AudioStreamPlayer.new()
+		_player.bus = &"Sounds"
+		add_child(_player)
 
 
 func _refresh() -> void:
@@ -45,6 +56,14 @@ func _process(delta: float) -> void:
 	if Engine.is_editor_hint() or not is_visible_in_tree():
 		return
 	_time += delta
+	if _player:
+		_next_sound -= delta
+		if _next_sound <= 0.0:
+			_next_sound = randf_range(sound_every.x, sound_every.y)
+			_player.stream = Audio.find_stream(sound)
+			_player.pitch_scale = sound_pitch * randf_range(0.92, 1.08)
+			if _player.stream:
+				_player.play()
 	if frame_prefix != "" and frame_count > 1:
 		var frame := "%s%d" % [frame_prefix, int(_time * fps) % frame_count]
 		if frame != art_id:

@@ -92,9 +92,12 @@ Detective: [i]It's too late for that. Home.[/i]
 ~ set slept
 Detective: [i]Bed. Finally.[/i]
 ~ sfx sfx_snore
-~ card office_sleeping | Zzz… | NEXT | pop
+~ sleep
 # Missing sound: a rock through the window, then night ambience.
 ~ sfx sfx_window_break
+# The cracked glass and shards in office.tscn show from the crash.
+~ set window_broken
+~ wake
 ~ impact
 ~ card office_window_broken | CRASH! | NEXT | pop
 Pigeon: Wot was that?!
@@ -118,6 +121,7 @@ Detective: [i]Who throws notes through windows at this hour?[/i]
 Pigeon: Someone wiv a good arm, guv.
 # The Window hotspot in office.tscn shows from here.
 ~ set window_note
+~ set window_broken
 
 
 # --- Scene 3: the window close-up, Arya flapping outside ----------------------
@@ -170,6 +174,8 @@ Detective: [i]Arya? …Gone.[/i]
 Pigeon: Fast for a florist, ain't 'e?
 Detective: [i]Nothing else out here. Might as well head back inside.[/i]
 ~ set street_mutter
+# The office is behind the camera (the street is the view from its window): the bottom tab goes back.
+~ blink step_back
 
 === street_again
 
@@ -210,7 +216,9 @@ Pigeon: Ignore 'im, guv. Just some drunk.
 
 # Tom pulls his blinds down. (A photo opportunity once the camera works.)
 === tom_window
+# saw_tom starts the blind sliding down (scripts/lit_window.gd); tom_blinds hides him once it's shut.
 ~ set saw_tom
+~ wait 0.7
 ~ set tom_blinds
 Detective: [i]I wonder who that was.[/i]
 Pigeon: Minty fresh, whoever 'e is.
@@ -270,7 +278,7 @@ Detective: [i]A lost dog, a cooing florist and a rock through my window. Some ni
 Detective: [i]Back to bed.[/i]
 Pigeon: Night, guv. Again.
 ~ sfx sfx_snore
-~ card office_sleeping | Zzz… | NEXT | pop
+~ sleep
 ~ time day
 ~ sfx sfx_morning
 ~ set morning
@@ -281,6 +289,7 @@ Pigeon: Night, guv. Again.
 ~ set felix_peek_3
 ~ set tom_blinds
 ~ card none | The next morning… | NEXT
+~ wake
 -> morning_office
 
 
@@ -991,9 +1000,10 @@ Pigeon: An' after that… bed, innit? *yawn*
 ~ unset go_to_bed_end
 Detective: [i]Bed. Finally. Again.[/i]
 ~ sfx sfx_snore
-~ card office_sleeping | Zzz… | NEXT | pop
+~ sleep
 ~ sfx sfx_morning
 ~ card none | The next morning… | NEXT | pop
+~ wake
 ~ set letters_pile
 Pigeon: Blimey, guv. You got post. LOTS of post.
 

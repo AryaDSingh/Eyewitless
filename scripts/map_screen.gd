@@ -1,6 +1,6 @@
 class_name MapScreen
 extends Control
-## The town map (Samantha's drawing). Every place has a taped name label next
+## The town map (Alex's street plan, art/map_bg). Every place has a taped name label next
 ## to its building; locked ones show ???. Click an unlocked place (label or
 ## building) to travel there. New places get a red pen circle until visited.
 
@@ -20,6 +20,11 @@ var _time := 0.0
 ## Ruby's Poop GPS switch, under Close: shows or hides the poop trail (once there is one).
 var gps := TextureButton.new()
 const GPS_SCALE := 2.0
+## At night the drawing gets a blue tint like the scenes (lighter, so it stays readable);
+## the labels, Close and the GPS switch stay as they are.
+const NIGHT_TINT := Color(0.62, 0.68, 0.88)
+## Close-ups count as the place they're in, for "you are here".
+const CLOSE_UPS := {"office_window": "office"}
 
 @onready var _pins: Control = %Pins
 @onready var _close_button: Button = %CloseButton
@@ -154,6 +159,10 @@ func get_pin(location_id: String) -> MapPin:
 
 
 func refresh() -> void:
+	var background := get_node_or_null(^"Background") as CanvasItem
+	if background:
+		background.modulate = NIGHT_TINT if GameState.is_night else Color.WHITE
+	var here_id: String = CLOSE_UPS.get(GameState.current_location, GameState.current_location)
 	for pin in get_pins():
 		var id := pin.location_id
 		if not GameState.is_location_unlocked(id):
@@ -161,7 +170,7 @@ func refresh() -> void:
 			pin.set_residents([])
 			continue
 		var new_place := id not in GameState.visited_locations
-		pin.set_look("goto" if new_place else "unlocked", id == GameState.current_location)
+		pin.set_look("goto" if new_place else "unlocked", id == here_id)
 		pin.set_residents(_residents_at(id))
 
 

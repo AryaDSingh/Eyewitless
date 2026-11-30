@@ -55,6 +55,15 @@ const TAIL_INSET := 100.0
 ## Something you can chase: a "Chase" tag floats over it (during the hunt) and
 ## plays this knot. Clicking the animal itself only gets its bubble and sound.
 @export var chase_knot := ""
+## Peeks out from behind something (Case 2: Felix behind the houses). When it
+## shows, it slides `peek_distance` px that way and leans `peek_lean` degrees
+## from its feet; when its hide flag is set, it ducks back, then hides.
+@export_enum("None", "Left", "Right") var peek_side := 0
+@export var peek_distance := 30.0
+@export var peek_lean := 10.0
+## The layer it stands behind (e.g. ../Houses): clicks only count where that
+## layer is see-through, so the hidden part of it isn't clickable.
+@export var hidden_by: NodePath
 
 var _busy := false
 var _ran := false  # has run off (or had already when the scene loaded)
@@ -71,6 +80,17 @@ var _over_animal := false
 var _over_tag := false
 var _tag_lingering := false
 var _linger_id := 0  # only the latest linger timer counts
+var _peek_out := false
+var _peek_tween: Tween
+## 0 = hidden behind (where the scene puts it), 1 = peeking out. Moves by the
+## change only, so the location's parallax drift still adds up.
+var _peek := 0.0:
+	set(value):
+		var way := -1.0 if peek_side == 1 else 1.0
+		position.x += (value - _peek) * peek_distance * way
+		_peek = value
+		pivot_offset = Vector2(size.x / 2, size.y)
+		rotation_degrees = value * peek_lean * way
 
 
 func _ready() -> void:
@@ -78,6 +98,8 @@ func _ready() -> void:
 		return
 	mouse_default_cursor_shape = Control.CURSOR_HELP  # Ruby's magnifier (main.gd sets the cursors)
 	_ran = run_off_flag != "" and GameState.has_flag(run_off_flag)
+	if peek_side != 0:
+		visible = false  # peeks out when the location first refreshes
 	if not hop_spots.is_empty():
 		position = hop_spots[0]
 	# Hover: lift a little (from the feet). Click: a quick squash. Reads on line art
@@ -152,7 +174,12 @@ func _update_tag() -> void:
 ## Hover and clicks only count on the drawing, not its see-through corners, so
 ## overlapping pigeons each get their own clicks.
 func _has_point(point: Vector2) -> bool:
-	return is_drawn_at(point)
+	if not is_drawn_at(point):
+		return false
+	var cover_layer := get_node_or_null(hidden_by) as PlaceholderArt if not hidden_by.is_empty() else null
+	if cover_layer:
+		return not cover_layer.is_opaque_at(cover_layer.get_global_transform().affine_inverse() * (get_global_transform() * point))
+	return true
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -196,8 +223,27 @@ func refresh_visibility() -> void:
 			_run_off()
 			return
 		shown = false
+	if peek_side != 0 and is_inside_tree():
+		_peek_to(shown)
+		return
 	visible = shown
 	_update_tag()
+
+
+## Peeks out (slide and lean), or ducks back then hides.
+func _peek_to(out: bool) -> void:
+	if out == _peek_out:
+		return
+	_peek_out = out
+	if _peek_tween:
+		_peek_tween.kill()
+	_peek_tween = create_tween()
+	if out:
+		show()
+		_peek_tween.tween_property(self, "_peek", 1.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:
+		_peek_tween.tween_property(self, "_peek", 0.0, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		_peek_tween.tween_callback(hide)
 
 
 func _draw() -> void:
