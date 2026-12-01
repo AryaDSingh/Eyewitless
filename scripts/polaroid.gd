@@ -23,6 +23,17 @@ var _caption := Label.new()
 var _torn := false
 var _tape := Control.new()  # drawn over the photo, so it's its own node
 var _time := TextureRect.new()  # a sun or moon on camera photos: when it was taken
+## No caption strip: the frame's bottom is trimmed to a thin border (the held photo,
+## which has no caption). Its box should then be COMPACT_ASPECT wide per high.
+var compact := false:
+	set(value):
+		compact = value
+		_frame.texture = _compact_frame() if compact else FRAME
+		_caption.visible = not compact
+		_layout()
+## Where the trimmed frame ends: just under the photo square (a border like the sides).
+const COMPACT_BOTTOM := PHOTO_AREA.end.y + 0.06
+const COMPACT_ASPECT := 794.0 / (927.0 * COMPACT_BOTTOM)
 
 
 func _init() -> void:
@@ -62,8 +73,10 @@ func _ready() -> void:
 ## Sets what's in the photo. Returns itself so it can be chained.
 ## silhouette = heard of but not met: the photo shows a black shape and "???".
 func setup(art_id: String, caption := "", known := true, silhouette := false) -> Polaroid:
-	_frame.texture = FRAME if known else FRAME_UNKNOWN
-	_torn = known and art_id.begins_with("clue_torn_")
+	_frame.texture = (_compact_frame() if compact else FRAME) if known else FRAME_UNKNOWN
+	_caption.visible = not compact
+	# Torn or ruined photos are shown whole, without the white frame (playtest: the ruined dog photo).
+	_torn = known and (art_id.begins_with("clue_torn_") or art_id.ends_with("_ruined"))
 	_frame.visible = not _torn
 	_tape.visible = _torn
 	_photo.cover = not _torn
@@ -85,10 +98,19 @@ func setup(art_id: String, caption := "", known := true, silhouette := false) ->
 	return self
 
 
+func _compact_frame() -> AtlasTexture:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = FRAME
+	atlas.region = Rect2(0, 0, FRAME.get_width(), FRAME.get_height() * COMPACT_BOTTOM)
+	return atlas
+
+
 func _layout() -> void:
 	_frame.size = size
 	_tape.queue_redraw()
 	var area := TORN_AREA if _torn else PHOTO_AREA
+	if compact and not _torn:
+		area = Rect2(area.position.x, area.position.y / COMPACT_BOTTOM, area.size.x, area.size.y / COMPACT_BOTTOM)
 	_clip.position = area.position * size
 	_clip.size = area.size * size
 	_photo.size = _clip.size

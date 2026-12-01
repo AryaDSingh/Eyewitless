@@ -13,12 +13,15 @@ extends Control
 ## - unroll / pop / stamp / grow: how the picture appears. grow = a small photo
 ##   that grows to full size. (zoom / zoom=0.7,0.4 still work: zooms into a spot.)
 ## - click: no button; the player clicks the picture itself.
+## - dark: a black screen with white words ("MORE INQUIRIES COMING…").
 ## - pull=<letter_art>,<front_art>: the picture is the back of an envelope; the
 ##   letter sits in it with the front flaps on top. Hovering the letter slides it
 ##   up out of the envelope; clicking it continues. All three pictures are the
 ##   same size (art/envelope_back, _letter, _front).
 
 signal closed
+
+const PAPER := Color(0.96, 0.94, 0.88)  # the Paper background (card_screen.tscn)
 
 const ART_SIZE := Vector2(1200, 620)
 ## Photo cards ("framed": a clue photo) are this tall, so the details read (playtest).
@@ -122,6 +125,12 @@ func show_card(art_id: String, text: String, button_text: String, options := "")
 	var words := options.split(" ", false)
 	var letter := "letter" in words
 	var framed := "framed" in words
+	var dark := "dark" in words
+	($Paper as ColorRect).color = Color(0.04, 0.04, 0.05) if dark else PAPER
+	if dark:
+		_text.add_theme_color_override("font_color", Color(0.95, 0.95, 0.92))
+	else:
+		_text.remove_theme_color_override("font_color")
 	var photo := _option(words, "photo")
 	var pull := _option(words, "pull").split(",")
 	_click_art = "click" in words and pull.size() != 2

@@ -472,10 +472,8 @@ func _play_case2() -> void:
 	_expect(main.location.get_hotspot("PigeonCigar") == null and main.location.get_hotspot("Pigeon") == null,
 		"Jason isn't a clickable in the office (he's with you)")
 	_expect(GameState.has_flag("board_unlocked") and main.location.get_hotspot("Board").visible, "the case board works after Case 2")
-	await _click("Bed")
-	_expect(GameState.has_flag("letters_pile") and main.location.get_hotspot("LettersPile").visible, "next morning, a pile of letters")
-	await _shot("letters_pile")
-	await _click("LettersPile")
+	# From the office it plays on by itself: bed, the letters, the end (playtest: it used to stop here).
+	_expect(EventLog.has_event_with("knot", "bed_last_night") and EventLog.has_event_with("knot", "letters_pile"), "back at the office: bed, then the pile of letters, without clicking")
 	_expect(EventLog.has_event_with("knot", "letters_pick_alex") or EventLog.has_event_with("knot", "letters_end"), "a letter from the pile, then the end")
 	_expect(EventLog.has_event("game_end"), "the game reaches the end screen")
 

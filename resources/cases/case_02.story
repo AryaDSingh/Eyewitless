@@ -309,12 +309,12 @@ Pigeon: Night, guv. Again.
 
 === morning_office
 ~ log case2_morning
-~ card jason_pipe_coffee | | NEXT | pop
+# Jason, his coffee and the pooped letter are on the floor (office.tscn Letter: art/jason_pipe_coffee),
+# there before he says a word. Clicking them plays office_letter.
+~ set letter_waiting
 Pigeon: Mornin', guv! A letter came for ya, slid right under the door.
 Pigeon: This is awkward, guv… sorry, guv.
 Pigeon: I 'ad a coffee wiv me pipe an'… probably pooped on it.
-# The Letter hotspot in office.tscn plays office_letter.
-~ set letter_waiting
 
 === office_letter
 ~ shake alex_letter
@@ -973,7 +973,7 @@ Alex: That is not my dog… but I can keep it.
 ~ unset trail_bar
 ~ unset trail_plaza
 ~ unset trail_alex_house
-Pigeon: Right, guv. Back to the office.
+Pigeon: Case closed, guv. Let's head 'ome.
 ~ blink map
 
 # After the ending, the office is the only place to go (main.gd travel_to).
@@ -1002,8 +1002,10 @@ Detective: [i]This is starting to get complicated…[/i]
 Pigeon: Oi, guv. Wot's that over there? Why not use that?
 Detective: [i]The case board. Right.[/i]
 ~ set board_unlocked
+# It opens by itself (pin photos to the case, or just look); closing it carries on.
+~ board
 Pigeon: An' after that… bed, innit? *yawn*
-~ set go_to_bed_end
+-> bed_last_night
 
 
 # --- The last morning: a pile of letters, then the end -------------------------
@@ -1020,9 +1022,9 @@ Detective: [i]Bed. Finally. Again.[/i]
 ~ wake
 ~ set letters_pile
 Pigeon: Blimey, guv. You got post. LOTS of post.
+-> letters_pile
 
 === letters_pile
-~ unset letters_pile
 ~ if case2_solved -> letters_pick_alex
 ~ if tracked_kazama -> letters_pick_amy
 ~ if tracked_kangaroos -> letters_pick_marwan
@@ -1035,6 +1037,7 @@ Pigeon: Blimey, guv. You got post. LOTS of post.
 # The good ending: a happy note, not "Oh brother".
 Detective: [i]A thank-you note. Huh. I could get used to this.[/i]
 Pigeon: Don't go gettin' soft on me, guv!
+~ card none | MORE INQUIRIES COMING… | NEXT | dark pop
 ~ end_game
 
 === letters_pick_amy
@@ -1056,6 +1059,7 @@ Pigeon: Don't go gettin' soft on me, guv!
 === letters_end
 Detective: [i]Oh brother.[/i]
 Pigeon: Ha! Busy day, guv!
+~ card none | MORE INQUIRIES COMING… | NEXT | dark pop
 ~ end_game
 
 
@@ -1075,7 +1079,7 @@ Detective: [i]Back across to the office.[/i]
 === nudge_inside
 ~ if nudged_inside -> nudge_none
 ~ set nudged_inside
-Detective: [i]Back to the office. Then bed.[/i]
+Detective: [i]Home. Then bed.[/i]
 
 === nudge_window
 ~ if nudged_window -> nudge_none

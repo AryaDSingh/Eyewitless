@@ -98,13 +98,14 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -364.0
-offset_top = 124.0
-offset_right = -24.0
-offset_bottom = 521.0
+offset_left = -520.0
+offset_top = 24.0
+offset_right = -130.0
+offset_bottom = 388.0
 grow_horizontal = 0
 rotation = 0.04
 script = ExtResource("3_polaroid")
+compact = true
 
 [node name="TimeOfDay" type="Control" parent="."]
 unique_name_in_owner = true

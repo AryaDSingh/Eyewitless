@@ -216,6 +216,19 @@ Felix: The real ones are in the plaza!
 
 # The Arrest tag on a wrong pigeon (plaza.tscn: it says "Oi! Unhand me!" in a
 # bubble first). No penalty; wrong arrests are in the event log for playtests.
+# Arresting a chicken, the parrot or the goose (plaza.tscn): a joke, keep looking.
+=== arrest_hen
+~ log arrest_wrong
+Detective: [i]…That's a chicken.[/i]
+
+=== arrest_parrot
+~ log arrest_wrong
+Detective: [i]Wrong bird. Wrong continent.[/i]
+
+=== arrest_goose
+~ log arrest_wrong
+Detective: [i]Nobody arrests a goose. Nobody.[/i]
+
 === arrest_wrong
 ~ log arrest_wrong
 Detective: [i]Not my bird.[/i]
@@ -261,8 +274,8 @@ Arya: OK. You do 1000 hours of social service; help the Detective solve cases!
 ~ voice voice_pigeon_deal
 Pigeon_unnamed: Fair enough, guv. You got yerself a deal!
 Arya: And wear a hat to cover your bald head…
-# Jason in the hat he wears from Case 2 on (his portrait drawing).
-~ card portrait_pigeon_hat | | NEXT | pop
+# Jason in his little party hat (Ruby's drawing).
+~ card pigeon_hat_card | | NEXT | pop
 ~ voice voice_pigeon_mick
 Pigeon_unnamed: [i]Yeah, yeah, take the mick, why don't ya…[/i]
 Arya: Off you go now, it's getting dark.

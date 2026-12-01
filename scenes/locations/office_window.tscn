@@ -55,10 +55,10 @@ metadata/parallax = 9.0
 
 [node name="Arya" type="Control" parent="."]
 layout_mode = 0
-offset_left = 395.2
-offset_top = 574.5
-offset_right = 657.9
-offset_bottom = 891.3
+offset_left = 357.8
+offset_top = 482.9
+offset_right = 699.3
+offset_bottom = 894.7
 mouse_filter = 2
 script = ExtResource("3_wanderer")
 art_id = "arya_flapping_0"

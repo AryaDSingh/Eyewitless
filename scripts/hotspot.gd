@@ -63,6 +63,10 @@ const HEAD_HALF := 0.065
 ## Said by this hotspot when its tag is pressed, before chase_knot plays
 ## (a wrong pigeon: "Oi! Unhand me!").
 @export var tag_bubble := ""
+## Talks gibberish in its bubbles (a voice bank, like dialogue) instead of `sfx`,
+## e.g. Daisy in the park. Empty = just `sfx`.
+@export var voice_bank := ""
+@export var voice_pitch := 1.0
 ## Peeks out from behind something (Case 2: Felix behind the houses). When it
 ## shows, it slides `peek_distance` px that way and leans `peek_lean` degrees
 ## from its feet; when its hide flag is set, it ducks back, then hides.
@@ -80,8 +84,13 @@ var _exchanges := 0  # how many times this hotspot has answered
 var _feel: Tween
 ## A bubble with the Grab / Arrest button stays a bit longer, and while the mouse is on it.
 const TAG_BUBBLE_EXTRA := 2.0
+## Tracked animals drawn facing left: they run off to the left (not backwards).
+const FACES_LEFT: Array[String] = ["alex_dog", "park_dog_4", "park_cat_1", "park_cat_2", "kazama_run", "kangaroo_run"]
+## A tall drawing (a person: Kazama) in a trail spot gets this much more height, feet kept.
+const TALL_TRAIL_SCALE := 2.3
 var _peek_out := false
 var _hop: Tween
+var _trail_box := Rect2()  # a trail spot's box as placed in the scene (art_from_tracked)
 var _peek_tween: Tween
 ## 0 = hidden behind (where the scene puts it), 1 = peeking out. Moves by the
 ## change only, so the location's parallax drift still adds up.
@@ -180,6 +189,7 @@ func _squash() -> void:
 func refresh_visibility() -> void:
 	if art_from_tracked and art_id != GameState.tracked_art():
 		art_id = GameState.tracked_art()
+		_fit_trail()
 	if _running:
 		return
 	var shown := show_if_flag == "" or GameState.has_flag(show_if_flag)
@@ -274,14 +284,17 @@ func hop_next() -> void:
 	if _hop:
 		_hop.kill()  # a quick second hop starts from where it is, no jump
 	_hop = create_tween()
-	_hop.tween_property(self, "position", hop_spots[_spot], 0.3).set_trans(Tween.TRANS_BACK)
+	# Hop spots are top-left corners for the box as placed; a taller (Kazama) box keeps its feet there.
+	var lift := (_trail_box.size.y - size.y) if _trail_box.has_area() else 0.0
+	_hop.tween_property(self, "position", hop_spots[_spot] + Vector2(0, lift), 0.3).set_trans(Tween.TRANS_BACK)
 
 
 func _run_off() -> void:
 	_running = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var tween := create_tween()
-	tween.tween_property(self, "position:x", get_viewport_rect().size.x + 60.0, 0.9) \
+	var target := -size.x - 60.0 if art_id in FACES_LEFT else get_viewport_rect().size.x + 60.0
+	tween.tween_property(self, "position:x", target, 0.9) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await tween.finished
 	_running = false
@@ -304,9 +317,35 @@ func play_exchange(detective_says: Callable) -> void:
 		await detective_says.call(question)
 	var with_tag := tag_active()
 	if reply != "" or with_tag:
-		Audio.play_sfx(Audio.take(sfx, _exchanges - 1), sfx_pitch)  # its voice's next take each click
+		if voice_bank != "" and reply != "":
+			_babble(reply)
+		else:
+			Audio.play_sfx(Audio.take(sfx, _exchanges - 1), sfx_pitch)  # its voice's next take each click
 		await say(reply, with_tag)
 	_busy = false
+
+
+## A short burst of gibberish in its voice bank, about as long as the line.
+func _babble(line: String) -> void:
+	var voice := {"bank": voice_bank, "pitch": voice_pitch}
+	Audio.start_babble(voice)
+	# Stops only its own babble (not someone who started talking since).
+	get_tree().create_timer(clampf(line.length() * 0.05, 0.5, 2.0)).timeout.connect(func():
+		if Audio._babble_voice == voice:
+			Audio.stop_babble())
+
+
+## A trail spot sized for what's in it: a tall drawing (Kazama) gets a taller box
+## (feet where they were), so she isn't tiny; animals keep the box as placed.
+func _fit_trail() -> void:
+	if not _trail_box.has_area():
+		_trail_box = Rect2(position, size)
+	var tall := _texture != null and _texture.get_height() > _texture.get_width() * 1.2
+	var height := _trail_box.size.y * (TALL_TRAIL_SCALE if tall else 1.0)
+	var bottom := position.y + size.y
+	var centre := position.x + size.x / 2
+	size = Vector2(_trail_box.size.x * (1.3 if tall else 1.0), height)
+	position = Vector2(centre - size.x / 2, bottom - height)
 
 
 func _hide_tag_button(button: Button) -> void:

@@ -141,7 +141,8 @@ speaker_name = "Daisy"
 art_id = "park_daisy"
 placeholder_color = Color(0.8, 0.8, 0.8, 1)
 bubble = "Don't mind Gerald. He bites."
-sfx = "pigeon_accent_meg_goose"
+voice_bank = "female_low"
+voice_pitch = 1.15
 show_if_flag = "find_dog"
 metadata/parallax = 8.0
 

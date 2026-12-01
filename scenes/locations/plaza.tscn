@@ -59,6 +59,24 @@ tag_until = "pigeon_caught"
 tag_bubble = "Oi! Unhand me!"
 
 
+[node name="Parrot" type="Control" parent="."]
+layout_mode = 0
+offset_left = 174.6
+offset_top = 166.0
+offset_right = 289.7
+offset_bottom = 238.3
+script = ExtResource("3_hotspot")
+photo_as = "parrot,animal"
+art_id = "plaza_parrot"
+show_placeholder = false
+bubble = "Pretty bird! Pretty bird!"
+sfx = "pigeon_accent_emma_parrot"
+chase_knot = "arrest_parrot"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Squawk! Lawyer!"
+
 [node name="Pigeon12" type="Control" parent="."]
 layout_mode = 0
 offset_left = 811.2
@@ -127,6 +145,24 @@ ask = "Seen a dog?"
 bubble = "Which one?! …Oh, a dog. No."
 show_if_flag = "find_dog"
 
+[node name="Hen2" type="Control" parent="."]
+layout_mode = 0
+offset_left = 487.1
+offset_top = 470.0
+offset_right = 633.7
+offset_bottom = 600.4
+script = ExtResource("3_hotspot")
+photo_as = "chicken,animal"
+art_id = "plaza_hen_2"
+show_placeholder = false
+bubble = "Bok bok?"
+sfx = "pigeon_accent_jessie_chicken"
+chase_knot = "arrest_hen"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "BAWK!"
+
 [node name="Pigeon19" type="Control" parent="."]
 layout_mode = 0
 offset_left = 1231.0
@@ -175,6 +211,42 @@ placeholder_color = Color(0.75, 0.7, 0.85, 1)
 ask = "Seen a dog?"
 bubble = "Ugh. Pigeons, dogs. This town."
 show_if_flag = "find_dog"
+
+[node name="Hen1" type="Control" parent="."]
+layout_mode = 0
+offset_left = 740.7
+offset_top = 540.0
+offset_right = 859.7
+offset_bottom = 645.4
+script = ExtResource("3_hotspot")
+photo_as = "chicken,animal"
+art_id = "plaza_hen_1"
+show_placeholder = false
+bubble = "*bawk*"
+sfx = "pigeon_accent_ed_chicken"
+chase_knot = "arrest_hen"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Bwaaak!"
+
+[node name="Hen3" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1643.1
+offset_top = 535.0
+offset_right = 1797.4
+offset_bottom = 650.4
+script = ExtResource("3_hotspot")
+photo_as = "chicken,animal"
+art_id = "plaza_hen_3"
+show_placeholder = false
+bubble = "*runs in a circle*"
+sfx = "pigeon_accent_marcus_chicken"
+chase_knot = "arrest_hen"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "Bok?!"
 
 [node name="Pigeon2" type="Control" parent="."]
 layout_mode = 0
@@ -244,7 +316,7 @@ photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_12"
 show_placeholder = false
 bubble = "*pecks the ground*"
-sfx = "pigeon_accent_emma_parrot"
+sfx = "pigeon_accent_pigeon_sounds"
 chase_knot = "arrest_wrong"
 tag_text = "Arrest"
 tag_while = "got_pigeon_photo"
@@ -301,7 +373,7 @@ photo_as = "pigeon,animal"
 art_id = "plaza_pigeon_9"
 show_placeholder = false
 bubble = "It's MY scarf!"
-sfx = "pigeon_accent_ed_chicken"
+sfx = "pigeon_accent_pigeon_sounds"
 chase_knot = "arrest_wrong"
 tag_text = "Arrest"
 tag_while = "got_pigeon_photo"
@@ -482,10 +554,10 @@ tag_bubble = "Oi! Unhand me!"
 
 [node name="TrailAnimal" type="Control" parent="."]
 layout_mode = 0
-offset_left = 850.0
-offset_top = 935.0
-offset_right = 1010.0
-offset_bottom = 1050.0
+offset_left = 1000.0
+offset_top = 640.0
+offset_right = 1160.0
+offset_bottom = 755.0
 script = ExtResource("3_hotspot")
 photo_as = "trail,animal"
 placeholder_color = Color(0.8, 0.72, 0.6, 1)
@@ -493,4 +565,22 @@ knot = "trail_caught"
 show_if_flag = "trail_at_plaza"
 hide_if_flag = "caught"
 art_from_tracked = true
-hop_spots = PackedVector2Array(820, 740, 260, 790, 1400, 700, 560, 880, 1650, 800, 1080, 860)
+hop_spots = PackedVector2Array(1000, 640, 600, 470, 1580, 500, 400, 950, 220, 500, 1180, 950)
+[node name="Goose" type="Control" parent="."]
+layout_mode = 0
+offset_left = 743.7
+offset_top = 820.0
+offset_right = 1016.9
+offset_bottom = 1050.6
+script = ExtResource("3_hotspot")
+photo_as = "goose,animal"
+art_id = "plaza_goose"
+show_placeholder = false
+bubble = "HONK."
+sfx = "pigeon_accent_meg_goose"
+chase_knot = "arrest_goose"
+tag_text = "Arrest"
+tag_while = "got_pigeon_photo"
+tag_until = "pigeon_caught"
+tag_bubble = "HONK!!"
+

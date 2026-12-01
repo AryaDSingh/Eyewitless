@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dlky5m8pfj3cy"
-path="res://.godot/imported/office_letter_dirty.png-7e210cb9cdc99396c2d77730f4d8552b.ctex"
+uid="uid://culsi4m3qjd1h"
+path="res://.godot/imported/plaza_parrot.png-666b7b059e05531c8264b8114eafd00d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/office_letter_dirty.png"
-dest_files=["res://.godot/imported/office_letter_dirty.png-7e210cb9cdc99396c2d77730f4d8552b.ctex"]
+source_file="res://art/plaza_parrot.png"
+dest_files=["res://.godot/imported/plaza_parrot.png-666b7b059e05531c8264b8114eafd00d.ctex"]
 
 [params]
 
