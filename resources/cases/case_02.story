@@ -10,8 +10,10 @@
 === case2_start
 ~ log case2_start
 ~ set case2
+~ voice voice_jason_01
 Pigeon: See, guv? Told ya. Sun's goin' down.
 Detective: [i]First case solved, and a pigeon for a partner. What a day.[/i]
+~ voice voice_jason_02
 Pigeon: Oi, I 'eard that.
 Detective: You were meant to.
 ~ time night
@@ -51,8 +53,10 @@ Detective: [i]Wait… was that barking outside?[/i]
 
 === home_arrive
 ~ unset go_home
+~ voice voice_jason_03
 Pigeon: Home sweet home! You take the bed, guv. I'll kip on the desk.
 Detective: There's a perfectly good chair.
+~ voice voice_jason_04
 Pigeon: Desk's got a better view, innit.
 # The Bed hotspot in scenes/locations/office.tscn plays office_bed.
 ~ set go_to_bed
@@ -68,6 +72,7 @@ Detective: [i]Undercover ducks don't sleep. I do.[/i]
 
 === too_late_plaza
 Detective: [i]I've seen enough pigeons for one day.[/i]
+~ voice voice_jason_05
 Pigeon: Oi!
 
 # Any other place without its own line.
@@ -102,6 +107,7 @@ Detective: [i]Bed. Finally.[/i]
 ~ wake
 ~ impact
 ~ card office_window_broken | CRASH! | NEXT | pop
+~ voice voice_jason_06
 Pigeon: Wot was that?!
 Detective: [i]My window. My one window.[/i]
 -> window_note
@@ -120,6 +126,7 @@ Detective: [i]I have a case to solve![/i]
 === window_note
 ~ card note_rock | | NEXT | pop
 Detective: [i]Who throws notes through windows at this hour?[/i]
+~ voice voice_jason_07
 Pigeon: Someone wiv a good arm, guv.
 # The Window hotspot in office.tscn shows from here.
 ~ set window_note
@@ -132,11 +139,13 @@ Pigeon: Someone wiv a good arm, guv.
 === office_window_click
 ~ if saw_arya -> window_gone
 ~ goto office_window
-~ sfx sfx_pigeon_coo
+~ sfx sfx_arya_coo
 Detective: [i]Is that… Arya? Is he cooing?[/i]
+~ voice voice_jason_08
 Pigeon: Blimey. 'E's doin' it better than me.
 # Jason only suggests a photo. When the camera can take photos, the player
 # can snap Arya here themselves (see the photo rules: 9 in the notebook).
+~ voice voice_jason_09
 Pigeon: Oi, guv. If I was you, I'd 'ave a snap o' that, innit.
 Detective: [i]I oughta check this out.[/i]
 # The player stays at the window, Arya still flapping, until they press
@@ -175,12 +184,17 @@ Detective: [i]He's gone.[/i]
 ~ if morning -> street_day
 ~ if street_seen -> street_again
 ~ set street_seen
-~ wait 1.5
+# Arya coos (the team's recording, cut into single coos: sfx_arya_coo_1-3) until he runs off.
+~ sfx sfx_arya_coo
+~ wait 0.8
+~ sfx sfx_arya_coo
+~ wait 0.7
 # He stops flapping about and runs off the right edge (leave_flag in street.tscn).
 ~ set arya_leaving
 ~ wait 1.2
 ~ set arya_gone
 Detective: [i]Arya? …Gone.[/i]
+~ voice voice_jason_10
 Pigeon: Fast for a florist, ain't 'e?
 Detective: [i]Nothing else out here. Might as well head back inside.[/i]
 ~ set street_mutter
@@ -199,6 +213,7 @@ Detective: [i]The trail stops by the bins…[/i]
 === trail_street_animal
 ~ set trail_street_bolt
 ~ wait 1
+~ voice voice_jason_11
 Pigeon: Gone again, guv!
 ~ set trail_street_done
 ~ set trail_bar
@@ -222,6 +237,7 @@ Pigeon: Gone again, guv!
 
 === felix_peek_last
 ~ set felix_peek_3
+~ voice voice_jason_12
 Pigeon: Ignore 'im, guv. Just some drunk.
 
 # Tom pulls his blinds down. (A photo opportunity once the camera works.)
@@ -231,6 +247,7 @@ Pigeon: Ignore 'im, guv. Just some drunk.
 ~ wait 0.7
 ~ set tom_blinds
 Detective: [i]I wonder who that was.[/i]
+~ voice voice_jason_13
 Pigeon: Minty fresh, whoever 'e is.
 
 
@@ -244,6 +261,7 @@ Pigeon: Minty fresh, whoever 'e is.
 ~ set dog_running
 # Let the dog cross the screen (~2 s) before any dialogue box covers the bottom.
 ~ wait 2.2
+~ voice voice_jason_14
 Pigeon: …DOG!
 ~ set saw_dog_night
 ~ set alex_night
@@ -262,8 +280,10 @@ Alex: Strange things are happening, and now Pipi is missing! Help me find my dog
 
 === alex_night_dog
 Alex: I was walking near the bar; suddenly, a lot of pigeons appeared in the sky, and then he ran away!
+~ voice voice_jason_15
 Pigeon: Oi! Pigeons get blamed for everyfin' round 'ere!
 Detective: Nobody said it was you.
+~ voice voice_jason_16
 Pigeon: …Right. Course not.
 Detective: Okay, okay, please send your request in a letter.
 Alex: A letter? Now? …Fine. First thing in the morning!
@@ -286,6 +306,7 @@ Detective: [i]A lost dog, a cooing florist and a rock through my window. Some ni
 === bed_morning
 ~ unset go_to_bed
 Detective: [i]Back to bed.[/i]
+~ voice voice_jason_17
 Pigeon: Night, guv. Again.
 ~ sfx sfx_snore
 ~ sleep
@@ -312,8 +333,11 @@ Pigeon: Night, guv. Again.
 # Jason, his coffee and the pooped letter are on the floor (office.tscn Letter: art/jason_pipe_coffee),
 # there before he says a word. Clicking them plays office_letter.
 ~ set letter_waiting
+~ voice voice_jason_18
 Pigeon: Mornin', guv! A letter came for ya, slid right under the door.
+~ voice voice_jason_19
 Pigeon: This is awkward, guv… sorry, guv.
+~ voice voice_jason_20
 Pigeon: I 'ad a coffee wiv me pipe an'… probably pooped on it.
 
 === office_letter
@@ -335,6 +359,7 @@ Pigeon: I 'ad a coffee wiv me pipe an'… probably pooped on it.
 ~ clue dog_photo_ruined
 ~ note alex | Pipi ran off towards the park after pigeons swarmed near the bar. He has short legs.
 Detective: [i]Of course it's the photo.[/i]
+~ voice voice_jason_21
 Pigeon: Unlucky, innit.
 ~ if saw_dog_night -> letter_short_legs
 -> letter_plan
@@ -346,6 +371,7 @@ Detective: [i]Short legs… like the dog that ran past last night.[/i]
 
 === letter_plan
 ~ notebook case_02
+~ voice voice_jason_22
 Pigeon: I'll sort it out for ya, guv. I've got a plan! Come on, let's leg it!
 ~ set find_dog
 # Quiet: on the map, but no badge or red circle (the letter says to bring the dog there).
@@ -478,6 +504,7 @@ Marwan: My poor capybaras.
 ~ if !find_dog -> park_quiet
 ~ if dog_hunt -> park_quiet
 ~ set dog_hunt
+~ voice voice_jason_23
 Pigeon: You've gotta trust me, guv! I know just 'ow to 'elp!
 Detective: [i]Hmmm… which one is it?[/i]
 
@@ -485,6 +512,8 @@ Detective: [i]Hmmm… which one is it?[/i]
 
 # Tom: Southern American. The Detective only learns his name here.
 === tom_talk
+# Case 1: just out walking (his lines are about the dog and the window).
+~ if !case2 -> tom_case1
 ~ meet tom
 ~ if tom_talked -> tom_again
 ~ set tom_talked
@@ -502,6 +531,9 @@ Detective: [i]…So who's the peeping Tom here?[/i]
 === tom_again
 Tom: Howdy again, partner.
 -> tom_menu
+
+=== tom_case1
+Tom: Howdy, partner! Mighty fine day for a stroll.
 
 === tom_menu
 Tom: What can I do ya for?
@@ -527,6 +559,7 @@ Detective: [i]Hang on… I've seen those legs before.[/i]
 -> pick_sure_alex_dog
 
 === pick_sure_alex_dog
+~ voice voice_jason_24
 Pigeon: You sure you want to grab this one, guv?
 * Yes. -> pick_go_alex_dog
 * Let me look again. -> pick_none
@@ -547,6 +580,7 @@ Detective: [i]Easy now… nice and slow…[/i]
 -> pick_sure_dog_1
 
 === pick_sure_dog_1
+~ voice voice_jason_24
 Pigeon: You sure you want to grab this one, guv?
 * Yes. -> pick_go_dog_1
 * Let me look again. -> pick_none
@@ -567,6 +601,7 @@ Detective: [i]Easy now… nice and slow…[/i]
 -> pick_sure_dog_2
 
 === pick_sure_dog_2
+~ voice voice_jason_24
 Pigeon: You sure you want to grab this one, guv?
 * Yes. -> pick_go_dog_2
 * Let me look again. -> pick_none
@@ -587,6 +622,7 @@ Detective: [i]Easy now… nice and slow…[/i]
 -> pick_sure_dog_3
 
 === pick_sure_dog_3
+~ voice voice_jason_24
 Pigeon: You sure you want to grab this one, guv?
 * Yes. -> pick_go_dog_3
 * Let me look again. -> pick_none
@@ -607,6 +643,7 @@ Detective: [i]Easy now… nice and slow…[/i]
 -> pick_sure_dog_4
 
 === pick_sure_dog_4
+~ voice voice_jason_24
 Pigeon: You sure you want to grab this one, guv?
 * Yes. -> pick_go_dog_4
 * Let me look again. -> pick_none
@@ -627,6 +664,7 @@ Detective: [i]Easy now… nice and slow…[/i]
 -> pick_sure_dog_5
 
 === pick_sure_dog_5
+~ voice voice_jason_24
 Pigeon: You sure you want to grab this one, guv?
 * Yes. -> pick_go_dog_5
 * Let me look again. -> pick_none
@@ -647,6 +685,7 @@ Detective: [i]Easy now… nice and slow…[/i]
 -> pick_sure_cat_1
 
 === pick_sure_cat_1
+~ voice voice_jason_24
 Pigeon: You sure you want to grab this one, guv?
 * Yes. -> pick_go_cat_1
 * Let me look again. -> pick_none
@@ -667,6 +706,7 @@ Detective: [i]Easy now… nice and slow…[/i]
 -> pick_sure_cat_2
 
 === pick_sure_cat_2
+~ voice voice_jason_24
 Pigeon: You sure you want to grab this one, guv?
 * Yes. -> pick_go_cat_2
 * Let me look again. -> pick_none
@@ -686,6 +726,7 @@ Detective: [i]Easy now… nice and slow…[/i]
 -> pick_sure_kazama
 
 === pick_sure_kazama
+~ voice voice_jason_24
 Pigeon: You sure you want to grab this one, guv?
 * Yes. -> pick_go_kazama
 * Let me look again. -> pick_none
@@ -705,6 +746,7 @@ Detective: [i]Easy now… nice and slow…[/i]
 -> pick_sure_kangaroos
 
 === pick_sure_kangaroos
+~ voice voice_jason_24
 Pigeon: You sure you want to grab this one, guv?
 * Yes. -> pick_go_kangaroos
 * Let me look again. -> pick_none
@@ -726,6 +768,7 @@ Detective: [i]…It got away.[/i]
 
 === poop_chase
 ~ wait 1
+~ voice voice_jason_25
 Pigeon: Leave it to me, guv!
 ~ sfx sfx_pigeon_wings
 ~ wait 1.5
@@ -743,17 +786,22 @@ Pigeon: Leave it to me, guv!
 ~ if tracked_dog_3 -> gps_caught_dog
 ~ if tracked_dog_4 -> gps_caught_dog
 ~ if tracked_dog_5 -> gps_caught_dog
+~ voice voice_jason_26
 Pigeon: Caught up wiv it, guv! Well… caught it wiv me poo, anyway.
 -> gps_magic
 
 === gps_caught_dog
+~ voice voice_jason_27
 Pigeon: Caught up wiv 'im, guv! Well… caught 'im wiv me poo, anyway.
 -> gps_magic
 
 === gps_magic
+~ voice voice_jason_28
 Pigeon: There's somefin' I 'aven't told ya, guv… me poo is magical!
 # Pays off "I've got a plan!" after the letter (a quiet Jason tell: he knew all along).
+~ voice voice_jason_29
 Pigeon: Told ya I 'ad a plan, guv.
+~ voice voice_jason_30
 Pigeon: Wotever I poop on, you can track it on yer map!
 Detective: You did WHAT?!
 Detective: That's absolutely disgusting… but wait, I can track it on the map?
@@ -763,9 +811,11 @@ Detective: [i]I can't believe I'm relying on magical poo… but let's see.[/i]
 ~ set trail_park
 ~ set trail_street
 ~ set trail_at_street
+~ voice voice_jason_31
 Pigeon: Check yer map, guv!
 ~ blink map
 # Poop for fun from here on: Jason's HUD icon (main.gd poop mode). No tracking.
+~ voice voice_jason_32
 Pigeon: An' if anyone gets on yer nerves, guv… just give us the nod.
 ~ tool pigeon
 
@@ -790,6 +840,7 @@ Felix: Told ya. Big. Hat.
 === trail_bar_animal
 ~ set trail_bar_bolt
 ~ wait 1
+~ voice voice_jason_33
 Pigeon: Oi! It's legged it again, guv!
 ~ set trail_bar_done
 ~ set trail_plaza
@@ -809,11 +860,13 @@ Detective: [i]The trail stops here. Somewhere in this lot…[/i]
 ~ if catch_1 -> trail_catch_2
 ~ set catch_1
 ~ hop TrailAnimal
+~ voice voice_jason_34
 Pigeon: Oi! Come 'ere!
 
 === trail_catch_2
 ~ set catch_2
 ~ hop TrailAnimal
+~ voice voice_jason_35
 Pigeon: Nearly 'ad it, guv!
 
 === trail_catch_3
@@ -833,6 +886,7 @@ Pigeon: Nearly 'ad it, guv!
 -> caught_done
 
 === caught_done
+~ voice voice_jason_36
 Pigeon: Let's get it back to Alex, guv!
 ~ set trail_alex_house
 ~ blink map
@@ -887,6 +941,7 @@ Alex: Is that…?!
 ~ sfx sfx_dog_bark
 Alex: OMG, thank you so much! I have something for your pigeon. A new hat!
 ~ card hat_feather | | NEXT | pop
+~ voice voice_jason_37
 Pigeon: Oi oi! Now that's proper, guv.
 ~ card alex_found_dog | | NEXT | pop
 ~ set jason_hat
@@ -913,6 +968,7 @@ Alex: That is not my dog… but I can keep it.
 === ending_wacky
 Alex: Here. My old one. For your… pigeon.
 ~ card hat_wacky | | NEXT | pop
+~ voice voice_jason_38
 Pigeon: …I'll wear it, guv. Under protest.
 ~ set jason_hat_wacky
 ~ set jason_new_hat
@@ -973,6 +1029,7 @@ Alex: That is not my dog… but I can keep it.
 ~ unset trail_bar
 ~ unset trail_plaza
 ~ unset trail_alex_house
+~ voice voice_jason_39
 Pigeon: Case closed, guv. Let's head 'ome.
 ~ blink map
 
@@ -983,14 +1040,17 @@ Detective: [i]Office first. This case needs closing.[/i]
 === office_case2_end
 ~ if case2_solved -> office_end_solved
 ~ if case2_wacky -> office_end_wacky
+~ voice voice_jason_40
 Pigeon: Can't win 'em all, guv.
 -> office_end_notebook
 
 === office_end_solved
+~ voice voice_jason_41
 Pigeon: Lookin' sharp, ain't I, guv?
 -> office_end_notebook
 
 === office_end_wacky
+~ voice voice_jason_42
 Pigeon: Don't. Say. A word, guv.
 -> office_end_notebook
 
@@ -999,11 +1059,13 @@ Pigeon: Don't. Say. A word, guv.
 ~ notebook case_02
 # The case board (drawn on the office wall all along) starts working now (CDD 2.8).
 Detective: [i]This is starting to get complicated…[/i]
+~ voice voice_jason_43
 Pigeon: Oi, guv. Wot's that over there? Why not use that?
 Detective: [i]The case board. Right.[/i]
 ~ set board_unlocked
 # It opens by itself (pin photos to the case, or just look); closing it carries on.
 ~ board
+~ voice voice_jason_44
 Pigeon: An' after that… bed, innit? *yawn*
 -> bed_last_night
 
@@ -1021,10 +1083,12 @@ Detective: [i]Bed. Finally. Again.[/i]
 ~ card none | The next morning… | NEXT | pop
 ~ wake
 ~ set letters_pile
+~ voice voice_jason_45
 Pigeon: Blimey, guv. You got post. LOTS of post.
 -> letters_pile
 
 === letters_pile
+~ card letters_full | | NEXT | pop
 ~ if case2_solved -> letters_pick_alex
 ~ if tracked_kazama -> letters_pick_amy
 ~ if tracked_kangaroos -> letters_pick_marwan
@@ -1036,8 +1100,9 @@ Pigeon: Blimey, guv. You got post. LOTS of post.
 ~ card letters_alex | | NEXT | pop
 # The good ending: a happy note, not "Oh brother".
 Detective: [i]A thank-you note. Huh. I could get used to this.[/i]
+~ voice voice_jason_46
 Pigeon: Don't go gettin' soft on me, guv!
-~ card none | MORE INQUIRIES COMING… | NEXT | dark pop
+~ card none | TO BE CONTINUED… | NEXT | dark pop
 ~ end_game
 
 === letters_pick_amy
@@ -1058,8 +1123,9 @@ Pigeon: Don't go gettin' soft on me, guv!
 
 === letters_end
 Detective: [i]Oh brother.[/i]
+~ voice voice_jason_47
 Pigeon: Ha! Busy day, guv!
-~ card none | MORE INQUIRIES COMING… | NEXT | dark pop
+~ card none | TO BE CONTINUED… | NEXT | dark pop
 ~ end_game
 
 

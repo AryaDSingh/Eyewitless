@@ -571,7 +571,11 @@ func _check_voices() -> void:
 	OptionsPanel.impact_pause = true
 	var speed := Engine.time_scale
 	await main.impact()
-	await get_tree().create_timer(0.4).timeout
+	# The shake is 5 short steps; at the test's 8x speed give it frames to finish.
+	for i in 120:
+		if main.position == Vector2.ZERO:
+			break
+		await get_tree().process_frame
 	_expect(Engine.time_scale == speed and main.position == Vector2.ZERO and EventLog.has_event("impact"), "the test shake and pause play and settle back")
 	OptionsPanel.screen_shake = false
 	OptionsPanel.impact_pause = false

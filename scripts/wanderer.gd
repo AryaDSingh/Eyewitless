@@ -60,7 +60,7 @@ func _process(delta: float) -> void:
 		_next_sound -= delta
 		if _next_sound <= 0.0:
 			_next_sound = randf_range(sound_every.x, sound_every.y)
-			_player.stream = Audio.find_stream(sound)
+			_player.stream = Audio.find_stream(Audio._random_take(sound))  # numbered takes (id_1, id_2…) for variety
 			_player.pitch_scale = sound_pitch * randf_range(0.92, 1.08)
 			if _player.stream:
 				_player.play()

@@ -25,7 +25,7 @@ var _tape := Control.new()  # drawn over the photo, so it's its own node
 var _time := TextureRect.new()  # a sun or moon on camera photos: when it was taken
 ## No caption strip: the frame's bottom is trimmed to a thin border (the held photo,
 ## which has no caption). Its box should then be COMPACT_ASPECT wide per high.
-var compact := false:
+@export var compact := false:
 	set(value):
 		compact = value
 		_frame.texture = _compact_frame() if compact else FRAME
@@ -109,13 +109,17 @@ func _layout() -> void:
 	_frame.size = size
 	_tape.queue_redraw()
 	var area := TORN_AREA if _torn else PHOTO_AREA
-	if compact and not _torn:
+	if compact and _torn:
+		area = Rect2(0, 0, 1, 1)  # no caption strip: the torn photo fills the box
+	elif compact:
 		area = Rect2(area.position.x, area.position.y / COMPACT_BOTTOM, area.size.x, area.size.y / COMPACT_BOTTOM)
 	_clip.position = area.position * size
 	_clip.size = area.size * size
 	_photo.size = _clip.size
 	_caption.position = Vector2(0, PHOTO_AREA.end.y * size.y)
 	_caption.size = Vector2(size.x, size.y * (0.93 - PHOTO_AREA.end.y))
+	if compact:
+		_time.hide()  # the sun/moon sits in the caption strip, which compact cuts off
 	if _time.visible:
 		# The icon at the right end of the strip; the place centred in what's left.
 		var icon := _caption.size.y * 0.7

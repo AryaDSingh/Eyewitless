@@ -204,10 +204,10 @@ leave_flag = "dog_running"
 
 [node name="Alex" type="Control" parent="."]
 layout_mode = 0
-offset_left = 1337.5
-offset_top = 497.3
-offset_right = 1762.5
-offset_bottom = 939.3
+offset_left = 1401.2
+offset_top = 628.7
+offset_right = 1698.7
+offset_bottom = 938.1
 script = ExtResource("3_hotspot")
 art_id = "alex_shouting"
 placeholder_color = Color(0.7, 0.8, 0.86, 1)

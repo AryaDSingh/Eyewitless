@@ -48,6 +48,9 @@ A missing file is skipped, so the game still runs.
 ## Sound effects
 | Name | When | Source |
 |---|---|---|
+| `voice_jason_01` to `_49` | Jason's Case 2 lines (numbered as in the recording script; 48 = case board 'Lovely snap', 49 = flower shop 'Coo, guv'). 30 is boosted +33% | Arya's recordings |
+| `sfx_arya_coo` (_1 to _3) | Arya cooing outside the window and on the street | Team recording (cooing arya.mp3), cut into single coos, not pitched |
+| `sfx_kangaroo` (_1 clicks, _2 thumps) | Marwan's kangaroos | Made in Python (synthesised), no licence needed |
 | `sfx_paper_unroll` | Map opens (cut to 1.67 s) | BigSoundBank #1251 "Newspaper manipulations", CC0, trimmed |
 | `sfx_envelope_open` | Envelope clicked | BigSoundBank #1225 "Torn and creased page", CC0, trimmed |
 | `sfx_page_turn` | Notebook opens | BigSoundBank #0362 "Great page that turns", CC0 |

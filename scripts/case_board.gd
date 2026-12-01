@@ -273,6 +273,7 @@ func _pin(photo_id: String, case_id: String) -> void:
 	_move(photo_id, case_id)
 	if first and say.is_valid():
 		GameState.set_flag("board_pinned")
+		Audio.play_voice("voice_jason_48")
 		await say.call("Pigeon", "Lovely snap, guv. Frame it.")
 
 

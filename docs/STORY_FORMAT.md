@@ -78,7 +78,7 @@ Add words after the button text, separated by spaces:
 | `hand=town` / `hand=arya` | Whose handwriting the letter is in. Cursive bits go in the text: `[font=res://ui/fonts/DancingScript-Regular.ttf]…[/font]`. |
 | `seal` | A red town stamp near the bottom of the letter. |
 | `framed` / `grow` | The picture is a photo in a white frame / it grows in from small. |
-| `dark` | A black screen with white words, e.g. `~ card none | MORE INQUIRIES COMING… | NEXT | dark pop`. |
+| `dark` | A black screen with white words, e.g. `~ card none | TO BE CONTINUED… | NEXT | dark pop`. |
 | `photo=clue_torn_left` | Pins a small photo on a letter. |
 | `click` | No button: the player clicks the picture (leave the button text empty). |
 | `unroll` | The picture unrolls from the top. |

@@ -178,10 +178,10 @@ metadata/parallax = 20.0
 
 [node name="LettersPile" type="Control" parent="."]
 layout_mode = 0
-offset_left = 720.0
-offset_top = 780.0
-offset_right = 1000.0
-offset_bottom = 985.0
+offset_left = 20.0
+offset_top = 515.0
+offset_right = 520.0
+offset_bottom = 665.0
 script = ExtResource("3_hotspot")
 art_id = "letters_pile"
 placeholder_color = Color(0.95, 0.94, 0.9, 1)
@@ -206,10 +206,10 @@ metadata/parallax = 12.0
 
 [node name="Letter" type="Control" parent="."]
 layout_mode = 0
-offset_left = 690.0
-offset_top = 718.0
-offset_right = 1110.0
-offset_bottom = 974.0
+offset_left = 80.0
+offset_top = 470.0
+offset_right = 440.0
+offset_bottom = 685.0
 script = ExtResource("3_hotspot")
 art_id = "jason_pipe_coffee"
 placeholder_color = Color(0.86, 0.8, 0.66, 1)

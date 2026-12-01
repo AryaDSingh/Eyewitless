@@ -13,7 +13,7 @@ extends Control
 ## - unroll / pop / stamp / grow: how the picture appears. grow = a small photo
 ##   that grows to full size. (zoom / zoom=0.7,0.4 still work: zooms into a spot.)
 ## - click: no button; the player clicks the picture itself.
-## - dark: a black screen with white words ("MORE INQUIRIES COMING…").
+## - dark: a black screen with white words ("TO BE CONTINUED…").
 ## - pull=<letter_art>,<front_art>: the picture is the back of an envelope; the
 ##   letter sits in it with the front flaps on top. Hovering the letter slides it
 ##   up out of the envelope; clicking it continues. All three pictures are the

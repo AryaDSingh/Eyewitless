@@ -76,6 +76,11 @@ const HEAD_HALF := 0.065
 ## The layer it stands behind (e.g. ../Houses): clicks only count where that
 ## layer is see-through, so the hidden part of it isn't clickable.
 @export var hidden_by: NodePath
+## Where it stands in Case 1 (before `case2` is set), if not where the scene puts it
+## (the park crowd has a Case 1 and a Case 2 layout, Samantha's references). Empty = same place.
+@export var case1_rect := Rect2()
+## Its parallax there, when it stands on different ground in Case 1 (-1 = the same).
+@export var case1_parallax := -1.0
 
 var _busy := false
 var _ran := false  # has run off (or had already when the scene loaded)
@@ -90,6 +95,9 @@ const FACES_LEFT: Array[String] = ["alex_dog", "park_dog_4", "park_cat_1", "park
 const TALL_TRAIL_SCALE := 2.3
 var _peek_out := false
 var _hop: Tween
+var _case2_rect := Rect2()  # where the scene put it (Case 2)
+var _in_case1 := false
+var _case2_parallax := 0.0
 var _trail_box := Rect2()  # a trail spot's box as placed in the scene (art_from_tracked)
 var _peek_tween: Tween
 ## 0 = hidden behind (where the scene puts it), 1 = peeking out. Moves by the
@@ -186,7 +194,29 @@ func _squash() -> void:
 	_feel.tween_property(self, "scale", Vector2(1.05, 1.05), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
+## Case 1 / Case 2 layouts: moves to case1_rect before `case2`, back after. Keeps the
+## parallax drift it has (moves by the difference).
+func _apply_layout() -> void:
+	if not case1_rect.has_area():
+		return
+	if not _case2_rect.has_area():
+		_case2_rect = Rect2(position, size)
+		_case2_parallax = get_meta("parallax", 0.0)
+	var want_case1 := not GameState.has_flag("case2")
+	if want_case1 == _in_case1:
+		return
+	var from := case1_rect if _in_case1 else _case2_rect
+	var to := case1_rect if want_case1 else _case2_rect
+	position += to.position - from.position
+	size = to.size
+	_in_case1 = want_case1
+	if case1_parallax >= 0.0:
+		# Moves with the ground under its feet (swaps before any drift: a fresh scene).
+		set_meta("parallax", case1_parallax if want_case1 else _case2_parallax)
+
+
 func refresh_visibility() -> void:
+	_apply_layout()
 	if art_from_tracked and art_id != GameState.tracked_art():
 		art_id = GameState.tracked_art()
 		_fit_trail()

@@ -30,6 +30,8 @@ signal hotspot_clicked(hotspot: Hotspot)
 ## Only show the tab once this flag is set (the office's "To the street" tab waits
 ## until you've seen Arya). Empty = always.
 @export var step_back_if_flag := ""
+## Draw people and animals back to front by their feet (each refresh): the park.
+@export var sort_by_feet := false
 
 ## Parallax: a child with metadata "parallax" drifts sideways against the mouse,
 ## up to that many pixels at the screen edges (0 or none = still). Far layers
@@ -146,3 +148,23 @@ func refresh() -> void:
 			child.modulate = Color(tint, child.modulate.a)  # keeps a fade going (dust puffs)
 	for hotspot in get_hotspots():
 		hotspot.refresh_visibility()
+	if sort_by_feet:
+		_sort_by_feet()
+
+
+## People and animals drawn back to front by where their feet are (the park's two
+## layouts put people in different rows). Only this location's own Hotspots move,
+## among the places they already take in the tree (so keep a scene's Hotspots together,
+## after its background layers: anything else between them would be shuffled too).
+func _sort_by_feet() -> void:
+	# Not those placed behind a layer on purpose (hidden_by, e.g. Diego behind the tree).
+	var movers: Array = get_children().filter(func(c): return c is Hotspot and (c as Hotspot).hidden_by.is_empty())
+	var slots: Array = movers.map(func(c): return c.get_index())
+	slots.sort()
+	movers.sort_custom(func(a, b):
+		var fa: float = a.position.y + a.size.y
+		var fb: float = b.position.y + b.size.y
+		# Same feet: keep the scene's own order (a click area stays above its drawing).
+		return fa < fb if not is_equal_approx(fa, fb) else a.get_index() < b.get_index())
+	for i in movers.size():
+		move_child(movers[i], slots[i])
