@@ -124,8 +124,6 @@ func set_ui_hidden(hidden: bool) -> void:
 	for node in find_children("*", "PanelContainer", true, false):
 		if node.has_meta("speech_bubble"):
 			node.visible = not hidden
-	for hotspot in get_hotspots():
-		hotspot.set_tag_hidden(hidden)
 
 
 func get_hotspots() -> Array[Hotspot]:

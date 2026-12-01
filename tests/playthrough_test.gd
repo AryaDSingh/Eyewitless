@@ -382,13 +382,11 @@ func _play_case2() -> void:
 	await _check_show_photo()
 	await _check_board()
 	var alex_dog: Hotspot = main.location.get_hotspot("AlexDog")
-	_expect(not alex_dog._tag.visible and alex_dog.knot == "", "Chase tags are hidden until you hover; clicking an animal only gets a bubble")
-	alex_dog.mouse_entered.emit()
-	_expect(alex_dog._tag.visible, "hovering a chaseable animal shows its Chase tag")
-	alex_dog.mouse_exited.emit()
-	_expect(alex_dog._tag.visible, "the tag lingers so the mouse can reach it")
-	await get_tree().create_timer(Hotspot.TAG_LINGER + 0.1).timeout
-	_expect(not alex_dog._tag.visible, "the tag goes once the mouse has left")
+	# The Grab button is in the animal's speech bubble (a floating tag got covered by bubbles).
+	_expect(alex_dog.knot == "" and alex_dog.tag_active(), "clicking a chaseable animal only gets a bubble, with a Grab button")
+	alex_dog.clicked.emit(alex_dog)
+	await get_tree().create_timer(0.3).timeout
+	_expect(alex_dog.find_child("TagButton", true, false) != null, "the animal's bubble has the Grab button")
 	await _click("ParkDog1")
 	_expect(not Story.is_running and not GameState.has_flag("tracked"), "clicking an animal doesn't start a chase")
 	alex_dog.chase()

@@ -79,16 +79,8 @@ var _ran := false  # has run off (or had already when the scene loaded)
 var _running := false
 var _exchanges := 0  # how many times this hotspot has answered
 var _feel: Tween
-var _tag: Button
-var _tag_hidden := false  # the camera hides it, so it's never in a photo
-## The tag only shows on hover (over the animal or the tag), lingering a moment
-## so the mouse can reach it, and for a few seconds after a click (touch screens).
-const TAG_LINGER := 0.3
-const TAG_AFTER_CLICK := 3.0
-var _over_animal := false
-var _over_tag := false
-var _tag_lingering := false
-var _linger_id := 0  # only the latest linger timer counts
+## A bubble with the Grab / Arrest button stays a bit longer, and while the mouse is on it.
+const TAG_BUBBLE_EXTRA := 2.0
 var _peek_out := false
 var _hop: Tween
 var _peek_tween: Tween
@@ -119,21 +111,6 @@ func _ready() -> void:
 	# without outlines or tints.
 	mouse_entered.connect(_bounce.bind(Vector2(1.05, 1.05), 0.15))
 	mouse_exited.connect(_bounce.bind(Vector2.ONE, 0.15))
-	if chase_knot != "":
-		_tag = Button.new()
-		_tag.name = "ChaseTag"
-		_tag.text = tag_text
-		_tag.theme_type_variation = &"SmallTagButton"
-		_tag.pressed.connect(chase)
-		_tag.mouse_entered.connect(_hover_tag.bind(true, true))
-		_tag.mouse_exited.connect(_hover_tag.bind(true, false))
-		mouse_entered.connect(_hover_tag.bind(false, true))
-		mouse_exited.connect(_hover_tag.bind(false, false))
-		add_child(_tag)
-		Story.started.connect(_update_tag)
-		Story.finished.connect(_update_tag)
-		_tag.position = Vector2((size.x - _tag.get_combined_minimum_size().x) / 2, -_tag.get_combined_minimum_size().y - 6)
-		_update_tag()
 
 
 ## Jason's poop for fun (main.gd poop mode): people and animals, not scenery.
@@ -144,10 +121,18 @@ func can_be_pooped() -> bool:
 	return false
 
 
-## The tag (Grab / Arrest): plays chase_knot.
-func chase() -> void:
-	# The tag's own cooldown, so pressing it right after clicking the animal still works.
-	if Story.is_running or not Audio.try_click(_tag if _tag else self):
+## The Grab / Arrest button is in this hotspot's speech bubble while the tag is
+## on (tag_while set, tag_until not): click the animal, then press it.
+func tag_active() -> bool:
+	return chase_knot != "" and GameState.has_flag(tag_while) and not GameState.has_flag(tag_until)
+
+
+## The Grab / Arrest button: plays chase_knot. `by` is the button (its own click
+## cooldown, so pressing it right after clicking the animal still works).
+func chase(by: Object = null) -> void:
+	if by and not tag_active():
+		return  # the hunt / arrest is over: the button does nothing
+	if Story.is_running or not Audio.try_click(by if by else self):
 		return
 	EventLog.log_event("chase_pressed", {"location": GameState.current_location, "hotspot": String(name)})
 	Story.run(chase_knot)  # first: starting a story clears old bubbles
@@ -155,38 +140,6 @@ func chase() -> void:
 		Audio.play_sfx(Audio.take(sfx, _exchanges), sfx_pitch)
 		_exchanges += 1
 		say(tag_bubble)  # its protest shows while the story plays
-
-
-func _hover_tag(on_tag: bool, inside: bool) -> void:
-	if on_tag:
-		_over_tag = inside
-	else:
-		_over_animal = inside
-	if not inside:
-		_show_tag_for(TAG_LINGER)
-	_update_tag()
-
-
-func _show_tag_for(seconds: float) -> void:
-	_linger_id += 1
-	var id := _linger_id
-	_tag_lingering = true
-	get_tree().create_timer(seconds).timeout.connect(func():
-		if id == _linger_id:
-			_tag_lingering = false
-			_update_tag())
-
-
-func set_tag_hidden(hidden: bool) -> void:
-	_tag_hidden = hidden
-	_update_tag()
-
-
-func _update_tag() -> void:
-	if _tag:
-		# Not while someone's talking (it would sit on the dialogue box).
-		var wanted := _over_animal or _over_tag or _tag_lingering
-		_tag.visible = wanted and not _tag_hidden and not Story.is_running and GameState.has_flag(tag_while) and not GameState.has_flag(tag_until)
 
 
 ## Hover and clicks only count on the drawing, not its see-through corners, so
@@ -205,8 +158,6 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 		if Audio.try_click(self):
 			_squash()
-			if _tag:
-				_show_tag_for(TAG_AFTER_CLICK)
 			clicked.emit(self)
 
 
@@ -245,7 +196,6 @@ func refresh_visibility() -> void:
 		_peek_to(shown)
 		return
 	visible = shown
-	_update_tag()
 
 
 func _warm_cover() -> void:
@@ -353,25 +303,51 @@ func play_exchange(detective_says: Callable) -> void:
 	var reply := replies[turn] if turn < replies.size() else ""
 	if question != "":
 		await detective_says.call(question)
-	if reply != "":
+	var with_tag := tag_active()
+	if reply != "" or with_tag:
 		Audio.play_sfx(Audio.take(sfx, _exchanges - 1), sfx_pitch)  # its voice's next take each click
-		await say(reply)
+		await say(reply, with_tag)
 	_busy = false
 
 
 ## Shows a speech bubble above this hotspot for a moment, its tail on the
 ## left. All-caps lines ("NO!") get the shout bubble.
-func say(text: String) -> void:
+func _hide_tag_button(button: Button) -> void:
+	if is_instance_valid(button) and not tag_active():
+		button.hide()
+
+
+## `with_tag`: the Grab / Arrest button sits under the words (never covered by
+## the bubble, the way a floating tag was).
+func say(text: String, with_tag := false) -> void:
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.set_meta("speech_bubble", true)  # the camera hides these
-	var shout := text == text.to_upper() and text.ends_with("!") and text.to_lower() != text
+	var shout := text == text.to_upper() and text.ends_with("!") and text.to_lower() != text and not with_tag
 	panel.add_theme_stylebox_override("panel", _bubble_style(
 			"shout" if shout else "left"))
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override("separation", 8)
+	panel.add_child(column)
 	var label := Label.new()
 	label.text = text if speaker_name == "" else "%s: %s" % [speaker_name, text]
 	label.add_theme_font_size_override("font_size", 36)
-	panel.add_child(label)
+	label.visible = text != ""
+	column.add_child(label)
+	if with_tag:
+		var button := Button.new()
+		button.name = "TagButton"
+		button.text = tag_text
+		button.theme_type_variation = &"SmallTagButton"
+		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.pressed.connect(func(): chase(button))
+		column.add_child(button)
+		# Gone as soon as it's not needed (the hunt or the arrest is over).
+		var hide_check := _hide_tag_button.bind(button)
+		GameState.changed.connect(hide_check)
+		panel.tree_exiting.connect(func(): if GameState.changed.is_connected(hide_check): GameState.changed.disconnect(hide_check))
 	# The bubble art's ends (tail 150 + far side 40) don't shrink, so short replies
 	# like "Coo." need a minimum width or the far end gets cut off.
 	if not shout:
@@ -412,7 +388,11 @@ func say(text: String) -> void:
 	pop.tween_property(panel, "scale", Vector2.ONE, 0.1).set_trans(Tween.TRANS_SINE)
 	# A tree timer, so a story awaiting this bubble (`~ bubble`) always carries on,
 	# even if the place is left meanwhile.
-	await get_tree().create_timer(BUBBLE_SECONDS + BUBBLE_PER_WORD * text.split(" ", false).size()).timeout
+	await get_tree().create_timer(BUBBLE_SECONDS + BUBBLE_PER_WORD * text.split(" ", false).size()
+			+ (TAG_BUBBLE_EXTRA if with_tag else 0.0)).timeout
+	# The button bubble waits while the mouse is on it (reaching for the button).
+	while with_tag and is_instance_valid(panel) and panel.visible 			and panel.get_global_rect().has_point(panel.get_global_mouse_position()):
+		await get_tree().create_timer(0.25).timeout
 	if is_instance_valid(panel):  # the map may have cleared it already
 		panel.queue_free()
 
