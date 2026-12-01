@@ -47,6 +47,9 @@ func _ready() -> void:
 	characters = _load_json(CHARACTERS_FILE)
 	for path in CASE_FILES:
 		var case_data := _load_json(path)
+		if case_data.is_empty() or not case_data.has("id"):
+			push_error("Couldn't load case file %s (skipped)" % path)
+			continue
 		cases[case_data.id] = case_data
 		for clue_id in case_data.get("clues", {}):
 			var clue: Dictionary = case_data.clues[clue_id].duplicate()

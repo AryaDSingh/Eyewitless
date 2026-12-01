@@ -620,5 +620,6 @@ func end_game() -> void:
 	await card_screen.show_card("none", "THE END", "Play again")
 	Story.stop()
 	GameState.reset()
+	Audio.play_ambience("")  # the last place's sound stops (Audio is an autoload, so it outlives the reload)
 	EventLog.start_session()
 	get_tree().reload_current_scene()

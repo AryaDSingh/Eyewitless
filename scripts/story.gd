@@ -73,7 +73,10 @@ func parse_file(path: String) -> void:
 			continue
 		if line.begins_with("==="):
 			current = []
-			knots[line.trim_prefix("===").strip_edges()] = current
+			var knot_name := line.trim_prefix("===").strip_edges()
+			if knots.has(knot_name):
+				push_error("%s:%d: there's already a knot called '%s' (this one replaces it)" % [path, line_number, knot_name])
+			knots[knot_name] = current
 			has_knot = true
 			last_line = {}
 			continue
@@ -250,6 +253,9 @@ func _run_command(command: String, args: String) -> String:
 		"unlock":
 			# `~ unlock alex_house quiet`: on the map, without the badge and red "new" circle.
 			var parts := args.split(" ", false)
+			if parts.is_empty():
+				push_error("~ unlock needs a place, e.g. ~ unlock park")
+				return ""
 			GameState.unlock_location(parts[0], parts.size() > 1 and parts[1] == "quiet")
 		"time":
 			GameState.set_night(args == "night")

@@ -262,6 +262,10 @@ func _crossfade(player: AudioStreamPlayer, id: String) -> void:
 		_fades[player].kill()
 	var tween := create_tween()
 	_fades[player] = tween
+	# Back to the same sound before its fade-out finished (A, B, back to A): just fade it up again.
+	if id != "" and player.playing and player.stream != null and player.stream == find_stream(id):
+		tween.tween_property(player, "volume_db", 0.0, FADE_SECONDS / 2)
+		return
 	if player.playing:
 		tween.tween_property(player, "volume_db", SILENT_DB, FADE_SECONDS / 2)
 	tween.tween_callback(_start_loop.bind(player, id))

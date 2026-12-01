@@ -389,7 +389,13 @@ func _play_case2() -> void:
 	_expect(alex_dog.find_child("TagButton", true, false) != null, "the animal's bubble has the Grab button")
 	await _click("ParkDog1")
 	_expect(not Story.is_running and not GameState.has_flag("tracked"), "clicking an animal doesn't start a chase")
-	alex_dog.chase()
+	var grab := alex_dog.find_child("TagButton", true, false) as Button
+	if grab == null or not grab.visible:  # the bubble may have closed meanwhile: click the dog again
+		alex_dog.clicked.emit(alex_dog)
+		await get_tree().create_timer(0.3).timeout
+		grab = alex_dog.find_child("TagButton", true, false) as Button
+	await get_tree().create_timer(1.1).timeout  # past the click cooldown
+	grab.pressed.emit()  # the Grab button in the dog's bubble
 	await _settle()
 	_expect(GameState.has_flag("tracked_alex_dog"), "picking Alex's dog sends Jason after it")
 	_expect(EventLog.has_event_with("knot", "pick_alex_dog_legs"), "seeing the dog last night pays off")

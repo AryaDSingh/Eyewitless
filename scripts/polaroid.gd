@@ -134,6 +134,8 @@ static var _edges := {}
 static func _top_edge(texture: Texture2D) -> Vector3:
 	if not _edges.has(texture):
 		var image := texture.get_image()
+		if image == null or image.is_empty():
+			return Vector3(0, 1, 0)  # no pixels to read: treat the top as straight
 		if image.is_compressed():
 			image.decompress()
 		var w := image.get_width()

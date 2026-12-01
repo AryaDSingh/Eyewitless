@@ -16,7 +16,6 @@ const HUD_BOTTOM := 150.0
 const BUBBLE_LEFT := preload("res://art/ui/bubble_speech_left.png")
 const BUBBLE_RIGHT := preload("res://art/ui/bubble_speech_right.png")
 const BUBBLE_SHOUT := preload("res://art/ui/bubble_shout.png")
-## How far the bubble's tail is from its side, in pixels.
 ## The tail's tip, from the left edge of the (left-tailed) bubble art.
 const TAIL_TIP := 75.0
 ## Mouth height and head size, as parts of a drawing's height (people drawn head to toe).
@@ -53,8 +52,8 @@ const HEAD_HALF := 0.065
 ## Their name, shown in their speech bubbles ("Marcus: Wanna climb with me?").
 ## Empty = no name (pigeons, ducks, things).
 @export var speaker_name := ""
-## Something you can chase: a "Chase" tag floats over it (during the hunt) and
-## plays this knot. Clicking the animal itself only gets its bubble and sound.
+## Something you can chase / arrest: while its tag is on, clicking it shows its bubble
+## with a Grab / Arrest button, which plays this knot.
 @export var chase_knot := ""
 ## The tag's word, and when it shows: while tag_while is set, until tag_until is
 ## (Case 2's dog hunt: "Grab"; Case 1's plaza: "Arrest" once you have Felix's photo).
@@ -310,13 +309,18 @@ func play_exchange(detective_says: Callable) -> void:
 	_busy = false
 
 
-## Shows a speech bubble above this hotspot for a moment, its tail on the
-## left. All-caps lines ("NO!") get the shout bubble.
 func _hide_tag_button(button: Button) -> void:
-	if is_instance_valid(button) and not tag_active():
+	if is_instance_valid(button) and not tag_active() and button.visible:
 		button.hide()
+		# The bubble shrinks to fit; its bottom (the tail) stays where it was.
+		var panel := button.get_parent().get_parent() as Control
+		var before := panel.size.y
+		panel.reset_size()
+		panel.position.y += before - panel.size.y
 
 
+## Shows a speech bubble over this hotspot for a moment, its tail coming out of
+## the head. All-caps lines ("NO!") get the shout bubble.
 ## `with_tag`: the Grab / Arrest button sits under the words (never covered by
 ## the bubble, the way a floating tag was).
 func say(text: String, with_tag := false) -> void:
@@ -365,6 +369,10 @@ func say(text: String, with_tag := false) -> void:
 	var top_left := tip - Vector2(tail_x, bubble_size.y)
 	if shout:
 		top_left = tip - Vector2(bubble_size.x / 2, bubble_size.y)
+	elif top_left.y >= HUD_BOTTOM and top_left.x + bubble_size.x > screen.x - 8:
+		panel.add_theme_stylebox_override("panel", _bubble_style("right"))
+		tail_x = bubble_size.x - TAIL_TIP
+		top_left = tip - Vector2(tail_x, bubble_size.y)
 	elif top_left.y < HUD_BOTTOM:
 		# No room above (the HUD): beside the head instead, the tail in at mouth level,
 		# so it never covers the face. Right side if it fits, else the mirrored bubble on the left.
@@ -391,54 +399,62 @@ func say(text: String, with_tag := false) -> void:
 	await get_tree().create_timer(BUBBLE_SECONDS + BUBBLE_PER_WORD * text.split(" ", false).size()
 			+ (TAG_BUBBLE_EXTRA if with_tag else 0.0)).timeout
 	# The button bubble waits while the mouse is on it (reaching for the button).
-	while with_tag and is_instance_valid(panel) and panel.visible 			and panel.get_global_rect().has_point(panel.get_global_mouse_position()):
+	while with_tag and is_instance_valid(panel) and panel.visible and panel.get_global_rect().has_point(panel.get_global_mouse_position()):
 		await get_tree().create_timer(0.25).timeout
 	if is_instance_valid(panel):  # the map may have cleared it already
 		panel.queue_free()
+
+
+## Where the head is in each drawing (as parts of its width and height), found once.
+static var _head_cache: Dictionary = {}  # Texture2D -> Vector2(head x, hair top)
 
 
 ## Where the head is, on screen: its top (centred over the head, found from the
 ## drawing's topmost pixels), its left and right edges, and the mouth's height.
 func _head() -> Dictionary:
 	var drawn := get_drawn_rect()
-	var head_x := drawn.get_center().x
-	var head_y := drawn.position.y  # the top of the hair, once found
-	var image: Image = _images.get(_texture) if _texture else null
-	if _texture and image == null and not cover:
-		is_drawn_at(drawn.get_center())  # loads the drawing's pixels into the cache
-		image = _images.get(_texture)
-	if image and not cover:
-		# The topmost 5% of the drawing: the top of the head (hair).
-		var w := image.get_width()
-		var top := -1
-		for y in image.get_height():
-			for x in range(0, w, 3):
-				if image.get_pixel(x, y).a > 0.5:
-					top = y
-					break
-			if top >= 0:
-				break
-		if top >= 0:
-			var band := int(image.get_height() * 0.05)
-			var lo := w
-			var hi := -1
-			for y in range(top, mini(top + band + 1, image.get_height())):
-				for x in range(0, w, 2):
-					if image.get_pixel(x, y).a > 0.5:
-						lo = mini(lo, x)
-						hi = maxi(hi, x)
-			if hi >= lo:
-				head_x = drawn.position.x + (lo + hi) / 2.0 / w * drawn.size.x
-			head_y = drawn.position.y + float(top) / image.get_height() * drawn.size.y
+	var spot := Vector2(0.5, 0.0)  # head x, hair top (parts of the drawing)
+	if _texture and not cover:
+		if not _head_cache.has(_texture):
+			_head_cache[_texture] = _find_head()
+		spot = _head_cache[_texture]
+	var head_x := drawn.position.x + spot.x * drawn.size.x
+	var head_y := drawn.position.y + spot.y * drawn.size.y
 	var tall := drawn.end.y - head_y  # the figure itself, top of the hair to the feet
 	var half := minf(tall * HEAD_HALF, drawn.size.x * 0.4)
+	var mouth := head_y + tall * MOUTH_AT
+	# Whole points through the transform, so a leaning (Felix) or flipped drawing works too.
 	var xf := get_global_transform()
+	var a := xf * Vector2(head_x - half, mouth)
+	var b := xf * Vector2(head_x + half, mouth)
 	return {
 		"top": xf * Vector2(head_x, head_y),
-		"left": (xf * Vector2(head_x - half, 0)).x,
-		"right": (xf * Vector2(head_x + half, 0)).x,
-		"mouth_y": (xf * Vector2(0, head_y + tall * MOUTH_AT)).y,
+		"left": minf(a.x, b.x),
+		"right": maxf(a.x, b.x),
+		"mouth_y": (a.y + b.y) / 2.0,
 	}
+
+
+## The top of the hair (the topmost pixels) and the middle of the head, as parts of
+## the drawing. Scans the pixels once per drawing (_head caches it).
+func _find_head() -> Vector2:
+	if not _images.has(_texture):
+		is_drawn_at(get_drawn_rect().get_center())  # loads the drawing's pixels into the cache
+	var image: Image = _images.get(_texture)
+	if image == null or image.is_empty():
+		return Vector2(0.5, 0.0)
+	var top := image.get_used_rect().position.y  # the first row with any pixel
+	var w := image.get_width()
+	var band := int(image.get_height() * 0.05)  # the top 5%: the head (hair)
+	var lo := w
+	var hi := -1
+	for y in range(top, mini(top + band + 1, image.get_height())):
+		for x in range(0, w, 2):
+			if image.get_pixel(x, y).a > 0.5:
+				lo = mini(lo, x)
+				hi = maxi(hi, x)
+	var head_x := (lo + hi) / 2.0 / w if hi >= lo else 0.5
+	return Vector2(head_x, float(top) / image.get_height())
 
 
 static func _bubble_style(kind: String) -> StyleBoxTexture:

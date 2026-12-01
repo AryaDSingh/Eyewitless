@@ -83,7 +83,10 @@ func _setup() -> void:
 
 func _on_switch_input(event: InputEvent, i: int) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		toggle(i)
+		if Story.ui and Story.ui.get("poop_mode"):
+			return  # poop mode is for people and animals, not lamps
+		if Audio.try_click(_lamps[i].switch):
+			toggle(i)
 
 
 ## Switches lamp `i` off or on (not while someone's talking).
