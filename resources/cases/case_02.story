@@ -836,7 +836,7 @@ Pigeon: Check yer map, guv!
 # Poop for fun from here on: Jason's HUD icon (main.gd poop mode). No tracking.
 ~ voice voice_jason_32
 Pigeon: An' if anyone gets on yer nerves, guv… just give us the nod.
-~ tool pigeon
+# (No corner Jason in the HUD: removed after playtests.)
 
 
 # --- Following the poop trail: bar, plaza, then Alex's house -----------------------

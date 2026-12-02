@@ -34,9 +34,20 @@ var _badges: Dictionary = {}  # "notebook" / "map" -> Label
 @onready var _objective_label: Label = %ObjectiveLabel
 @onready var _held_photo: Polaroid = %HeldPhoto
 @onready var _time_icon: PlaceholderArt = %TimeOfDay
+var _time_label := Label.new()  # "Day" / "Night" under the sun or moon
 
 
 func _ready() -> void:
+	_time_label.text = "Day"
+	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_time_label.add_theme_font_size_override("font_size", 22)
+	_time_label.add_theme_color_override("font_color", Color(0.98, 0.98, 0.95))
+	_time_label.add_theme_color_override("font_outline_color", Color(0.12, 0.12, 0.12))
+	_time_label.add_theme_constant_override("outline_size", 8)
+	_time_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_time_label.position = Vector2(-25, 66)
+	_time_label.size = Vector2(120, 28)
+	_time_icon.add_child(_time_label)
 	for target in ICONS:
 		var button := _button_for(target)
 		button.icon = ICONS[target]
@@ -79,15 +90,16 @@ func _ready() -> void:
 			hold_photo("", ""))
 
 
-## Top right: a sun by day, a moon at night (art/time_day, art/time_night).
-## It flips over when the time changes.
+## Top right: a sun by day, a moon at night (art/time_day, art/time_night), drawn
+## without a paper badge and with a word under it, so it doesn't look like a button
+## (playtests tried to click the old badge). It flips over when the time changes.
 func _update_time() -> void:
 	var art := "time_night" if GameState.is_night else "time_day"
 	if art == _time_icon.art_id:
 		return
 	var swap := func():
 		_time_icon.art_id = art
-		_time_icon.tooltip_text = "Night" if GameState.is_night else "Day"
+		_time_label.text = "Night" if GameState.is_night else "Day"
 	if not _time_icon.is_visible_in_tree():
 		swap.call()
 		return
