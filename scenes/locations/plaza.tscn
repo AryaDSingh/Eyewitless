@@ -14,6 +14,8 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_location")
 location_id = "plaza"
+empty_at_night = true
+ambience_night = "amb_plaza_night"
 display_name = "Plaza"
 on_enter_knot = "plaza_enter"
 ambience = "amb_plaza"
@@ -591,4 +593,94 @@ tag_text = "Arrest"
 tag_while = "got_pigeon_photo"
 tag_until = "pigeon_caught"
 tag_bubble = "HONK!!"
+
+[node name="NightPigeon1" type="Control" parent="."]
+layout_mode = 0
+offset_left = 918.3
+offset_top = 272.9
+offset_right = 1018.0
+offset_bottom = 374.4
+script = ExtResource("3_hotspot")
+photo_as = "pigeon,animal"
+art_id = "plaza_pigeon_18"
+show_placeholder = false
+bubble = "Coo."
+sfx = "pigeon_accent_pigeon_sounds"
+metadata/night_only = true
+metadata/at_night = true
+
+[node name="NightPigeon2" type="Control" parent="."]
+layout_mode = 0
+offset_left = 811.2
+offset_top = 447.1
+offset_right = 949.2
+offset_bottom = 540.7
+script = ExtResource("3_hotspot")
+photo_as = "pigeon,animal"
+art_id = "plaza_pigeon_13"
+show_placeholder = false
+bubble = "*whispers*"
+sfx = "pigeon_accent_pigeon_sounds"
+metadata/night_only = true
+metadata/at_night = true
+
+[node name="NightPigeon3" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1113.7
+offset_top = 416.5
+offset_right = 1226.6
+offset_bottom = 548.1
+script = ExtResource("3_hotspot")
+photo_as = "pigeon,animal"
+art_id = "plaza_pigeon_16"
+show_placeholder = false
+bubble = "Coo coo…"
+sfx = "pigeon_accent_pigeon_sounds"
+metadata/night_only = true
+metadata/at_night = true
+
+[node name="NightPigeon4" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1231.0
+offset_top = 485.6
+offset_right = 1349.4
+offset_bottom = 638.2
+script = ExtResource("3_hotspot")
+photo_as = "pigeon,animal"
+art_id = "plaza_pigeon_20"
+show_placeholder = false
+bubble = "Shh!"
+sfx = "pigeon_accent_pigeon_sounds"
+metadata/night_only = true
+metadata/at_night = true
+
+[node name="NightPigeon5" type="Control" parent="."]
+layout_mode = 0
+offset_left = 753.9
+offset_top = 530.0
+offset_right = 846.4
+offset_bottom = 645.3
+script = ExtResource("3_hotspot")
+photo_as = "pigeon,animal"
+art_id = "plaza_pigeon_3"
+show_placeholder = false
+bubble = "*nods*"
+sfx = "pigeon_accent_pigeon_sounds"
+metadata/night_only = true
+metadata/at_night = true
+
+[node name="NightPigeon6" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1034.4
+offset_top = 587.0
+offset_right = 1126.0
+offset_bottom = 705.3
+script = ExtResource("3_hotspot")
+photo_as = "pigeon,animal"
+art_id = "plaza_pigeon_6"
+show_placeholder = false
+bubble = "Coo!"
+sfx = "pigeon_accent_pigeon_sounds"
+metadata/night_only = true
+metadata/at_night = true
 

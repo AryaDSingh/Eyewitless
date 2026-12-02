@@ -36,7 +36,7 @@ A missing file is skipped, so the game still runs.
 | `music_bar` | Bar (muffled, as if through a wall) | "Drunken Saloon", OpenGameArt, CC0 |
 
 ## Background loops
-**Only `amb_bar` and `amb_plaza` are on for now.** Set `ambience` on a location scene to use the others.
+Each location scene sets `ambience` (day) and, for the places you can visit at night, `ambience_night`.
 
 | Name | Where | Source |
 |---|---|---|
@@ -44,10 +44,14 @@ A missing file is skipped, so the game still runs.
 | `amb_pond` | Pond | BigSoundBank #0691 "Pond in a field", CC0, first 60 s, louder |
 | `amb_plaza` | Plaza (crowd) | "Ambiente Plaza 01" by robertomikihiro, Pixabay (#460479), Pixabay Content License |
 | `amb_bar` | Bar (crowd chatter) | "Busy bar and restaurant ambience with crowd and background chatter" by jadeallencook, Pixabay (#339222), Pixabay Content License |
+| `amb_park_night` | Park at night: crickets with an owl now and then | Freesound community (night-cricket-ambience-22484) + mightuser (sound-of-hooting-owls-in-nighttime-hd-263177), Pixabay |
+| `amb_night_crickets` | Bar and pond at night | Freesound community (night-cricket-ambience-22484), Pixabay |
+| `amb_plaza_night` | Plaza at night: the pigeon meeting | Freesound community (pigeons-and-squabs-71023), Pixabay |
 
 ## Sound effects
 | Name | When | Source |
 |---|---|---|
+| `voice_jason_night` | Jason's once-only line when you first wander somewhere at night (night_roam) | Arya's recording |
 | `voice_jason_hint_1` to `_5` | Jason's dog-hunt hints (nudge_dog in case_02.story) | Arya's recordings |
 | `voice_jason_01` to `_49` | Jason's Case 2 lines (numbered as in the recording script; 48 = case board 'Lovely snap', 49 = flower shop 'Coo, guv'). 30 is boosted +33% | Arya's recordings |
 | `sfx_arya_coo` (_1 to _3) | Arya cooing outside the window and on the street | Team recording (cooing arya.mp3), cut into single coos, not pitched |

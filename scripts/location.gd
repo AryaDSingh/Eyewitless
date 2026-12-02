@@ -32,6 +32,11 @@ signal hotspot_clicked(hotspot: Hotspot)
 @export var step_back_if_flag := ""
 ## Draw people and animals back to front by their feet (each refresh): the park.
 @export var sort_by_feet := false
+## At night everyone here is gone (Case 2 night wandering), except Hotspots with
+## metadata at_night = true. Those with night_only = true only show at night.
+@export var empty_at_night := false
+## The background loop at night (Case 2), instead of `ambience`. Empty = the same.
+@export var ambience_night := ""
 
 ## Parallax: a child with metadata "parallax" drifts sideways against the mouse,
 ## up to that many pixels at the screen edges (0 or none = still). Far layers
@@ -148,6 +153,10 @@ func refresh() -> void:
 			child.modulate = Color(tint, child.modulate.a)  # keeps a fade going (dust puffs)
 	for hotspot in get_hotspots():
 		hotspot.refresh_visibility()
+		if hotspot.get_meta("night_only", false) and not GameState.is_night:
+			hotspot.visible = false
+		elif empty_at_night and GameState.is_night and not hotspot.get_meta("at_night", false):
+			hotspot.visible = false
 	if sort_by_feet:
 		_sort_by_feet()
 

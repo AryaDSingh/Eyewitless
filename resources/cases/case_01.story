@@ -289,7 +289,7 @@ Arya: OK. You do 1000 hours of social service; help the Detective solve cases!
 Pigeon_unnamed: Fair enough, guv. You got yerself a deal!
 Arya: And wear a hat to cover your bald head…
 # Jason in his little party hat (Ruby's drawing).
-~ card pigeon_hat_card | | NEXT | pop
+~ card pigeon_hat_card | | WEAR IT! | pop
 ~ voice voice_pigeon_mick
 Pigeon_unnamed: [i]Yeah, yeah, take the mick, why don't ya…[/i]
 Arya: Off you go now, it's getting dark.

@@ -145,9 +145,14 @@ func _process(delta: float) -> void:
 		Story.run("nudge")
 
 
+## Places you can go at night (Case 2): the park, bar, plaza and pond are empty (Location.empty_at_night);
+## the street plays its own night scenes.
+const NIGHT_OPEN := ["park", "bar", "plaza", "pond", "street"]  # the street: its own night scenes
+
+
 func travel_to(location_id: String) -> void:
 	# Close-ups (the office window) go back the way they came, so their step-back
-	# knot still runs. At night that's the office, the only place to go anyway.
+	# knot still runs.
 	if location and location.step_back_knot != "" and location.step_back_on_travel:
 		Story.run(location.step_back_knot)
 		return
@@ -155,8 +160,9 @@ func travel_to(location_id: String) -> void:
 	if GameState.has_flag("morning") and not GameState.has_flag("letter_read") and location_id != GameState.current_location:
 		Story.run("letter_first")
 		return
-	# At night (Case 2) the only place to go is the office.
-	if GameState.is_night and location_id != "office":
+	# At night (Case 2) the office, plus a few empty places to wander (NIGHT_OPEN, playtests
+	# wanted to explore). Others get their "too late" line.
+	if GameState.is_night and location_id != "office" and location_id not in NIGHT_OPEN:
 		if location_id != GameState.current_location:
 			var knot := "too_late_" + location_id
 			Story.run(knot if Story.knots.has(knot) else "too_late")
@@ -267,6 +273,49 @@ func set_poop_mode(on: bool) -> void:
 	EventLog.log_event("poop_mode", {"on": on})
 
 
+var _night_pigeons_bothered := {}  # names of the night pigeons clicked (the storm easter egg)
+
+
+## The pigeon meeting's revenge: blobs rain down all over the screen, the Detective
+## screams (`pigeon_storm` in case_02.story), then it all slides away.
+func _pigeon_storm() -> void:
+	await get_tree().create_timer(1.2).timeout  # let the last pigeon's coo finish
+	EventLog.log_event("pigeon_storm")
+	var screen := get_viewport_rect().size
+	var splats: Array[Control] = []
+	for i in 34:
+		var splat := PlaceholderArt.new()
+		splat.art_id = "poop_blob_%d" % randi_range(2, 4)
+		splat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var s := randf_range(150, 330)
+		splat.size = Vector2(s, s * 0.8)
+		splat.pivot_offset = splat.size / 2
+		splat.position = Vector2(randf_range(-80, screen.x - 80), randf_range(-60, screen.y - 80))
+		splat.rotation = randf_range(-0.8, 0.8)
+		splat.scale = Vector2.ONE * 0.2
+		splat.modulate.a = 0.0
+		add_child(splat)
+		move_child(splat, dialogue_box.get_index())  # over the scene and HUD, under the dialogue box (scream readable)
+		splats.append(splat)
+		var pop := create_tween()
+		pop.tween_interval(i * 0.045)
+		pop.tween_property(splat, "modulate:a", 1.0, 0.01)
+		pop.tween_property(splat, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if i % 4 == 0:
+			pop.tween_callback(Audio.play_sfx.bind("sfx_poop_splat", randf_range(0.85, 1.15)))
+	impact()
+	await get_tree().create_timer(34 * 0.045 + 0.3).timeout
+	while Story.is_running:  # another scene started meanwhile (the map): scream after it
+		await Story.finished
+	await Story.run("pigeon_storm")
+	# Slides down the screen and off.
+	for splat in splats:
+		var slide := create_tween().set_parallel()
+		slide.tween_property(splat, "position:y", splat.position.y + randf_range(120, 260), 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		slide.tween_property(splat, "modulate:a", 0.0, 0.9)
+		slide.chain().tween_callback(splat.queue_free)
+
+
 func _poop_on(hotspot: Hotspot) -> void:
 	set_poop_mode(false)
 	if not hotspot.can_be_pooped():
@@ -325,6 +374,12 @@ func _on_hotspot_clicked(hotspot: Hotspot) -> void:
 		Story.run(hotspot.knot)
 	else:
 		hotspot.play_exchange(_detective_says)
+	# Easter egg: bother three of the night pigeons at their meeting and they all let fly.
+	if hotspot.get_meta("night_only", false) and not GameState.has_flag("pigeon_storm"):
+		_night_pigeons_bothered[hotspot.name] = true
+		if _night_pigeons_bothered.size() >= 3:
+			GameState.set_flag("pigeon_storm")
+			_pigeon_storm()
 
 
 ## The Detective's side of a quick hotspot exchange: the dialogue box, like
@@ -472,10 +527,13 @@ func go_to(location_id: String) -> void:
 	_arrive_tween.tween_property(_arrive_fade, "color:a", 0.0, 0.35).set_trans(Tween.TRANS_SINE)
 	location.hotspot_clicked.connect(_on_hotspot_clicked)
 	Audio.play_music(location.music)
-	Audio.play_ambience(location.ambience)
+	Audio.play_ambience(location.ambience_night if GameState.is_night and location.ambience_night != "" else location.ambience)
 	Audio.set_muffled(location.muffle_music)
 	GameState.enter_location(location_id)
-	if location.on_enter_knot != "":
+	var night_knot := "night_" + location.location_id
+	if GameState.is_night and location.empty_at_night and Story.knots.has(night_knot):
+		Story.run(night_knot)  # an empty place at night: just an arrival thought
+	elif location.on_enter_knot != "":
 		Story.run(location.on_enter_knot)
 
 

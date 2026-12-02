@@ -131,6 +131,9 @@ func _draw() -> void:
 		return
 	draw_rect(rect, placeholder_color)
 	draw_rect(rect, placeholder_color.darkened(0.45), false, 3.0)
+	# The art id label is for the team in the Godot editor; players just see the plain box.
+	if not Engine.is_editor_hint():
+		return
 	var label := art_id if art_id != "" else "(no art_id)"
 	var font := get_theme_default_font()
 	var font_size := clampi(int(minf(size.x / maxf(label.length(), 1) * 1.7, size.y * 0.3)), 10, 40)

@@ -16,8 +16,9 @@ script = ExtResource("1_location")
 location_id = "alex_house"
 display_name = "Alex's House"
 on_enter_knot = "alex_house_enter"
+ambience = "amb_park"
 
-[node name="Background" type="Control" parent="."]
+[node name="Sky" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -25,18 +26,66 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+color = Color(0.173, 0.173, 0.173, 1)
+
+[node name="Hills" type="Control" parent="."]
+layout_mode = 0
+offset_left = -40.0
+offset_right = 2120.0
+offset_bottom = 1080.0
+mouse_filter = 2
+script = ExtResource("2_art")
+art_id = "bg_park_hills"
+show_placeholder = false
+cover = true
+metadata/parallax = 8.0
+
+[node name="Far" type="Control" parent="."]
+layout_mode = 0
+offset_left = -40.0
+offset_right = 2120.0
+offset_bottom = 1080.0
+mouse_filter = 2
+script = ExtResource("2_art")
+art_id = "bg_alex_house_far"
+show_placeholder = false
+cover = true
+metadata/parallax = 14.0
+
+[node name="HouseFill" type="Control" parent="."]
+layout_mode = 0
+offset_left = -40.0
+offset_right = 2120.0
+offset_top = 26.0
+offset_bottom = 1106.0
+mouse_filter = 2
+script = ExtResource("2_art")
+art_id = "bg_alex_house_fill"
+show_placeholder = false
+cover = true
+metadata/parallax = 24.0
+
+[node name="House" type="Control" parent="."]
+layout_mode = 0
+offset_left = -40.0
+offset_right = 2120.0
+offset_top = 26.0
+offset_bottom = 1106.0
+mouse_filter = 2
 script = ExtResource("2_art")
 art_id = "bg_alex_house"
-placeholder_color = Color(0.78, 0.74, 0.68, 1)
+show_placeholder = false
 cover = true
+metadata/parallax = 24.0
 
 [node name="Alex" type="Control" parent="."]
 layout_mode = 0
-offset_left = 820.0
-offset_top = 300.0
-offset_right = 1160.0
-offset_bottom = 980.0
+offset_left = 873.5
+offset_top = 583.8
+offset_right = 1127.1
+offset_bottom = 1091.4
 script = ExtResource("3_hotspot")
 art_id = "alex_sad"
 placeholder_color = Color(0.7, 0.8, 0.86, 1)
 knot = "alex_home_talk"
+metadata/parallax = 24.0

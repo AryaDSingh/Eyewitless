@@ -191,7 +191,7 @@ func _play() -> void:
 
 ## Case 2, from just after Case 1's SOLVED stamp.
 func _play_case2() -> void:
-	# Calling it a night: walk home on the map; other places say it's too late.
+	# Calling it a night: the park can be visited, empty (night wandering), then home.
 	_expect(GameState.is_night, "after Case 1 it's night")
 	await get_tree().create_timer(0.5).timeout  # the icon flips over
 	_expect(main.hud.time_icon_art() == "time_night", "the time icon shows the moon")
@@ -199,8 +199,11 @@ func _play_case2() -> void:
 	main.map_screen.open()
 	main.map_screen.get_pin("park").pressed.emit()
 	await _settle()
-	_expect(GameState.current_location == "flower_shop", "at night the park is off limits")
-	_expect(EventLog.has_event_with("knot", "too_late_park"), "the park gets its too-late line")
+	_expect(GameState.current_location == "park", "at night the park can be visited")
+	_expect(EventLog.has_event_with("knot", "night_park"), "the park gets its night arrival line")
+	_expect(EventLog.has_event_with("knot", "night_roam"), "Jason says there's nothing to find at night")
+	var awake: Array = main.location.get_hotspots().filter(func(h): return h.visible)
+	_expect(awake.is_empty(), "the park is empty at night")
 	await _travel("office")
 	_expect(EventLog.has_event_with("knot", "home_arrive"), "arriving home plays Jason's line")
 	await _shot("office_night")
@@ -283,9 +286,10 @@ func _play_case2() -> void:
 	_expect(GameState.has_flag("saw_tom") and GameState.has_flag("tom_blinds"), "Tom pulls his blinds")
 	await _shot("street_tom_blinds")
 	main.map_screen.open()
-	main.map_screen.get_pin("bar").pressed.emit()
+	main.map_screen.get_pin("flower_shop").pressed.emit()
 	await _settle()
-	_expect(GameState.current_location == "street", "at night the map only goes to the office")
+	_expect(GameState.current_location == "street", "at night the flower shop is shut")
+	_expect(EventLog.has_event_with("knot", "too_late_flower_shop"), "the flower shop gets its shut-for-the-night line")
 	# Going home by the map (not the street door) still plays Alex's scene, so the night can't get stuck.
 	main.map_screen.open()
 	main.map_screen.get_pin("office").pressed.emit()

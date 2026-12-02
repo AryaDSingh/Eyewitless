@@ -64,6 +64,7 @@ const PULL_LIFT := 0.06  # how far the letter slides up on hover (fraction of it
 @onready var _photo_card: Polaroid = %PhotoCard
 @onready var _text: Label = %Text
 @onready var _button: Button = %Button
+var _bar_button: Button  # the hat cards' drawn bar as the button (`bar=` option)
 
 
 ## Click the photo pinned to a letter to see it big; click again to put it back.
@@ -170,6 +171,26 @@ func show_card(art_id: String, text: String, button_text: String, options := "")
 	_text.visible = not letter
 	_button.visible = not _click_art and not _pull_letter.visible
 	_button.text = button_text if button_text != "" else "NEXT"
+	# `bar=x,y,w,h`: the button drawn into the card art (the hat cards' black bar, as
+	# fractions of the picture) becomes the button, with the button's text on it.
+	if is_instance_valid(_bar_button):
+		_bar_button.queue_free()
+	var bar := _option(words, "bar").split(",")
+	_button.modulate.a = 1.0
+	_button.disabled = false
+	if bar.size() == 4:
+		_button.modulate.a = 0.0  # keeps its space, so the card sits where it always does
+		_button.disabled = true
+		_bar_button = Button.new()
+		_bar_button.text = _button.text
+		_bar_button.flat = true
+		_bar_button.add_theme_font_size_override("font_size", 40)
+		_bar_button.add_theme_color_override("font_color", Color(0.97, 0.97, 0.95))
+		_bar_button.add_theme_color_override("font_hover_color", Color(1, 0.85, 0.45))
+		_bar_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		_bar_button.pressed.connect(_on_button_pressed)
+		_art.add_child(_bar_button)
+		_place_bar.call_deferred(Rect2(float(bar[0]), float(bar[1]), float(bar[2]), float(bar[3])))
 	show()
 	if _button.visible:
 		_button.grab_focus.call_deferred()
@@ -178,6 +199,16 @@ func show_card(art_id: String, text: String, button_text: String, options := "")
 	EventLog.log_event("card_shown", {"art": art_id, "options": options})
 	await closed
 	EventLog.log_event("card_closed", {"art": art_id, "seconds": snappedf(EventLog.elapsed_seconds() - shown_at, 0.1)})
+
+
+## Over the bar in the art, once the picture has its size.
+func _place_bar(frac: Rect2) -> void:
+	if not is_instance_valid(_bar_button):
+		return
+	var drawn := _art.get_drawn_rect()
+	_bar_button.position = drawn.position + frac.position * drawn.size
+	_bar_button.size = frac.size * drawn.size
+	_bar_button.grab_focus()
 
 
 func press() -> void:

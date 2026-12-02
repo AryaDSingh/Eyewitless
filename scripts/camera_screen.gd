@@ -1,18 +1,21 @@
 class_name CameraScreen
 extends Control
 ## The camera (HUD camera button): Ruby's full-screen viewfinder over the
-## scene. Zoom with - / + or the mouse wheel (x1 to x3); zoomed in, moving the
+## scene. Zoom with - / + or the mouse wheel (x1 to x5); zoomed in, moving the
 ## mouse pans the view. The shutter (or a click on the scene) snaps the whole
 ## view (the brackets are decoration). The game remembers who's in it (the
 ## subject, for reactions); the caption is just the place and the time. Photos go to the notebook's Photos tab (GameState.photos, 9 at most).
 
 signal closed
 
-const FRAME := preload("res://art/ui/camera_frame.png")
+## Ruby's frame without its centre circle (camera_frame.png has it); the circle is its own
+## piece (camera_reticle) that follows the aim, so what's under it gets the focus.
+const FRAME := preload("res://art/ui/camera_frame_grid.png")
+const RETICLE := preload("res://art/ui/camera_reticle.png")
 const ZOOM_MIN := 1.0
-const ZOOM_MAX := 3.0
-const ZOOM_STEP := 0.5
-## The zoom ruler in the frame art (fractions): where x1 and x3 sit, and the marker's height.
+const ZOOM_MAX := 5.0  # x5: the small dogs need it (playtests); ruler relabelled x1-x5
+const ZOOM_STEP := 1.0  # a + / - click; the wheel moves half that
+## The zoom ruler in the frame art (fractions): where the ruler's two ends (x1 and x5) sit, and the marker's height.
 const RULER_X1 := 0.363
 const RULER_X3 := 0.636
 const RULER_Y := 0.745
@@ -23,12 +26,16 @@ const INK := Color(0.93, 0.93, 0.93)
 var location_layer: Control
 var location_getter: Callable  # returns the current Location
 
+const ZOOM_BUTTON := 144.0
 var zoom := 1.0
 var _frame := TextureRect.new()
 var _marker := Control.new()
 var _shutter := TextureButton.new()
 var _zoom_out := TextureButton.new()
 var _zoom_in := TextureButton.new()
+var _reticle := TextureRect.new()  # the aiming circle, at _aim_screen
+var _pulse: Tween  # the + pulse on first opens
+var _zoom_hint := TextureRect.new()  # "Zoom in!" tag, first time only
 var _close := Button.new()
 var _full_label := Label.new()
 var _flash := ColorRect.new()
@@ -66,6 +73,11 @@ func _ready() -> void:
 	_frame.stretch_mode = TextureRect.STRETCH_SCALE
 	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_frame)
+	_reticle.texture = RETICLE
+	_reticle.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_reticle.stretch_mode = TextureRect.STRETCH_SCALE
+	_reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_reticle)
 	# The zoom marker: a small triangle above the ruler, slid along by the zoom.
 	_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marker.draw.connect(func():
@@ -91,14 +103,26 @@ func _ready() -> void:
 	tray.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	tray.offset_left = -300
 	tray.offset_right = 300
-	tray.offset_top = -150
-	tray.offset_bottom = -20
+	tray.offset_top = -180
+	tray.offset_bottom = -36
 	add_child(tray)
-	_setup_button(_zoom_out, "camera_zoom_out", Vector2(96, 96), func(): set_zoom(zoom - ZOOM_STEP))
+	# Zoom buttons: bigger, and Ruby's red pen art (playtests didn't notice them).
+	_setup_button(_zoom_out, "camera_zoom_out", Vector2(ZOOM_BUTTON, ZOOM_BUTTON), func(): set_zoom(zoom - ZOOM_STEP))
 	_setup_button(_shutter, "camera_shutter", Vector2(124, 124), snap)
-	_setup_button(_zoom_in, "camera_zoom_in", Vector2(96, 96), func(): set_zoom(zoom + ZOOM_STEP))
+	_setup_button(_zoom_in, "camera_zoom_in", Vector2(ZOOM_BUTTON, ZOOM_BUTTON), func(): set_zoom(zoom + ZOOM_STEP))
 	for button in [_zoom_out, _shutter, _zoom_in]:
 		tray.add_child(button)
+	# Ruby's "Zoom in! or scroll your mouse" tag above +, until the player first zooms.
+	_zoom_hint.texture = load("res://art/ui/camera_zoom_message.png")
+	_zoom_hint.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_zoom_hint.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+	_zoom_hint.size = Vector2(300, 300 * 252.0 / 411.0)  # the art's own proportions (411x252)
+	_zoom_hint.pivot_offset = _zoom_hint.size / 2
+	_zoom_hint.rotation = -0.04
+	_zoom_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_zoom_hint.hide()
+	add_child(_zoom_hint)
+	_zoom_in.item_rect_changed.connect(_place_zoom_hint)  # follows + once the tray lays out
 	_close.theme_type_variation = &"CloseButton"
 	_close.text = "Close ×"
 	_close.position = Vector2(140, 24)
@@ -110,6 +134,11 @@ func _ready() -> void:
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_flash)
+
+
+func _place_zoom_hint() -> void:
+	var r := _zoom_in.get_global_rect()
+	_zoom_hint.global_position = Vector2(r.get_center().x - _zoom_hint.size.x * 0.62, r.position.y - _zoom_hint.size.y + 30)
 
 
 func _setup_button(button: TextureButton, art: String, size: Vector2, action: Callable) -> void:
@@ -135,6 +164,18 @@ func open() -> void:
 	_aim = Vector2(-1, -1)
 	_print_hide()
 	_refresh()
+	# Until the player has zoomed once, + pulses twice each time the camera opens.
+	_zoom_hint.visible = not GameState.has_flag("camera_zoomed")
+	_place_zoom_hint()
+	if not GameState.has_flag("camera_zoomed"):
+		_zoom_in.pivot_offset = _zoom_in.size / 2
+		if _pulse:
+			_pulse.kill()  # reopened mid-pulse: start over, no two at once
+		_zoom_in.scale = Vector2.ONE
+		_pulse = _zoom_in.create_tween().set_loops(2)
+		var pulse := _pulse
+		pulse.tween_property(_zoom_in, "scale", Vector2.ONE * 1.15, 0.25).set_trans(Tween.TRANS_SINE).set_delay(0.4)
+		pulse.tween_property(_zoom_in, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_SINE)
 	var location := location_getter.call() as Location if location_getter.is_valid() else null
 	if location:
 		location.set_ui_hidden(true)
@@ -162,6 +203,9 @@ func is_full() -> bool:
 
 func set_zoom(value: float) -> void:
 	zoom = clampf(value, ZOOM_MIN, ZOOM_MAX)
+	if zoom > ZOOM_MIN and not GameState.has_flag("camera_zoomed"):
+		GameState.set_flag("camera_zoomed")  # found the zoom: no more pulsing + or hint
+		_zoom_hint.hide()
 	_refresh()
 
 
@@ -199,6 +243,10 @@ func _process(_delta: float) -> void:
 	location_layer.scale = Vector2(zoom, zoom)
 	location_layer.position = screen / 2.0 - centre * zoom
 	_aim_screen = screen / 2.0 + (target - centre) * zoom
+	# The circle sits on the aim (frame art scaled to the screen, so the same scale).
+	var art_scale := screen.x / FRAME.get_width()
+	_reticle.size = RETICLE.get_size() * art_scale
+	_reticle.position = _aim_screen - _reticle.size / 2
 	var scored := _scored_subjects()
 	_focus_rect = scored[0][2] if not scored.is_empty() else Rect2()
 	_focus.queue_redraw()

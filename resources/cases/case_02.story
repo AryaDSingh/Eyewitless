@@ -17,8 +17,8 @@ Detective: [i]First case solved, and a pigeon for a partner. What a day.[/i]
 Pigeon: Oi, I 'eard that.
 Detective: You were meant to.
 ~ time night
-# The player walks home on the map. Other places get a "too late" line
-# instead (main.gd travel_to plays too_late_<place>).
+# The player walks home on the map. The park, bar, plaza and pond can be visited,
+# empty (night_<place>), and the street (main.gd NIGHT_OPEN); others get a "too late" line.
 ~ unlock office
 ~ set go_home
 # Jason leaves the flower shop with you (hides him there from now on).
@@ -61,19 +61,37 @@ Pigeon: Desk's got a better view, innit.
 # The Bed hotspot in scenes/locations/office.tscn plays office_bed.
 ~ set go_to_bed
 
-=== too_late_park
+# --- Wandering at night: empty places, no clues (playtests wanted to explore) -----
+# Arriving plays an arrival thought; the first time, Jason says there's nothing to find.
+=== night_park
 Detective: [i]The park, at night? That's how ghost stories start.[/i]
+-> night_roam
 
-=== too_late_bar
-Detective: [i]Felix is probably still there. Once a day is enough.[/i]
+=== night_bar
+Detective: [i]Closed. Even Felix went home. Probably.[/i]
+-> night_roam
 
-=== too_late_pond
+=== night_pond
 Detective: [i]Undercover ducks don't sleep. I do.[/i]
+-> night_roam
 
-=== too_late_plaza
-Detective: [i]I've seen enough pigeons for one day.[/i]
-~ voice voice_jason_05
-Pigeon: Oi!
+=== night_plaza
+Detective: [i]Are the pigeons… having some kind of meeting?[/i]
+-> night_roam
+
+=== night_roam
+~ if night_roam_told -> nudge_none
+~ set night_roam_told
+~ voice voice_jason_night
+Pigeon: Nobody's about at this hour, guv. Case'll keep till mornin'… but 'ave a wander if ya fancy.
+
+# Easter egg (main.gd _pigeon_storm): bother three pigeons at the night meeting.
+=== pigeon_storm
+Detective: AAAAAAAAAAGH!
+Detective: [i]…I'm going to need a new coat.[/i]
+
+=== too_late_flower_shop
+Detective: [i]Arya's shut up shop for the night.[/i]
 
 # Any other place without its own line.
 === too_late
@@ -943,7 +961,7 @@ Alex: Is that…?!
 === ending_right
 ~ sfx sfx_dog_bark
 Alex: OMG, thank you so much! I have something for your pigeon. A new hat!
-~ card hat_feather | | NEXT | pop
+~ card hat_feather | | WEAR IT! | pop bar=0.207,0.703,0.578,0.118
 ~ voice voice_jason_37
 Pigeon: Oi oi! Now that's proper, guv.
 ~ card alex_found_dog | | NEXT | pop
@@ -970,7 +988,7 @@ Alex: That is not my dog… but I can keep it.
 
 === ending_wacky
 Alex: Here. My old one. For your… pigeon.
-~ card hat_wacky | | NEXT | pop
+~ card hat_wacky | | WEAR IT! | pop bar=0.207,0.703,0.578,0.118
 ~ voice voice_jason_38
 Pigeon: …I'll wear it, guv. Under protest.
 ~ set jason_hat_wacky

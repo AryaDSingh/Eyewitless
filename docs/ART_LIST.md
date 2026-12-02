@@ -61,6 +61,7 @@ Lx's flower shop is the model for the rest:
 | `bg_office` | Detective office |
 | `bg_flower_shop` + `_front`, `_pots` | Arya's flower shop (Lx). Three layers for parallax: street (back), shop front, flower pots (in front of Arya) |
 | `bg_park` + `_hills`, `_field`, `_lake`, `_bushes`, `_tree` | Park (Lx). Back to front: dark sky, hills and trees, lighter field, lake, small bushes, then the big tree, path, bench and front bushes. Everyone stands on the path in front of all of it |
+| `bg_alex_house_far`, `bg_alex_house_fill`, `bg_alex_house` | Alex's house (Alex). Back to front: the park view (trees, bench, path), the house's shading, the house. A plain sky and `bg_park_hills` sit behind |
 | `bg_bar` + `_mirror`, `_counter`, `_stools` | Bar (Lx). `bg_bar` is plain white; then the mirror and drinks shelf, the counter with taps and lamps (the bartender stands behind it), and the stools (in front of Felix) |
 | `bg_pond` | Pond in the park |
 | `bg_plaza` | Plaza |
@@ -116,6 +117,10 @@ These are already in the game. To change one, save over the file with the same n
 | `bubble_speech_left`, `bubble_shout` | Bubbles over people for their replies; shout = all-caps lines like "NO!". (The Detective's questions use the dialogue box, so `bubble_speech_right` is not used.) |
 | `icon_notebook`, `icon_map`, `icon_camera` + `icon_bg`, `_new`, `_highlight` | HUD icons. `_new` until first clicked, `_highlight` when something new is inside |
 | `camera_viewfinder` | Looking through the camera (1920×1080, transparent middle). Date changed to an impossible one |
+| `camera_frame_grid` | Ruby's camera frame without its centre circle; ruler relabelled x1–x5 (the zoom goes to x5) |
+| `camera_reticle` | The centre circle cut from the frame; it follows the mouse (what's under it is the photo's subject) |
+| `camera_zoom_in`, `camera_zoom_out` (+ `_disabled`) | Ruby's red-pen zoom buttons |
+| `camera_zoom_message` | "Zoom in! or scroll your mouse" tag over +, until the player first zooms |
 | `pin_*` + `pin_box_*` (goto, unlocked, visited, locked) | Not used any more: the map now uses taped paper name labels drawn by the game |
 | `photo_frame`, `photo_frame_unknown` | Residents and clue photos in the notebook; "?" for people not met yet |
 | `stamp_solved` | SOLVED stamp on a solved case (also `art/case_solved.png`, the end card) |
