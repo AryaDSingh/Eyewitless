@@ -162,8 +162,9 @@ func _sort_by_feet() -> void:
 	var slots: Array = movers.map(func(c): return c.get_index())
 	slots.sort()
 	movers.sort_custom(func(a, b):
-		var fa: float = a.position.y + a.size.y
-		var fb: float = b.position.y + b.size.y
+		# metadata/feet_bias: drawn as if its feet were that much lower (a cat on Regina's lead).
+		var fa: float = a.position.y + a.size.y + float(a.get_meta("feet_bias", 0.0))
+		var fb: float = b.position.y + b.size.y + float(b.get_meta("feet_bias", 0.0))
 		# Same feet: keep the scene's own order (a click area stays above its drawing).
 		return fa < fb if not is_equal_approx(fa, fb) else a.get_index() < b.get_index())
 	for i in movers.size():

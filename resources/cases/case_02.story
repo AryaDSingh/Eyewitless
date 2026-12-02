@@ -344,13 +344,13 @@ Pigeon: I 'ad a coffee wiv me pipe an'… probably pooped on it.
 ~ shake alex_letter
 ~ set letter_read
 ~ if asked_alex_arya -> alex_letter_ps
-~ card alex_letter | Dear Detective,\nPipi is missing! I really need your help finding him.\nWe were walking around the bar when, suddenly, a flock of pigeons appeared out of nowhere. One of them pooped on my dog! He immediately ran off in the direction of the park, and I have no idea where he could have gone!\nHere is a photo of Pipi. As you can see in the photo, he has short legs. Please, you have to help me find him! If you find Pipi, bring him to my house. I'll be waiting there.\n\n— Alex | NEXT | letter unroll hand=alex photo=dog_photo_ruined
+~ card alex_letter | Dear Detective,\nPipi is missing! We were walking by the bar when a flock of pigeons appeared, and one of them pooped on my dog! He ran off towards the park.\nHere's a photo of Pipi. As you can see, he has short legs. If you find him, please bring him to my house. I'll be waiting there.\n\n— Alex | NEXT | letter unroll hand=alex photo=dog_photo_ruined
 -> alex_letter_done
 
 # Alex apologises for brushing off the Arya question (asked_alex_arya, Scene 5).
 # Daytime, so nobody admits anything weird happened.
 === alex_letter_ps
-~ card alex_letter | Dear Detective,\nPipi is missing! I really need your help finding him.\nWe were walking around the bar when, suddenly, a flock of pigeons appeared out of nowhere. One of them pooped on my dog! He immediately ran off in the direction of the park, and I have no idea where he could have gone!\nHere is a photo of Pipi. As you can see in the photo, he has short legs. Please, you have to help me find him! If you find Pipi, bring him to my house. I'll be waiting there.\n\n— Alex\nP.S. Sorry I didn't listen about Arya last night. I was so worried about my dog. I'm sure it was nothing. | NEXT | letter unroll hand=alex photo=dog_photo_ruined
+~ card alex_letter | Dear Detective,\nPipi is missing! We were walking by the bar when a flock of pigeons appeared, and one of them pooped on my dog! He ran off towards the park.\nHere's a photo of Pipi. As you can see, he has short legs. If you find him, please bring him to my house. I'll be waiting there.\n\n— Alex\nP.S. Sorry I didn't listen about Arya last night. I was so worried about Pipi. | NEXT | letter unroll hand=alex photo=dog_photo_ruined
 -> alex_letter_done
 
 === alex_letter_done
@@ -775,8 +775,9 @@ Pigeon: Leave it to me, guv!
 # Missing sound: a distant splat.
 ~ sfx sfx_poop_splat
 ~ wait 1
-# Our own nod to the cartoon "some time later" cards: placeholder until drawn.
-~ card card_five_minutes_later | Five minutes later… | NEXT
+# Our own nod to the cartoon "some time later" cards. A black title card until
+# card_five_minutes_later is drawn (then: ~ card card_five_minutes_later | | NEXT).
+~ card none | FIVE MINUTES LATER… | NEXT | dark pop
 -> poop_gps_intro
 
 === poop_gps_intro
@@ -878,11 +879,13 @@ Pigeon: Nearly 'ad it, guv!
 ~ if tracked_dog_3 -> caught_dog
 ~ if tracked_dog_4 -> caught_dog
 ~ if tracked_dog_5 -> caught_dog
-~ card card_caught_it | Caught it! | NEXT | pop
+# Black title card until card_caught_it is drawn.
+~ card none | CAUGHT IT! | NEXT | dark pop
 -> caught_done
 
 === caught_dog
-~ card card_caught_dog | Caught the dog! | NEXT | pop
+# Black title card until card_caught_dog is drawn.
+~ card none | CAUGHT THE DOG! | NEXT | dark pop
 -> caught_done
 
 === caught_done
@@ -1343,3 +1346,40 @@ Detective: [i]…This looks worse than I thought.[/i]
 
 === tom_photo_self
 Tom: Hey, that's me! …Delete that.
+
+# --- Hints during the dog hunt (playtests: players got lost) --------------------
+# Reached from `nudge` (case_01.story) once find_dog is set. Each line plays once.
+=== nudge_dog
+~ if caught -> nudge_none
+~ if tracked -> nudge_dog_trail
+~ if dog_hunt -> nudge_dog_park
+~ if nudged_dog_2 -> nudge_none
+~ if nudged_dog_1 -> nudge_dog_2
+~ set nudged_dog_1
+~ voice voice_jason_hint_1
+Pigeon: Don't forget to get more clues, guv! Someone in town must've seen that dog.
+
+=== nudge_dog_2
+~ set nudged_dog_2
+~ voice voice_jason_hint_2
+Pigeon: Check yer notebook, guv! What folks told us is all in there.
+
+=== nudge_dog_park
+~ if nudged_dog_park_2 -> nudge_none
+~ if nudged_dog_park -> nudge_dog_park_2
+~ set nudged_dog_park
+~ voice voice_jason_hint_3
+Pigeon: Check yer notebook, guv! Somebody told us what the dog looks like.
+
+=== nudge_dog_park_2
+~ set nudged_dog_park_2
+~ voice voice_jason_hint_4
+Pigeon: Don't forget to get more clues, guv! Ask around if you're not sure.
+
+=== nudge_dog_trail
+# Not once catching has started (you're standing at the animal).
+~ if catch_1 -> nudge_none
+~ if nudged_dog_trail -> nudge_none
+~ set nudged_dog_trail
+~ voice voice_jason_hint_5
+Pigeon: Check yer map, guv! Follow the paw prints.

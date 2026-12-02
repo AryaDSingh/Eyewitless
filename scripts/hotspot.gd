@@ -426,7 +426,19 @@ func say(text: String, with_tag := false) -> void:
 	if not shout:
 		panel.custom_minimum_size.x = BUBBLE_MIN_WIDTH
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	else:
+		# The burst's spikes eat into its sides, more the wider it stretches: long shouts
+		# ("Amy: KAZAMA, GET BACK HERE!") get a smaller font and wider side margins.
+		var chars := label.text.length()
+		label.add_theme_font_size_override("font_size", int(clampf(36.0 * 20.0 / maxf(chars, 1.0), 26.0, 36.0)))
 	add_child(panel)
+	if shout:
+		var text_w := label.get_combined_minimum_size().x  # in the tree, so the theme font counts
+		var style := panel.get_theme_stylebox("panel") as StyleBoxTexture
+		style.content_margin_left = 64.0 + text_w * 0.18
+		style.content_margin_right = 64.0 + text_w * 0.18
+		style.content_margin_top = 64.0 + text_w * 0.04
+		style.content_margin_bottom = 64.0 + text_w * 0.04
 	var bubble_size := panel.get_combined_minimum_size()
 	# Speech goes in front of everything (HUD icons, other people), and stays on screen.
 	panel.z_index = 50

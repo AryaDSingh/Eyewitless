@@ -48,6 +48,7 @@ A missing file is skipped, so the game still runs.
 ## Sound effects
 | Name | When | Source |
 |---|---|---|
+| `voice_jason_hint_1` to `_5` | Jason's dog-hunt hints (nudge_dog in case_02.story) | Arya's recordings |
 | `voice_jason_01` to `_49` | Jason's Case 2 lines (numbered as in the recording script; 48 = case board 'Lovely snap', 49 = flower shop 'Coo, guv'). 30 is boosted +33% | Arya's recordings |
 | `sfx_arya_coo` (_1 to _3) | Arya cooing outside the window and on the street | Team recording (cooing arya.mp3), cut into single coos, not pitched |
 | `sfx_kangaroo` (_1 clicks, _2 thumps) | Marwan's kangaroos | Made in Python (synthesised), no licence needed |

@@ -430,6 +430,8 @@ func show_line(speaker: String, text: String, choices: Array[String]) -> int:
 ## only_box: just the photo box (Case 2 has it before the board).
 func open_board(only_box := false) -> void:
 	hud.hide()  # the board has its own Close; the HUD icons would sit on it
+	# The last line's box would sit over the board and eat its clicks (`~ board` mid-story).
+	dialogue_box.hide()
 	case_board.open(only_box)
 	await case_board.closed
 	hud.show()

@@ -26,6 +26,9 @@ art, save a **PNG** with exactly that name into the `art/` folder (for example
 | `pigeon_cries` | Pigeon shouting, tears in its eyes |
 | `pigeon_hat` | The pigeon in its hat, covering its bald head |
 | `case_solved` | CASE SOLVED! stamp (red) |
+| `card_five_minutes_later` | Case 2 poop chase: a "some time later" card (a black FIVE MINUTES LATER… screen until drawn; then change the story line to `~ card card_five_minutes_later \| \| NEXT`) |
+| `card_caught_it` | Case 2: the tracked animal caught (black CAUGHT IT! screen until drawn) |
+| `card_caught_dog` | Case 2: a dog caught (black CAUGHT THE DOG! screen until drawn) |
 
 ## Letters — 1600×860
 Draw **only the paper**: the game writes the letter text on top, so the

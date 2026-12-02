@@ -351,10 +351,10 @@ metadata/parallax = 14.0
 hide_if_flag = "find_dog"
 [node name="Cat1" type="Control" parent="."]
 layout_mode = 0
-offset_left = 642.5
-offset_top = 972.0
-offset_right = 796.9
-offset_bottom = 1072.7
+offset_left = 680.1
+offset_top = 957.0
+offset_right = 844.6
+offset_bottom = 1064.3
 script = ExtResource("3_hotspot")
 photo_as = "cat,animal"
 art_id = "park_cat_1"
@@ -362,14 +362,15 @@ show_placeholder = false
 ask = "|Did you see a pigeon?|Are you Alex?"
 bubble = "Mrrow.|*stares into your soul*|HISS!"
 sfx = "sfx_cat_meow"
+metadata/feet_bias = 60.0
 metadata/parallax = 40.0
 hide_if_flag = "find_dog"
 [node name="CatPick1" type="Control" parent="."]
 layout_mode = 0
-offset_left = 1539.1
-offset_top = 939.5
-offset_right = 1697.9
-offset_bottom = 1043.1
+offset_left = 1496.3
+offset_top = 928.0
+offset_right = 1656.1
+offset_bottom = 1032.2
 script = ExtResource("3_hotspot")
 photo_as = "cat,animal"
 art_id = "park_cat_1"
@@ -379,6 +380,7 @@ bubble = "Mrrow."
 sfx = "sfx_cat_meow"
 show_if_flag = "find_dog"
 run_off_flag = "bolt_cat_1"
+metadata/feet_bias = 60.0
 metadata/parallax = 40.0
 
 [node name="Dog3" type="Control" parent="."]
@@ -414,10 +416,10 @@ case1_rect = Rect2(419.2, 700.9, 460.7, 366.7)
 
 [node name="Cat2" type="Control" parent="."]
 layout_mode = 0
-offset_left = 739.8
-offset_top = 966.3
-offset_right = 913.9
-offset_bottom = 1056.4
+offset_left = 635.9
+offset_top = 1000.7
+offset_right = 764.5
+offset_bottom = 1067.3
 script = ExtResource("3_hotspot")
 photo_as = "cat,animal"
 art_id = "park_cat_2"
@@ -425,14 +427,15 @@ show_placeholder = false
 ask = "|Who's a good kitty?"
 bubble = "Mew?|*purrs like a tiny engine*"
 sfx = "sfx_cat_mew"
+metadata/feet_bias = 60.0
 metadata/parallax = 40.0
 hide_if_flag = "find_dog"
 [node name="CatPick2" type="Control" parent="."]
 layout_mode = 0
-offset_left = 1660.2
-offset_top = 955.8
-offset_right = 1812.5
-offset_bottom = 1034.7
+offset_left = 1453.5
+offset_top = 970.4
+offset_right = 1578.2
+offset_bottom = 1035.0
 script = ExtResource("3_hotspot")
 photo_as = "cat,animal"
 art_id = "park_cat_2"
@@ -442,6 +445,7 @@ bubble = "Mew?"
 sfx = "sfx_cat_mew"
 show_if_flag = "find_dog"
 run_off_flag = "bolt_cat_2"
+metadata/feet_bias = 60.0
 metadata/parallax = 40.0
 
 [node name="Marwan" type="Control" parent="."]

@@ -14,7 +14,7 @@
 ~ card envelope | | | click pop
 ~ sfx sfx_envelope_open
 ~ card welcome_letter | [font=res://ui/fonts/MrsSaintDelafield-Regular.ttf][font_size=58]Dear Detective,[/font_size][/font]\nWelcome to [b]Muddleford[/b], where everyone knows everyone… or thinks they do.\nWitnesses here have [b]questionable memories[/b]. Ask [b]questions[/b], collect [b]evidence[/b], and keep your [b]notebook[/b] handy.\nOne last thing: [b]keep an eye on the time[/b]. Muddleford gets strange [b]after dark[/b].\nGood luck. You'll need it.\n[font=res://ui/fonts/MrsSaintDelafield-Regular.ttf][font_size=64]The people of Muddleford[/font_size][/font] | NEXT | letter unroll hand=town seal
-~ card arya_letter | [font=res://ui/fonts/DancingScript-Regular.ttf][font_size=44]Dear Detective,[/font_size][/font]\nI need your help. Immediately. A pigeon pooped on my favourite scarf. MY FAVOURITE SCARF! Do you have any idea how hard it is to find a scarf that looks this good? I paid $5 for it at the flea market!!!\nAnd what do I get in return? A pigeon attack. In broad daylight. In front of everyone!\nThere is a photo of the incident. Well, half a photo, to be precise. It got torn in the chaos. Everything happened so fast… That bird is out there somewhere, probably ruining someone else's day. Find that pigeon! I refuse to let this feathered criminal get away with it.\nP.S. I've heard pigeons are surprisingly difficult to tell apart. I hope you can find the right one.\n\n[font=res://ui/fonts/DancingScript-Regular.ttf][font_size=56]Arya[/font_size][/font]\nthe owner of one now deeply unfortunate scarf | NEXT | letter unroll hand=arya photo=clue_torn_left
+~ card arya_letter | [font=res://ui/fonts/DancingScript-Regular.ttf][font_size=44]Dear Detective,[/font_size][/font]\nI need your help. Immediately. A pigeon pooped on my favourite scarf. MY FAVOURITE SCARF! In broad daylight, in front of everyone!\nThere's a photo of the incident. Well, half a photo: it got torn in the chaos. Find that pigeon! I refuse to let this feathered criminal get away with it.\nP.S. I've heard pigeons are surprisingly hard to tell apart. Good luck.\n\n[font=res://ui/fonts/DancingScript-Regular.ttf][font_size=56]Arya[/font_size][/font]\nthe owner of one now deeply unfortunate scarf | NEXT | letter unroll hand=arya photo=clue_torn_left
 -> first_case
 
 
@@ -257,7 +257,21 @@ Arya: HA! That'll teach you to mess with my scarf, you feathered menace! Oh, Det
 ~ tool camera
 ~ card camera_intro | | NEXT | pop
 Arya: You can explore the town and take photos of the clues with it. (And if a pigeon looks suspicious, get its good side, for the wanted poster!)
+Arya: Scroll the mouse wheel (or press + and -) to zoom, and left-click to snap!
+Arya: See the white corners? They close in on whatever you're pointing at. That's what your photo's of.
+Arya: Go on, try taking a picture of me!
 ~ viewfinder
+# Arya is AryaMad until Alex's case starts, so both photo flags count.
+~ if photo_flower_shop_arya -> camera_tutorial_snapped
+~ if photo_flower_shop_aryamad -> camera_tutorial_snapped
+Arya: Camera shy? Don't worry, you'll get the hang of it.
+-> camera_tutorial_after
+
+=== camera_tutorial_snapped
+Arya: Ooh, you got my good side! Nice work, Detective.
+-> camera_tutorial_after
+
+=== camera_tutorial_after
 Detective: Thanks! Now what do we do with the pigeon?
 Arya: Let's send the pigeon to pigeon prison.
 ~ card pigeon_prison | | NEXT | pop
@@ -299,7 +313,7 @@ Pigeon: My name is Jason. Jason Lee Elliott.
 # Each step gets a vague thought first, then a clearer one; then nothing more.
 
 === nudge
-~ if find_dog -> nudge_none
+~ if find_dog -> nudge_dog
 ~ if letter_read -> nudge_none
 ~ if letter_waiting -> nudge_letter
 ~ if morning -> nudge_none

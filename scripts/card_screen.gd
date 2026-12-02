@@ -29,7 +29,9 @@ const FRAMED_HEIGHT := 820.0
 ## The photo pinned to a letter opens this tall when clicked.
 const PINNED_ZOOM_HEIGHT := 820.0
 const LETTER_SIZE := Vector2(1600, 860)
-const LETTER_FONT_MAX := 34
+## The text grows to fill the paper (as big as fits, never past it). Keep letters short
+## enough to stay readable (playtests: small text was hard to read).
+const LETTER_FONT_MAX := 64
 const LETTER_FONT_MIN := 18
 ## Text sits this far inside the drawn paper (fraction of the paper's size).
 const LETTER_INSET := Vector2(0.13, 0.08)
@@ -344,9 +346,13 @@ func _draw_seal() -> void:
 	_seal.draw_colored_polygon(star, SEAL_RED)
 
 
-## Shrinks the letter text until it fits on the paper.
+## The biggest text that fits on the paper (LETTER_FONT_MAX down to LETTER_FONT_MIN).
 func _fit_letter_text() -> void:
-	for font_size in range(LETTER_FONT_MAX, LETTER_FONT_MIN - 1, -2):
+	# Never bigger than a size written into the letter ([font_size=44]Dear Detective,).
+	var top := LETTER_FONT_MAX
+	for part in _letter_text.text.split("[font_size=").slice(1):
+		top = mini(top, part.to_int())  # "44]Dear Detective,…" -> 44
+	for font_size in range(top, LETTER_FONT_MIN - 1, -2):
 		for kind in ["normal_font_size", "bold_font_size", "italics_font_size"]:
 			_letter_text.add_theme_font_size_override(kind, font_size)
 		if _letter_text.get_content_height() <= _letter_text.size.y:
