@@ -117,7 +117,7 @@ These are already in the game. To change one, save over the file with the same n
 | `bubble_speech_left`, `bubble_shout` | Bubbles over people for their replies; shout = all-caps lines like "NO!". (The Detective's questions use the dialogue box, so `bubble_speech_right` is not used.) |
 | `icon_notebook`, `icon_map`, `icon_camera` + `icon_bg`, `_new`, `_highlight` | HUD icons. `_new` until first clicked, `_highlight` when something new is inside |
 | `camera_viewfinder` | Looking through the camera (1920×1080, transparent middle). Date changed to an impossible one |
-| `camera_frame_grid` | Ruby's camera frame without its centre circle; ruler relabelled x1–x5 (the zoom goes to x5) |
+| `camera_frame_grid` | Ruby's camera frame without its centre circle; ruler relabelled x1–x7 (the zoom goes to x7) |
 | `camera_reticle` | The centre circle cut from the frame; it follows the mouse (what's under it is the photo's subject) |
 | `camera_zoom_in`, `camera_zoom_out` (+ `_disabled`) | Ruby's red-pen zoom buttons |
 | `camera_zoom_message` | "Zoom in! or scroll your mouse" tag over +, until the player first zooms |

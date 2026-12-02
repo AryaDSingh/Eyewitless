@@ -32,6 +32,9 @@ signal hotspot_clicked(hotspot: Hotspot)
 @export var step_back_if_flag := ""
 ## Draw people and animals back to front by their feet (each refresh): the park.
 @export var sort_by_feet := false
+## The night tint (multiplied over the scene). Light scenes (the flower shop) need a darker
+## one, or the paper-white turns a bright pool-water blue.
+@export var night_tint := Color(0.45, 0.5, 0.75)
 ## At night everyone here is gone (Case 2 night wandering), except Hotspots with
 ## metadata at_night = true. Those with night_only = true only show at night.
 @export var empty_at_night := false
@@ -147,7 +150,7 @@ func get_hotspot(hotspot_name: String) -> Hotspot:
 
 func refresh() -> void:
 	# shortcut: night is a flat blue tint on the whole location; swap for real lighting (prototypes/lighting) later.
-	var tint := Color(0.45, 0.5, 0.75) if GameState.is_night else Color.WHITE
+	var tint := night_tint if GameState.is_night else Color.WHITE
 	for child in get_children():
 		if child is CanvasItem and child != _step_back:  # the Step back tab is UI, not part of the scene
 			child.modulate = Color(tint, child.modulate.a)  # keeps a fade going (dust puffs)

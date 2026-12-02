@@ -1,7 +1,7 @@
 class_name CameraScreen
 extends Control
 ## The camera (HUD camera button): Ruby's full-screen viewfinder over the
-## scene. Zoom with - / + or the mouse wheel (x1 to x5); zoomed in, moving the
+## scene. Zoom with - / + or the mouse wheel (x1 to x7); zoomed in, moving the
 ## mouse pans the view. The shutter (or a click on the scene) snaps the whole
 ## view (the brackets are decoration). The game remembers who's in it (the
 ## subject, for reactions); the caption is just the place and the time. Photos go to the notebook's Photos tab (GameState.photos, 9 at most).
@@ -13,9 +13,9 @@ signal closed
 const FRAME := preload("res://art/ui/camera_frame_grid.png")
 const RETICLE := preload("res://art/ui/camera_reticle.png")
 const ZOOM_MIN := 1.0
-const ZOOM_MAX := 5.0  # x5: the small dogs need it (playtests); ruler relabelled x1-x5
+const ZOOM_MAX := 7.0  # x7: the small dogs side by side need it (playtests); ruler relabelled x1-x7
 const ZOOM_STEP := 1.0  # a + / - click; the wheel moves half that
-## The zoom ruler in the frame art (fractions): where the ruler's two ends (x1 and x5) sit, and the marker's height.
+## The zoom ruler in the frame art (fractions): where the ruler's two ends (x1 and x7) sit, and the marker's height.
 const RULER_X1 := 0.363
 const RULER_X3 := 0.636
 const RULER_Y := 0.745
@@ -368,18 +368,20 @@ func _draw_focus() -> void:
 		_focus.draw_polyline(PackedVector2Array([corner + Vector2(0, sy * arm), corner, corner + Vector2(sx * arm, 0)]), FOCUS_INK, 5.0, true)
 
 
-## What the main subject is, for reactions (its `photo_as`, or its name).
+## What a photo shows, for photo reactions: the tags (photo_as) of everything in it,
+## the main subject's first. Everything counts (playtests: Pipi with another dog in
+## the shot was "not my dog"); the reaction lists check the most specific thing first.
 static func _shows(location: Location, subjects: Array[String]) -> Array[String]:
 	var shows: Array[String] = []
-	if subjects.is_empty():
-		return shows
-	var node := location.find_child(subjects[0], true, false) if location else null
-	var names: String = node.get("photo_as") if node and node.get("photo_as") else ""
-	if names == "":
-		var regex := RegEx.create_from_string("([0-9]+|Day)$")
-		names = regex.sub(regex.sub(subjects[0], ""), "").to_lower()
-	for name in names.split(",", false):
-		shows.append(name.strip_edges())
+	var regex := RegEx.create_from_string("([0-9]+|Day)$")
+	for subject in subjects:
+		var node := location.find_child(subject, true, false) if location else null
+		var names: String = node.get("photo_as") if node and node.get("photo_as") else ""
+		if names == "":
+			names = regex.sub(regex.sub(subject, ""), "").to_lower()
+		for name in names.split(",", false):
+			if not shows.has(name.strip_edges()):
+				shows.append(name.strip_edges())
 	return shows
 
 
