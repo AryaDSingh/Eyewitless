@@ -817,3 +817,18 @@ sfx = "pigeon_accent_ed_chicken"
 metadata/parallax = 40.0
 hide_if_flag = "case2"
 
+
+[node name="NightPeacock" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1011.0
+offset_top = 433.5
+offset_right = 1059.0
+offset_bottom = 477.0
+script = ExtResource("3_hotspot")
+photo_as = "peacock,animal"
+art_id = "park_peacock"
+show_placeholder = false
+bubble = "Daisy owes me 5 dollars"
+metadata/night_only = true
+metadata/at_night = true
+metadata/parallax = 8.0

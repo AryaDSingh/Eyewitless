@@ -334,7 +334,8 @@ func _scored_subjects() -> Array:
 		for corner in [Vector2(local.end.x, local.position.y), local.end, Vector2(local.position.x, local.end.y)]:
 			box = box.expand(xf * corner)
 		var r := box
-		if r.get_area() <= 0.0 or r.intersection(view).get_area() < r.get_area() * 0.5:
+		# At least half in view, or the circle is on them (a close-up of a face still counts).
+		if r.get_area() <= 0.0 or (r.intersection(view).get_area() < r.get_area() * 0.5 and not r.has_point(aim)):
 			continue
 		# Distance from the aim to the thing's box (0 when the aim is on it); ties go to the nearer middle.
 		var d := Vector2(maxf(maxf(r.position.x - aim.x, aim.x - r.end.x), 0.0), maxf(maxf(r.position.y - aim.y, aim.y - r.end.y), 0.0)).length()

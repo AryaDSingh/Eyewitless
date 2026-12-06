@@ -375,7 +375,7 @@ func _on_hotspot_clicked(hotspot: Hotspot) -> void:
 	else:
 		hotspot.play_exchange(_detective_says)
 	# Easter egg: bother three of the night pigeons at their meeting and they all let fly.
-	if hotspot.get_meta("night_only", false) and not GameState.has_flag("pigeon_storm"):
+	if hotspot.get_meta("night_only", false) and "pigeon" in hotspot.photo_as and not GameState.has_flag("pigeon_storm"):
 		_night_pigeons_bothered[hotspot.name] = true
 		if _night_pigeons_bothered.size() >= 3:
 			GameState.set_flag("pigeon_storm")
