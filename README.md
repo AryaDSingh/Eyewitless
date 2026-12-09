@@ -6,6 +6,10 @@ A comedic detective puzzle game set in the illustrated town of Muddleford. Match
 
 Team Solenodon — DMED503 Game Design, 2026.
 
+Play here! 
+
+https://ciyaz.itch.io/eyewitless
+
 ## Getting started
 
 1. Install **Godot 4.7.2** (standard build, not .NET) from [godotengine.org](https://godotengine.org/download/archive/4.7.2-stable/). Everyone uses this version.
