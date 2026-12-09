@@ -1,0 +1,20 @@
+{"event":"session_start","platform":"Web","t":0.0}
+{"event":"find_target_started","t":0.02}
+{"event":"map_log_started","t":2.91}
+{"event":"test_start","p2b_poops":2,"player":"0.1","question_timeout_s":120,"show":"both","t":5.28,"time_detail":"exact","trail_length":"all stops","trails_start":"off"}
+{"event":"question_shown","q":"p1a","t":6.07}
+{"event":"question_timeout","q":"p1a","seconds":120.0,"t":126.07}
+{"event":"question_shown","q":"p1b","t":126.08}
+{"event":"question_skipped","q":"p1b","seconds":86.4,"t":753.27}
+{"event":"question_shown","q":"p1c","t":753.27}
+{"event":"question_skipped","q":"p1c","seconds":0.6,"t":753.87}
+{"event":"question_shown","q":"p1d","t":753.87}
+{"event":"question_skipped","q":"p1d","seconds":0.2,"t":754.05}
+{"event":"question_shown","q":"p1e","t":754.06}
+{"event":"question_skipped","q":"p1e","seconds":0.2,"t":754.22}
+{"event":"question_shown","q":"p2a","t":754.22}
+{"event":"question_skipped","q":"p2a","seconds":0.2,"t":754.42}
+{"event":"question_shown","q":"p2b","t":754.42}
+{"event":"question_skipped","q":"p2b","seconds":0.4,"t":754.78}
+{"event":"ease_rating","t":755.72,"value":3}
+{"event":"test_end","of":7,"score":0,"t":755.72}

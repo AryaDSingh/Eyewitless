@@ -15,8 +15,17 @@ const FADE_SECONDS := 1.0
 const SILENT_DB := -40.0
 const CLICK_COOLDOWN := 1.0
 ## Overall volume (1.0 = the files as they are).
-const MASTER_VOLUME := 0.5
+const MASTER_VOLUME := 1.0
+## Where the Music and Sounds sliders in Options start (0..1), so there's room to turn up.
+const DEFAULT_SLIDER := 0.5
 
+## Gibberish voices: each bank is one file of syllables, audio/voice_bank_<bank>.ogg,
+## with where each syllable starts and ends (seconds) in this file.
+const VOICE_BANKS_FILE := "res://resources/voice_banks.json"
+## People talking: the gibberish and recorded voices, about 33% louder than
+## the files (playtest, 2026-11-29).
+const BABBLE_DB := -3.5
+const VOICE_DB := 2.5
 ## Clicking a different thing than last time only waits this long.
 const SWITCH_COOLDOWN := 0.25
 
@@ -32,18 +41,34 @@ var _ambience: AudioStreamPlayer
 var _sfx: AudioStreamPlayer
 var _voice: AudioStreamPlayer
 var _tick: AudioStreamPlayer
+var _babble: AudioStreamPlayer
+var _banks: Dictionary = {}  # bank -> [[start, end], ...]
+var _babble_voice: Dictionary = {}  # who's talking: {bank, pitch, drunk, shout}
+var _babbling := false
+var _syllable_end := 0.0
+var _babble_gap := 0.0
+var _babble_clock := 0.0
+var _takes: Dictionary = {}  # sound id -> its numbered takes (id_1, id_2...)
 
 
 func _ready() -> void:
 	# The Music and Sounds buses are in default_bus_layout.tres: buses made in
 	# code don't work in web builds.
 	set_volume(MASTER_VOLUME, "Master")
+	set_volume(DEFAULT_SLIDER, "Music")
+	set_volume(DEFAULT_SLIDER, "Sounds")
 	_music = _add_player("Music")
 	_ambience = _add_player("Sounds")
 	_sfx = _add_player("Sounds")
 	_voice = _add_player("Sounds")
+	_voice.volume_db = VOICE_DB
 	_tick = _add_player("Sounds")
 	_tick.volume_db = -14.0
+	_babble = _add_player("Sounds")
+	if FileAccess.file_exists(VOICE_BANKS_FILE):
+		var banks = JSON.parse_string(FileAccess.get_file_as_string(VOICE_BANKS_FILE))
+		if banks is Dictionary:
+			_banks = banks
 
 
 ## True if enough time has passed since the last click that counted. `target`
@@ -59,8 +84,10 @@ func try_click(target: Object = null) -> bool:
 
 
 ## pitch: e.g. 1.3 for a small dog's bark, 0.8 for a big one.
+## An id with numbered takes instead of its own file (pigeon_accent_rafa ->
+## pigeon_accent_rafa_1, _2...) plays one of them at random.
 func play_sfx(id: String, pitch := 1.0) -> void:
-	var stream := find_stream(id)
+	var stream := find_stream(_random_take(id))
 	if stream == null:
 		return
 	# Swapping the stream stops the effect that was playing.
@@ -88,6 +115,90 @@ func play_tick() -> void:
 		_tick.stream = find_stream("sfx_text_tick")
 	_tick.pitch_scale = randf_range(0.9, 1.15)
 	_tick.play()
+
+
+## The gibberish voice banks there are (names, sorted).
+func voice_banks() -> Array:
+	var names := _banks.keys()
+	names.sort()
+	return names
+
+
+## Starts someone talking gibberish while their line types: one whole syllable
+## after another from their bank, at their pitch (see GameState.voice_for).
+func start_babble(voice: Dictionary) -> void:
+	if not _banks.has(voice.get("bank", "")):
+		return
+	var stream := find_stream("voice_bank_" + voice.bank)
+	if stream == null:
+		return
+	if _babble.stream != stream:
+		_babble.stream = stream
+	_babble_voice = voice
+	_babbling = true
+	_babble_gap = 0.0
+	_next_syllable()
+
+
+## The line has finished typing: the syllable that's playing finishes, then quiet.
+func stop_babble() -> void:
+	_babbling = false
+
+
+func is_babbling() -> bool:
+	return _babbling
+
+
+func _process(delta: float) -> void:
+	_babble_clock += delta
+	if _babble.playing:
+		if _babble.get_playback_position() >= _syllable_end:
+			_babble.stop()
+			_babble_gap = 0.04 if _babble_voice.get("drunk", false) else 0.015
+	elif _babbling:
+		_babble_gap -= delta
+		if _babble_gap <= 0.0:
+			_next_syllable()
+
+
+func _next_syllable() -> void:
+	var syllable: Array = _banks[_babble_voice.bank].pick_random()
+	var pitch: float = _babble_voice.get("pitch", 1.0)
+	if _babble_voice.get("shout", false):
+		pitch *= 1.12
+	if _babble_voice.get("drunk", false):
+		pitch *= 0.85 * (1.0 + 0.12 * sin(_babble_clock * 4.0))  # slow and wobbly
+	else:
+		pitch *= randf_range(0.95, 1.05)
+	_babble.pitch_scale = pitch
+	_babble.volume_db = BABBLE_DB + (2.3 if _babble_voice.get("shout", false) else 0.0)
+	_syllable_end = syllable[1]
+	_babble.play(syllable[0])
+
+
+## The n-th take of a sound (id_1, id_2, ... in turn), so one pigeon steps through
+## its voice's takes on each click. A sound with no numbered takes is just itself.
+func take(id: String, n: int) -> String:
+	_random_take(id)  # fills _takes[id]
+	var takes: Array = _takes[id]
+	return id if takes.is_empty() else takes[n % takes.size()]
+
+
+func _random_take(id: String) -> String:
+	if not _takes.has(id):
+		var takes: Array[String] = []
+		if not _has_sound(id):
+			while _has_sound("%s_%d" % [id, takes.size() + 1]):
+				takes.append("%s_%d" % [id, takes.size() + 1])
+		_takes[id] = takes
+	return id if _takes[id].is_empty() else _takes[id].pick_random()
+
+
+func _has_sound(id: String) -> bool:
+	for extension in EXTENSIONS:
+		if ResourceLoader.exists("%s%s.%s" % [AUDIO_DIR, id, extension]):
+			return true
+	return false
 
 
 ## Called when the player moves on, so a line's voice never talks over the next.
@@ -151,6 +262,10 @@ func _crossfade(player: AudioStreamPlayer, id: String) -> void:
 		_fades[player].kill()
 	var tween := create_tween()
 	_fades[player] = tween
+	# Back to the same sound before its fade-out finished (A, B, back to A): just fade it up again.
+	if id != "" and player.playing and player.stream != null and player.stream == find_stream(id):
+		tween.tween_property(player, "volume_db", 0.0, FADE_SECONDS / 2)
+		return
 	if player.playing:
 		tween.tween_property(player, "volume_db", SILENT_DB, FADE_SECONDS / 2)
 	tween.tween_callback(_start_loop.bind(player, id))

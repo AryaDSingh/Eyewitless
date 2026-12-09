@@ -8,6 +8,7 @@ extends Control
 signal notebook_pressed
 signal map_pressed
 signal camera_pressed
+signal poop_gps_pressed
 
 const BADGE_FONT := preload("res://ui/fonts/CaveatBrush-Regular.ttf")
 const ICONS := {
@@ -27,13 +28,26 @@ var _badges: Dictionary = {}  # "notebook" / "map" -> Label
 @onready var _notebook_button: Button = %NotebookButton
 @onready var _map_button: Button = %MapButton
 @onready var _camera_button: Button = %CameraButton
+@onready var _poop_gps_button: Button = %PoopGpsButton
 @onready var _companion: PlaceholderArt = %Companion
 @onready var _objective: PanelContainer = %Objective
 @onready var _objective_label: Label = %ObjectiveLabel
 @onready var _held_photo: Polaroid = %HeldPhoto
+@onready var _time_icon: PlaceholderArt = %TimeOfDay
+var _time_label := Label.new()  # "Day" / "Night" under the sun or moon
 
 
 func _ready() -> void:
+	_time_label.text = "Day"
+	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_time_label.add_theme_font_size_override("font_size", 22)
+	_time_label.add_theme_color_override("font_color", Color(0.98, 0.98, 0.95))
+	_time_label.add_theme_color_override("font_outline_color", Color(0.12, 0.12, 0.12))
+	_time_label.add_theme_constant_override("outline_size", 8)
+	_time_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_time_label.position = Vector2(-25, 66)
+	_time_label.size = Vector2(120, 28)
+	_time_icon.add_child(_time_label)
 	for target in ICONS:
 		var button := _button_for(target)
 		button.icon = ICONS[target]
@@ -51,6 +65,20 @@ func _ready() -> void:
 		if Audio.try_click(_camera_button):
 			_set_look(_camera_button, "default")
 			camera_pressed.emit())
+	GameState.changed.connect(_update_time)
+	_update_time()
+	# The poop GPS: opens the map with the poop trail on (CDD 2.7: a page of the map).
+	_set_look(_poop_gps_button, "default")
+	_poop_gps_button.pressed.connect(func():
+		if Audio.try_click(_poop_gps_button):
+			_set_look(_poop_gps_button, "default")
+			poop_gps_pressed.emit())
+	var gps_icon := PlaceholderArt.new()
+	gps_icon.art_id = "icon_poop_gps"
+	gps_icon.placeholder_color = Color(0.55, 0.45, 0.35)
+	gps_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gps_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 22)
+	_poop_gps_button.add_child(gps_icon)
 	_objective.hide()
 	_held_photo.hide()
 	# Click the held photo to put it away.
@@ -62,8 +90,32 @@ func _ready() -> void:
 			hold_photo("", ""))
 
 
+## Top right: a sun by day, a moon at night (art/time_day, art/time_night), drawn
+## without a paper badge and with a word under it, so it doesn't look like a button
+## (playtests tried to click the old badge). It flips over when the time changes.
+func _update_time() -> void:
+	var art := "time_night" if GameState.is_night else "time_day"
+	if art == _time_icon.art_id:
+		return
+	var swap := func():
+		_time_icon.art_id = art
+		_time_label.text = "Night" if GameState.is_night else "Day"
+	if not _time_icon.is_visible_in_tree():
+		swap.call()
+		return
+	var tween := create_tween()
+	tween.tween_property(_time_icon, "scale:x", 0.0, 0.18).set_trans(Tween.TRANS_SINE)
+	tween.tween_callback(swap)
+	tween.tween_property(_time_icon, "scale:x", 1.0, 0.18).set_trans(Tween.TRANS_SINE)
+
+
+## Which picture the time icon shows: "time_day" or "time_night" (for tests).
+func time_icon_art() -> String:
+	return _time_icon.art_id
+
+
 func set_buttons_enabled(enabled: bool) -> void:
-	for button in [_notebook_button, _map_button, _camera_button]:
+	for button in [_notebook_button, _map_button, _camera_button, _poop_gps_button]:
 		button.disabled = not enabled
 		button.self_modulate = Color.WHITE if enabled else Color(1, 1, 1, 0.55)
 
@@ -95,6 +147,8 @@ func _tool_node(tool_name: String) -> Control:
 			return _camera_button
 		"pigeon":
 			return _companion
+		"poop_gps":
+			return _poop_gps_button
 	return null
 
 

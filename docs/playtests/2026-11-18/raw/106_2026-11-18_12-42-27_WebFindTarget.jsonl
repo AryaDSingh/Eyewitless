@@ -1,0 +1,7 @@
+{"event":"session_start","platform":"Web","t":0.0}
+{"event":"find_target_started","t":0.04}
+{"event":"test_start","player":"06","settings":{"crowd":150,"guesses":3,"hints":"normal","layout":"crowded","lookalikes":3,"reference":"clean","scene":"park","time_limit_s":90,"wrong_pause_s":1.5,"zoom":1.0},"t":57.21}
+{"crowd":150,"event":"find_start","guesses":3,"hints":"normal","layout":"crowded","lookalikes":3,"n":1,"reference":"clean","scene":"park","t":58.78,"target":"alex_dogs","target_band":"near","target_px":249,"time_limit_s":90,"wrong_pause_s":1.5,"zoom":1.0}
+{"event":"skipped","hints":0,"n":1,"reason":"end_session","seconds":4.3,"t":67.41,"wrong":0}
+{"event":"ease_rating","t":68.81,"value":3}
+{"event":"test_end","found":0,"of":0,"player":"06","revealed":0,"skipped":1,"t":68.81}

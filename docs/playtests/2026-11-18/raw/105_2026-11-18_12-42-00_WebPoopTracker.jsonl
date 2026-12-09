@@ -1,0 +1,26 @@
+{"event":"session_start","platform":"Web","t":0.0}
+{"event":"find_target_started","t":0.04}
+{"event":"map_log_started","t":3.19}
+{"event":"test_start","p2b_poops":2,"player":"05","question_timeout_s":120,"show":"log only","t":7.74,"time_detail":"exact","trail_length":"all stops","trails_start":"off"}
+{"event":"question_shown","q":"p1a","t":19.28}
+{"answer":"Bar","clicks":0,"correct":true,"event":"answer","q":"p1a","seconds":25.4,"t":44.69,"tags":"","toggles":0}
+{"event":"question_shown","q":"p1b","t":44.69}
+{"answer":"Plaza","clicks":0,"correct":true,"event":"answer","q":"p1b","seconds":37.0,"t":81.67,"tags":"","toggles":0}
+{"event":"question_shown","q":"p1c","t":81.68}
+{"event":"param_changed","param":"time_detail","t":89.88,"value":"rough"}
+{"event":"question_skipped","q":"p1c","seconds":13.2,"t":94.9}
+{"event":"question_shown","q":"p1d","t":94.9}
+{"answer":"Office","clicks":0,"correct":true,"event":"answer","q":"p1d","seconds":14.6,"t":109.46,"tags":"","toggles":0}
+{"event":"question_shown","q":"p1e","t":109.46}
+{"answer":"Can't tell","clicks":0,"correct":true,"event":"answer","q":"p1e","seconds":43.2,"t":152.67,"tags":"","toggles":0}
+{"event":"question_shown","q":"p2a","t":152.68}
+{"event":"tagged","q":"p2a","t":179.16,"time":"12:00","who":"Florist"}
+{"event":"wait_pressed","q":"p2a","t":184.51,"to":"16:00"}
+{"answer":"Can't tell","best_tags":true,"clicks":0,"correct":false,"event":"answer","q":"p2a","seconds":44.6,"t":197.27,"tags":"Florist","toggles":0}
+{"event":"question_shown","q":"p2b","t":197.28}
+{"event":"tagged","q":"p2b","t":213.61,"time":"12:00","who":"Marwan"}
+{"event":"tagged","q":"p2b","t":216.61,"time":"12:00","who":"Regina"}
+{"event":"wait_pressed","q":"p2b","t":219.08,"to":"20:00"}
+{"answer":"None of them","best_tags":true,"clicks":0,"correct":false,"event":"answer","q":"p2b","seconds":38.9,"t":236.19,"tags":"Marwan, Regina","toggles":0}
+{"event":"ease_rating","t":240.47,"value":2}
+{"event":"test_end","of":7,"score":4,"t":240.48}

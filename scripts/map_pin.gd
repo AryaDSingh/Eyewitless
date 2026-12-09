@@ -11,7 +11,7 @@ extends Button
 ## middle ends up.
 
 const NAME_FONT := preload("res://ui/fonts/CaveatBrush-Regular.ttf")
-const STICKER_WIDTH := 58.0
+const STICKER_WIDTH := 80.0
 const PAPER := Color(0.965, 0.957, 0.925)
 const INK := Color(0.12, 0.11, 0.1)
 const FADED := Color(0.55, 0.55, 0.55)
@@ -108,6 +108,9 @@ func set_look(new_look: String, here := false) -> void:
 	_here.visible = here
 	_here.size = _here.get_combined_minimum_size()
 	_here.position = Vector2((size.x - _here.size.x) / 2, size.y + 2)
+	# Near the bottom edge (Alex's House), it goes above the label instead, past the tape.
+	if _anchor.y + size.y / 2 + 2 + _here.size.y > get_viewport_rect().size.y - 8:
+		_here.position.y = -_here.size.y - 16
 	_circle_new_place(look == "goto" and not here)
 
 

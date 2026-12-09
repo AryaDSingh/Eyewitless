@@ -1,0 +1,232 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/location.gd" id="1_location"]
+[ext_resource type="Script" path="res://scripts/placeholder_art.gd" id="2_art"]
+[ext_resource type="Script" path="res://scripts/hotspot.gd" id="3_hotspot"]
+[ext_resource type="Script" path="res://scripts/wanderer.gd" id="4_wanderer"]
+[ext_resource type="Script" path="res://scripts/sky_layer.gd" id="9_sky"]
+[ext_resource type="Script" path="res://scripts/lit_window.gd" id="10_litwin"]
+
+[node name="Street" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_location")
+location_id = "street"
+display_name = "Street"
+on_enter_knot = "street_enter"
+step_back_knot = "street_door"
+step_back_text = "Back to office ↓"
+step_back_tooltip = "The office is across the street, behind you."
+step_back_on_travel = false
+
+[node name="Sky" type="Control" parent="."]
+layout_mode = 0
+offset_left = -60.0
+offset_right = 1980.0
+offset_bottom = 1080.0
+mouse_filter = 2
+offset_top = 0.0
+script = ExtResource("9_sky")
+art_id = "bg_sky_day"
+placeholder_color = Color(0.6, 0.66, 0.78, 1)
+cover = true
+metadata/parallax = 0.0
+
+[node name="Trees" type="Control" parent="."]
+layout_mode = 0
+offset_left = -60.0
+offset_right = 1980.0
+offset_bottom = 1080.0
+mouse_filter = 2
+script = ExtResource("2_art")
+art_id = "bg_street_trees"
+cover = true
+metadata/parallax = 6.0
+
+[node name="FelixPeek1" type="Control" parent="."]
+layout_mode = 0
+offset_left = 550.8
+offset_top = 625.0
+offset_right = 639.2
+offset_bottom = 765.0
+script = ExtResource("3_hotspot")
+photo_as = "felix"
+art_id = "townie_felix_peek"
+placeholder_color = Color(0.78, 0.7, 0.86, 1)
+knot = "felix_peek"
+hide_if_flag = "felix_peek_1"
+peek_side = 1
+peek_lean = 10.0
+hidden_by = NodePath("../Houses")
+metadata/parallax = 14.0
+
+[node name="FelixPeek2" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1558.5
+offset_top = 425.0
+offset_right = 1669.5
+offset_bottom = 690.0
+script = ExtResource("3_hotspot")
+photo_as = "felix"
+art_id = "townie_felix_peek_full"
+placeholder_color = Color(0.78, 0.7, 0.86, 1)
+knot = "felix_peek"
+show_if_flag = "felix_peek_1_back"
+hide_if_flag = "felix_peek_2"
+peek_side = 1
+peek_distance = 0.0
+peek_lean = 83.0
+hidden_by = NodePath("../Houses")
+metadata/parallax = 14.0
+
+[node name="FelixPeek3" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1580.8
+offset_top = 650.0
+offset_right = 1669.2
+offset_bottom = 790.0
+script = ExtResource("3_hotspot")
+photo_as = "felix"
+art_id = "townie_felix_peek"
+placeholder_color = Color(0.78, 0.7, 0.86, 1)
+knot = "felix_peek"
+show_if_flag = "felix_peek_2_back"
+hide_if_flag = "felix_peek_3"
+peek_side = 2
+peek_lean = 12.0
+hidden_by = NodePath("../Houses")
+metadata/parallax = 14.0
+
+[node name="Houses" type="Control" parent="."]
+layout_mode = 0
+offset_left = -60.0
+offset_top = 0.0
+offset_right = 1980.0
+offset_bottom = 1080.0
+mouse_filter = 2
+script = ExtResource("2_art")
+art_id = "bg_street_buildings"
+placeholder_color = Color(0.72, 0.7, 0.66, 1)
+cover = true
+metadata/parallax = 14.0
+
+[node name="TomWindowSpot" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1445.2
+offset_top = 417.7
+offset_right = 1616.0
+offset_bottom = 594.8
+mouse_filter = 2
+script = ExtResource("10_litwin")
+metadata/parallax = 14.0
+
+[node name="TomWindow" type="Control" parent="TomWindowSpot"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 13.0
+offset_right = 157.0
+offset_bottom = 165.0
+script = ExtResource("3_hotspot")
+photo_as = "tom"
+art_id = "townie_tom_window"
+show_placeholder = false
+knot = "tom_window"
+hide_if_flag = "tom_blinds"
+
+[node name="Frame" type="Control" parent="TomWindowSpot"]
+layout_mode = 0
+offset_right = 170.8
+offset_bottom = 177.1
+mouse_filter = 2
+script = ExtResource("2_art")
+art_id = "street_window_frame"
+show_placeholder = false
+
+[node name="TomBlinds" type="Control" parent="TomWindowSpot"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 13.0
+offset_right = 157.0
+offset_bottom = 165.0
+script = ExtResource("3_hotspot")
+art_id = "street_window_blinds"
+show_placeholder = false
+ask = "[i]Blinds shut. Quiet. Too quiet.[/i]"
+show_if_flag = "tom_blinds"
+
+[node name="TrashCan" type="Control" parent="."]
+layout_mode = 0
+offset_left = 560.0
+offset_top = 690.0
+offset_right = 1060.0
+offset_bottom = 915.0
+script = ExtResource("3_hotspot")
+art_id = "street_trash_can"
+placeholder_color = Color(0.45, 0.5, 0.45, 1)
+ask = "[i]Bins.[/i]|[i]Smells like a lead.[/i]"
+metadata/parallax = 30.0
+
+[node name="Arya" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1100.0
+offset_top = 560.0
+offset_right = 1380.0
+offset_bottom = 900.0
+mouse_filter = 2
+script = ExtResource("4_wanderer")
+art_id = "arya_flapping_0"
+frame_prefix = "arya_flapping_"
+frame_count = 4
+speed = 420.0
+hide_if_flag = "arya_gone"
+leave_flag = "arya_leaving"
+
+[node name="Dog" type="Control" parent="."]
+layout_mode = 0
+offset_left = -460.0
+offset_top = 805.0
+offset_right = -60.0
+offset_bottom = 937.0
+mouse_filter = 2
+script = ExtResource("4_wanderer")
+photo_as = "alex_dog,animal"
+art_id = "dog_running"
+placeholder_color = Color(0.8, 0.72, 0.6, 1)
+speed = 3500.0
+show_if_flag = "dog_running"
+hide_if_flag = "dog_gone"
+leave_flag = "dog_running"
+
+[node name="Alex" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1401.2
+offset_top = 628.7
+offset_right = 1698.7
+offset_bottom = 938.1
+script = ExtResource("3_hotspot")
+art_id = "alex_shouting"
+placeholder_color = Color(0.7, 0.8, 0.86, 1)
+show_if_flag = "alex_night"
+hide_if_flag = "alex_left"
+metadata/parallax = 30.0
+
+[node name="TrailAnimal" type="Control" parent="."]
+layout_mode = 0
+offset_left = 980.0
+offset_top = 790.0
+offset_right = 1150.0
+offset_bottom = 915.0
+script = ExtResource("3_hotspot")
+photo_as = "trail,animal"
+art_id = "alex_dog"
+knot = "trail_street_animal"
+show_if_flag = "trail_at_street"
+hide_if_flag = "trail_street_done"
+run_off_flag = "trail_street_bolt"
+art_from_tracked = true
+metadata/parallax = 30.0

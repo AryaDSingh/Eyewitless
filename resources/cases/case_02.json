@@ -1,0 +1,33 @@
+{
+  "id": "case_02",
+  "title": "Lost Dog!",
+  "poops": 2,
+  "client": "alex",
+  "letter_points": [
+    "Alex's dog, Pipi, ran off after a flock of pigeons appeared near the bar, and one pooped on him.",
+    "He ran towards the park.",
+    "He has short legs."
+  ],
+  "clues": {
+    "alex_letter": {
+      "text": "Alex's letter. Pipi ran off towards the park after pigeons swarmed near the bar.",
+      "image": "alex_letter"
+    },
+    "dog_photo_ruined": {
+      "text": "Alex's photo of Pipi. Ruined. All you can make out is short legs.",
+      "image": "dog_photo_ruined"
+    }
+  },
+  "trackables": {
+    "alex_dog": "alex_dog",
+    "dog_1": "park_dog_1",
+    "dog_2": "park_dog_2",
+    "dog_3": "park_dog_3",
+    "dog_4": "park_dog_4",
+    "dog_5": "park_dog_5",
+    "cat_1": "park_cat_1",
+    "cat_2": "park_cat_2",
+    "kazama": "kazama_run",
+    "kangaroos": "kangaroo_run"
+  }
+}

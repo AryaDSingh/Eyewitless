@@ -11,6 +11,12 @@ var _sound := Button.new()
 var _music := HSlider.new()
 var _sounds := HSlider.new()
 var _close := Button.new()
+## Playtest switches (off by default): a short screen shake and a brief freeze
+## on big moments (main.gd impact()).
+static var screen_shake := false
+static var impact_pause := false
+var _shake := Button.new()
+var _pause := Button.new()
 
 
 func _ready() -> void:
@@ -68,6 +74,19 @@ func _ready() -> void:
 		slider.custom_minimum_size = Vector2(620, 40)
 		slider.value_changed.connect(Audio.set_volume.bind(row[2]))
 		column.add_child(slider)
+	for row in [[_shake, "Screen shake (test)", "screen_shake"], [_pause, "Impact pause (test)", "impact_pause"]]:
+		var button: Button = row[0]
+		button.theme_type_variation = &"TagButton"
+		button.toggle_mode = true
+		button.custom_minimum_size = Vector2(0, 56)
+		button.toggled.connect(func(on: bool):
+			if row[2] == "screen_shake":
+				OptionsPanel.screen_shake = on
+			else:
+				OptionsPanel.impact_pause = on
+			button.text = "%s: %s" % [row[1], "on" if on else "off"]
+			EventLog.log_event("option_" + row[2], {"on": on}))
+		column.add_child(button)
 	_close.theme_type_variation = &"CloseButton"
 	_close.text = "Close ×"
 	_close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -81,6 +100,10 @@ func open() -> void:
 	_sound.text = "Sound: on" if _sound.button_pressed else "Sound: off"
 	_music.set_value_no_signal(Audio.get_volume("Music"))
 	_sounds.set_value_no_signal(Audio.get_volume("Sounds"))
+	_shake.set_pressed_no_signal(screen_shake)
+	_shake.text = "Screen shake (test): %s" % ("on" if screen_shake else "off")
+	_pause.set_pressed_no_signal(impact_pause)
+	_pause.text = "Impact pause (test): %s" % ("on" if impact_pause else "off")
 	show()
 	_close.grab_focus.call_deferred()
 	EventLog.log_event("options_opened")

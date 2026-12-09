@@ -14,7 +14,7 @@
 ~ card envelope | | | click pop
 ~ sfx sfx_envelope_open
 ~ card welcome_letter | [font=res://ui/fonts/MrsSaintDelafield-Regular.ttf][font_size=58]Dear Detective,[/font_size][/font]\nWelcome to [b]Muddleford[/b], where everyone knows everyone… or thinks they do.\nWitnesses here have [b]questionable memories[/b]. Ask [b]questions[/b], collect [b]evidence[/b], and keep your [b]notebook[/b] handy.\nOne last thing: [b]keep an eye on the time[/b]. Muddleford gets strange [b]after dark[/b].\nGood luck. You'll need it.\n[font=res://ui/fonts/MrsSaintDelafield-Regular.ttf][font_size=64]The people of Muddleford[/font_size][/font] | NEXT | letter unroll hand=town seal
-~ card arya_letter | [font=res://ui/fonts/DancingScript-Regular.ttf][font_size=44]Dear Detective,[/font_size][/font]\nI need your help. Immediately. A pigeon pooped on my favourite scarf. MY FAVOURITE SCARF! Do you have any idea how hard it is to find a scarf that looks this good? I paid $5 for it at the flea market!!!\nAnd what do I get in return? A pigeon attack. In broad daylight. In front of everyone!\nThere is a photo of the incident. Well, half a photo, to be precise. It got torn in the chaos. Everything happened so fast… That bird is out there somewhere, probably ruining someone else's day. Find that pigeon! I refuse to let this feathered criminal get away with it.\nP.S. I've heard pigeons are surprisingly difficult to tell apart. I hope you can find the right one.\n\n[font=res://ui/fonts/DancingScript-Regular.ttf][font_size=56]Arya[/font_size][/font]\nthe owner of one now deeply unfortunate scarf | NEXT | letter unroll hand=arya photo=clue_torn_left
+~ card arya_letter | [font=res://ui/fonts/DancingScript-Regular.ttf][font_size=44]Dear Detective,[/font_size][/font]\nI need your help. Immediately. A pigeon pooped on my favourite scarf. MY FAVOURITE SCARF! In broad daylight, in front of everyone!\nThere's a photo of the incident. Well, half a photo: it got torn in the chaos. Find that pigeon! I refuse to let this feathered criminal get away with it.\nP.S. I've heard pigeons are surprisingly hard to tell apart. Good luck.\n\n[font=res://ui/fonts/DancingScript-Regular.ttf][font_size=56]Arya[/font_size][/font]\nthe owner of one now deeply unfortunate scarf | NEXT | letter unroll hand=arya photo=clue_torn_left
 -> first_case
 
 
@@ -78,6 +78,8 @@ Arya_mad: Talk with Alex; I think they are walking their dogs at the park.
 ~ set find_alex
 
 === arya_talk
+~ if find_dog -> arya_day
+~ if case2 -> arya_night
 ~ if alex_done -> arya_felix
 Arya: Talk with Alex; I think they are walking their dogs at the park.
 
@@ -90,9 +92,10 @@ Arya: Find that pigeon!
 # scenes/locations/park.tscn.
 
 === regina_talk
+~ if find_dog -> regina_day
 ~ meet regina
 Detective: Are you Alex?
-~ bubble Walker1 | NO!
+Regina: NO!
 ~ if regina_noted -> regina_done
 ~ set regina_noted
 ~ note regina | Not Alex. Very sure about that.
@@ -100,11 +103,12 @@ Detective: Are you Alex?
 === regina_done
 
 === marwan_talk
+~ if find_dog -> marwan_day
 ~ meet marwan
 Detective: Are you Alex?
 Marwan: No! I'm Marwan; these are my capybaras!
-Detective: Wait, aren't these Patagonian maras... never mind.
-~ note marwan | Not Alex. Says his pets are capybaras (they're Patagonian maras).
+Detective: [i]Those are kangaroos.[/i] ...Never mind.
+~ note marwan | Not Alex. Says his pets are capybaras (they're kangaroos).
 
 === alex_talk
 ~ if alex_done -> alex_after
@@ -134,6 +138,7 @@ Alex: If it's 11 am, probably getting drunk at the bar!
 # --- Scenes 10-14: the bar, Felix --------------------------------------------
 
 === felix_talk
+~ if find_dog -> felix_day
 ~ if got_pigeon_photo -> felix_after
 ~ if saw_ducks -> felix_ducks
 ~ if pond_lead -> felix_reminder
@@ -201,6 +206,7 @@ Felix: The real ones are in the plaza!
 # notebook and holds it up; nothing here tells them to.
 
 === plaza_enter
+~ if trail_at_plaza -> plaza_trail
 ~ if pigeon_caught -> plaza_done
 ~ set been_plaza
 ~ sfx sfx_pigeon_wings
@@ -208,7 +214,27 @@ Felix: The real ones are in the plaza!
 === plaza_done
 ~ hold_photo off
 
-# Until he says his name, his lines are "Pigeon_unnamed" (shown as The Pigeon).
+# The Arrest tag on a wrong pigeon (plaza.tscn: it says "Oi! Unhand me!" in a
+# bubble first). No penalty; wrong arrests are in the event log for playtests.
+# Arresting a chicken, the parrot or the goose (plaza.tscn): a joke, keep looking.
+=== arrest_hen
+~ log arrest_wrong
+Detective: [i]…That's a chicken.[/i]
+
+=== arrest_parrot
+~ log arrest_wrong
+Detective: [i]Wrong bird. Wrong continent.[/i]
+
+=== arrest_goose
+~ log arrest_wrong
+Detective: [i]Nobody arrests a goose. Nobody.[/i]
+
+=== arrest_wrong
+~ log arrest_wrong
+Detective: [i]Not my bird.[/i]
+
+# The Arrest tag on ScarfPigeon (plaza.tscn). Until he says his name, his lines
+# are "Pigeon_unnamed" (shown as The Pigeon).
 === pigeon_found
 ~ set pigeon_caught
 ~ hold_photo off
@@ -231,7 +257,21 @@ Arya: HA! That'll teach you to mess with my scarf, you feathered menace! Oh, Det
 ~ tool camera
 ~ card camera_intro | | NEXT | pop
 Arya: You can explore the town and take photos of the clues with it. (And if a pigeon looks suspicious, get its good side, for the wanted poster!)
+Arya: Scroll the mouse wheel (or press + and -) to zoom, and left-click to snap!
+Arya: See the white corners? They close in on whatever you're pointing at. That's what your photo's of.
+Arya: Go on, try taking a picture of me!
 ~ viewfinder
+# Arya is AryaMad until Alex's case starts, so both photo flags count.
+~ if photo_flower_shop_arya -> camera_tutorial_snapped
+~ if photo_flower_shop_aryamad -> camera_tutorial_snapped
+Arya: Camera shy? Don't worry, you'll get the hang of it.
+-> camera_tutorial_after
+
+=== camera_tutorial_snapped
+Arya: Ooh, you got my good side! Nice work, Detective.
+-> camera_tutorial_after
+
+=== camera_tutorial_after
 Detective: Thanks! Now what do we do with the pigeon?
 Arya: Let's send the pigeon to pigeon prison.
 ~ card pigeon_prison | | NEXT | pop
@@ -248,21 +288,24 @@ Arya: OK. You do 1000 hours of social service; help the Detective solve cases!
 ~ voice voice_pigeon_deal
 Pigeon_unnamed: Fair enough, guv. You got yerself a deal!
 Arya: And wear a hat to cover your bald head…
-~ card pigeon_hat | | NEXT | pop
+# Jason in his little party hat (Ruby's drawing).
+~ card pigeon_hat_card | | WEAR IT! | pop
 ~ voice voice_pigeon_mick
 Pigeon_unnamed: [i]Yeah, yeah, take the mick, why don't ya…[/i]
+Arya: Off you go now, it's getting dark.
 ~ voice voice_pigeon_home
 Pigeon_unnamed: We oughta get home, guv. You don't want to be out here at night.
 Detective: By the way, what's your name?
 ~ voice voice_pigeon_jason
 Pigeon: My name is Jason. Jason Lee Elliott.
 ~ meet pigeon
-# Jason stands next to Arya here; the HUD companion (~ tool pigeon) waits for Case 2.
+# Jason stands next to Arya here (there's no HUD companion icon).
 ~ note pigeon | Doing 1000 hours of social service: helping you solve cases.
 ~ case_solve case_01
 # Opening the solved case plays the stamp and crossing-out (scripts/notebook.gd).
 ~ notebook case_01
-~ end_game
+# Case 2 carries on from here (resources/cases/case_02.story).
+-> case2_start
 
 
 # --- Nudges: the Detective thinks out loud when the player is stuck ---------
@@ -270,6 +313,16 @@ Pigeon: My name is Jason. Jason Lee Elliott.
 # Each step gets a vague thought first, then a clearer one; then nothing more.
 
 === nudge
+~ if find_dog -> nudge_dog
+~ if letter_read -> nudge_none
+~ if letter_waiting -> nudge_letter
+~ if morning -> nudge_none
+~ if alex_left -> nudge_inside
+~ if street_mutter -> nudge_street_door
+~ if saw_arya -> nudge_door
+~ if window_note -> nudge_window
+~ if go_home -> nudge_home
+~ if go_to_bed -> nudge_bed
 ~ if pigeon_caught -> nudge_none
 ~ if been_plaza -> nudge_compare
 ~ if got_pigeon_photo -> nudge_plaza

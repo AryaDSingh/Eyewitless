@@ -14,6 +14,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_location")
 location_id = "flower_shop"
+night_tint = Color(0.24, 0.26, 0.42, 1)
 on_enter_knot = "flower_shop_enter"
 display_name = "Flower Shop"
 
@@ -50,6 +51,19 @@ offset_bottom = 590.0
 script = ExtResource("3_hotspot")
 show_placeholder = false
 ask = "[i]A café. Open. Tempting.[/i]|[i]No. Pigeon first, coffee later.[/i]"
+hide_if_flag = "find_dog"
+metadata/parallax = 14.0
+
+[node name="CafeDay" type="Control" parent="."]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 80.0
+offset_right = 200.0
+offset_bottom = 590.0
+script = ExtResource("3_hotspot")
+show_placeholder = false
+ask = "[i]Still open. Still tempting.[/i]|[i]No. Dog first, coffee later.[/i]"
+show_if_flag = "find_dog"
 metadata/parallax = 14.0
 
 [node name="Poster" type="Control" parent="."]
@@ -61,6 +75,19 @@ offset_bottom = 570.0
 script = ExtResource("3_hotspot")
 show_placeholder = false
 ask = "[i]WANTED. Arya didn't waste any time.[/i]|[i]That drawing could be any pigeon. That's the problem.[/i]"
+hide_if_flag = "find_dog"
+metadata/parallax = 32.0
+
+[node name="PosterDay" type="Control" parent="."]
+layout_mode = 0
+offset_left = 1005.0
+offset_top = 430.0
+offset_right = 1140.0
+offset_bottom = 570.0
+script = ExtResource("3_hotspot")
+show_placeholder = false
+ask = "[i]The WANTED poster's still up.[/i]|[i]Case closed, Arya. You can take it down.[/i]"
+show_if_flag = "find_dog"
 metadata/parallax = 32.0
 
 [node name="Arya" type="Control" parent="."]
@@ -83,6 +110,7 @@ offset_top = 337.0
 offset_right = 627.0
 offset_bottom = 1015.0
 script = ExtResource("3_hotspot")
+photo_as = "arya"
 art_id = "townie_arya_mad"
 placeholder_color = Color(0.86, 0.68, 0.72, 1)
 knot = "arya_talk"
@@ -96,11 +124,13 @@ offset_top = 800.0
 offset_right = 831.0
 offset_bottom = 1015.0
 script = ExtResource("3_hotspot")
+photo_as = "pigeon,animal"
 art_id = "companion_pigeon"
 placeholder_color = Color(0.62, 0.68, 0.78, 1)
 show_if_flag = "pigeon_caught"
+hide_if_flag = "left_shop"
 bubble = "Coo, guv."
-sfx = "voice_pigeon_coo_guv"
+sfx = "voice_jason_49"
 metadata/parallax = 50.0
 
 [node name="Pots" type="Control" parent="."]
@@ -113,4 +143,4 @@ script = ExtResource("2_art")
 art_id = "bg_flower_shop_pots"
 show_placeholder = false
 cover = true
-metadata/parallax = 60.0
+metadata/parallax = 40.0

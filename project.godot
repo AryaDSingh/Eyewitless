@@ -13,6 +13,7 @@ config_version=5
 config/name="Eyewitless"
 config/description="Everyone saw something. Nobody saw it right."
 run/main_scene="res://scenes/main.tscn"
+run/main_scene.playtest="res://prototypes/playtest_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]

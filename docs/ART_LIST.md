@@ -26,6 +26,9 @@ art, save a **PNG** with exactly that name into the `art/` folder (for example
 | `pigeon_cries` | Pigeon shouting, tears in its eyes |
 | `pigeon_hat` | The pigeon in its hat, covering its bald head |
 | `case_solved` | CASE SOLVED! stamp (red) |
+| `card_five_minutes_later` | Case 2 poop chase: a "some time later" card (a black FIVE MINUTES LATER… screen until drawn; then change the story line to `~ card card_five_minutes_later \| \| NEXT`) |
+| `card_caught_it` | Case 2: the tracked animal caught (black CAUGHT IT! screen until drawn) |
+| `card_caught_dog` | Case 2: a dog caught (black CAUGHT THE DOG! screen until drawn) |
 
 ## Letters — 1600×860
 Draw **only the paper**: the game writes the letter text on top, so the
@@ -58,6 +61,7 @@ Lx's flower shop is the model for the rest:
 | `bg_office` | Detective office |
 | `bg_flower_shop` + `_front`, `_pots` | Arya's flower shop (Lx). Three layers for parallax: street (back), shop front, flower pots (in front of Arya) |
 | `bg_park` + `_hills`, `_field`, `_lake`, `_bushes`, `_tree` | Park (Lx). Back to front: dark sky, hills and trees, lighter field, lake, small bushes, then the big tree, path, bench and front bushes. Everyone stands on the path in front of all of it |
+| `bg_alex_house_far`, `bg_alex_house_fill`, `bg_alex_house` | Alex's house (Alex). Back to front: the park view (trees, bench, path), the house's shading, the house. A plain sky and `bg_park_hills` sit behind |
 | `bg_bar` + `_mirror`, `_counter`, `_stools` | Bar (Lx). `bg_bar` is plain white; then the mirror and drinks shelf, the counter with taps and lamps (the bartender stands behind it), and the stools (in front of Felix) |
 | `bg_pond` | Pond in the park |
 | `bg_plaza` | Plaza |
@@ -69,8 +73,8 @@ Lx's flower shop is the model for the rest:
 | `townie_arya` | 280×600 | Flower shop |
 | `townie_alex` | 800×575 | Park. Alex tangled in the leads of their 5 dogs. The dogs are cut out into `park_dog_1` … `_5`, so this picture has holes where they stand |
 | `townie_dog_walker_1` | 490×390 | Regina, the cat walker ("NO!"). Her cats are cut out into `park_cat_1` (big) and `park_cat_2` (small) |
-| `townie_marwan` | 220×520 | Marwan. His 2 "capybaras" (Patagonian maras) are cut out into `park_mara_1` and `_2` |
-| `park_cat_*`, `park_mara_*`, `park_dog_*` | — | The park animals, each clickable on its own. Cut from Samantha's owner drawings (leads cut at the collar). To redraw one, keep it in the same spot on the owner's canvas |
+| `townie_marwan` | 220×520 | Marwan. His 2 "capybaras" (really kangaroos) are cut from `park_marwan_kangaroos` into `park_kangaroo_1` and `_2` |
+| `park_cat_*`, `park_kangaroo_*`, `park_dog_*` | — | The park animals, each clickable on its own. Cut from Samantha's owner drawings (leads cut at the collar). To redraw one, keep it in the same spot on the owner's canvas |
 | `townie_felix` | 260×560 | Bar (drunk) |
 | `townie_felix_sober` | 260×560 | Bar, after the pond |
 | `townie_arya_mad` | 290×600 | Flower shop, first talk: Arya holding the ruined scarf |
@@ -113,6 +117,10 @@ These are already in the game. To change one, save over the file with the same n
 | `bubble_speech_left`, `bubble_shout` | Bubbles over people for their replies; shout = all-caps lines like "NO!". (The Detective's questions use the dialogue box, so `bubble_speech_right` is not used.) |
 | `icon_notebook`, `icon_map`, `icon_camera` + `icon_bg`, `_new`, `_highlight` | HUD icons. `_new` until first clicked, `_highlight` when something new is inside |
 | `camera_viewfinder` | Looking through the camera (1920×1080, transparent middle). Date changed to an impossible one |
+| `camera_frame_grid` | Ruby's camera frame without its centre circle; ruler relabelled x1–x7 (the zoom goes to x7) |
+| `camera_reticle` | The centre circle cut from the frame; it follows the mouse (what's under it is the photo's subject) |
+| `camera_zoom_in`, `camera_zoom_out` (+ `_disabled`) | Ruby's red-pen zoom buttons |
+| `camera_zoom_message` | "Zoom in! or scroll your mouse" tag over +, until the player first zooms |
 | `pin_*` + `pin_box_*` (goto, unlocked, visited, locked) | Not used any more: the map now uses taped paper name labels drawn by the game |
 | `photo_frame`, `photo_frame_unknown` | Residents and clue photos in the notebook; "?" for people not met yet |
 | `stamp_solved` | SOLVED stamp on a solved case (also `art/case_solved.png`, the end card) |

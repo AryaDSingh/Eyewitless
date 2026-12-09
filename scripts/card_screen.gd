@@ -13,6 +13,7 @@ extends Control
 ## - unroll / pop / stamp / grow: how the picture appears. grow = a small photo
 ##   that grows to full size. (zoom / zoom=0.7,0.4 still work: zooms into a spot.)
 ## - click: no button; the player clicks the picture itself.
+## - dark: a black screen with white words ("TO BE CONTINUED…").
 ## - pull=<letter_art>,<front_art>: the picture is the back of an envelope; the
 ##   letter sits in it with the front flaps on top. Hovering the letter slides it
 ##   up out of the envelope; clicking it continues. All three pictures are the
@@ -20,9 +21,17 @@ extends Control
 
 signal closed
 
+const PAPER := Color(0.96, 0.94, 0.88)  # the Paper background (card_screen.tscn)
+
 const ART_SIZE := Vector2(1200, 620)
+## Photo cards ("framed": a clue photo) are this tall, so the details read (playtest).
+const FRAMED_HEIGHT := 820.0
+## The photo pinned to a letter opens this tall when clicked.
+const PINNED_ZOOM_HEIGHT := 820.0
 const LETTER_SIZE := Vector2(1600, 860)
-const LETTER_FONT_MAX := 34
+## The text grows to fill the paper (as big as fits, never past it). Keep letters short
+## enough to stay readable (playtests: small text was hard to read).
+const LETTER_FONT_MAX := 64
 const LETTER_FONT_MIN := 18
 ## Text sits this far inside the drawn paper (fraction of the paper's size).
 const LETTER_INSET := Vector2(0.13, 0.08)
@@ -33,6 +42,7 @@ const PINNED_OVERLAP := 40.0
 const HANDS := {
 	"town": [preload("res://ui/fonts/Kalam-Regular.ttf"), preload("res://ui/fonts/Kalam-Bold.ttf")],
 	"arya": [preload("res://ui/fonts/Caveat-Regular.ttf"), null],
+	"alex": [preload("res://ui/fonts/PatrickHand-Regular.ttf"), null],
 }
 const SEAL_RED := Color(0.83, 0.25, 0.24, 0.85)
 const SEAL_RADIUS := 82.0
@@ -54,10 +64,34 @@ const PULL_LIFT := 0.06  # how far the letter slides up on hover (fraction of it
 @onready var _photo_card: Polaroid = %PhotoCard
 @onready var _text: Label = %Text
 @onready var _button: Button = %Button
+var _bar_button: Button  # the hat cards' drawn bar as the button (`bar=` option)
+
+
+## Click the photo pinned to a letter to see it big; click again to put it back.
+var _pinned_zoom := Control.new()
 
 
 func _ready() -> void:
 	hide()
+	_pinned.mouse_filter = Control.MOUSE_FILTER_STOP
+	_pinned.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_pinned.gui_input.connect(_on_pinned_input.bind(true))
+	_pinned_zoom.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_pinned_zoom.mouse_filter = Control.MOUSE_FILTER_STOP
+	_pinned_zoom.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.5)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_pinned_zoom.add_child(dim)
+	var big := Polaroid.new()
+	big.size = Vector2(PINNED_ZOOM_HEIGHT * Polaroid.ASPECT, PINNED_ZOOM_HEIGHT)
+	big.set_anchors_preset(Control.PRESET_CENTER)
+	big.position = -big.size / 2
+	_pinned_zoom.add_child(big)
+	_pinned_zoom.gui_input.connect(_on_pinned_input.bind(false))
+	_pinned_zoom.hide()
+	add_child(_pinned_zoom)
 	_button.pressed.connect(_on_button_pressed)
 	for layer: TextureRect in [_pull_letter, _pull_front]:
 		layer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -82,10 +116,24 @@ func _ready() -> void:
 
 ## Shows a card and waits until its button (or picture) is clicked.
 ## Use "none" as the art id for a card with text only.
+func _on_pinned_input(event: InputEvent, open: bool) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		accept_event()
+		_pinned_zoom.visible = open
+		if open:
+			EventLog.log_event("letter_photo_zoomed")
+
+
 func show_card(art_id: String, text: String, button_text: String, options := "") -> void:
 	var words := options.split(" ", false)
 	var letter := "letter" in words
 	var framed := "framed" in words
+	var dark := "dark" in words
+	($Paper as ColorRect).color = Color(0.04, 0.04, 0.05) if dark else PAPER
+	if dark:
+		_text.add_theme_color_override("font_color", Color(0.95, 0.95, 0.92))
+	else:
+		_text.remove_theme_color_override("font_color")
 	var photo := _option(words, "photo")
 	var pull := _option(words, "pull").split(",")
 	_click_art = "click" in words and pull.size() != 2
@@ -103,7 +151,7 @@ func show_card(art_id: String, text: String, button_text: String, options := "")
 	# The picture is clipped to this box, so zooming in never covers the text.
 	_art_clip.custom_minimum_size = LETTER_SIZE if letter else ART_SIZE
 	if framed:
-		_art_clip.custom_minimum_size = Vector2(ART_SIZE.y * Polaroid.ASPECT, ART_SIZE.y)
+		_art_clip.custom_minimum_size = Vector2(FRAMED_HEIGHT * Polaroid.ASPECT, FRAMED_HEIGHT)
 	_art.visible = not framed
 	_photo_card.visible = framed
 	_photo_card.setup(art_id)
@@ -116,11 +164,33 @@ func show_card(art_id: String, text: String, button_text: String, options := "")
 	_letter_text.text = text if letter else ""
 	_pinned.visible = photo != ""
 	_pinned.setup(photo)
+	_pinned_zoom.hide()
+	_pinned_zoom.get_child(1).setup(photo)
 	# An empty caption still takes up its line, so the button doesn't jump between cards.
 	_text.text = "" if letter else (text if text != "" else " ")
 	_text.visible = not letter
 	_button.visible = not _click_art and not _pull_letter.visible
 	_button.text = button_text if button_text != "" else "NEXT"
+	# `bar=x,y,w,h`: the button drawn into the card art (the hat cards' black bar, as
+	# fractions of the picture) becomes the button, with the button's text on it.
+	if is_instance_valid(_bar_button):
+		_bar_button.queue_free()
+	var bar := _option(words, "bar").split(",")
+	_button.modulate.a = 1.0
+	_button.disabled = false
+	if bar.size() == 4:
+		_button.modulate.a = 0.0  # keeps its space, so the card sits where it always does
+		_button.disabled = true
+		_bar_button = Button.new()
+		_bar_button.text = _button.text
+		_bar_button.flat = true
+		_bar_button.add_theme_font_size_override("font_size", 40)
+		_bar_button.add_theme_color_override("font_color", Color(0.97, 0.97, 0.95))
+		_bar_button.add_theme_color_override("font_hover_color", Color(1, 0.85, 0.45))
+		_bar_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		_bar_button.pressed.connect(_on_button_pressed)
+		_art.add_child(_bar_button)
+		_place_bar.call_deferred(Rect2(float(bar[0]), float(bar[1]), float(bar[2]), float(bar[3])))
 	show()
 	if _button.visible:
 		_button.grab_focus.call_deferred()
@@ -129,6 +199,16 @@ func show_card(art_id: String, text: String, button_text: String, options := "")
 	EventLog.log_event("card_shown", {"art": art_id, "options": options})
 	await closed
 	EventLog.log_event("card_closed", {"art": art_id, "seconds": snappedf(EventLog.elapsed_seconds() - shown_at, 0.1)})
+
+
+## Over the bar in the art, once the picture has its size.
+func _place_bar(frac: Rect2) -> void:
+	if not is_instance_valid(_bar_button):
+		return
+	var drawn := _art.get_drawn_rect()
+	_bar_button.position = drawn.position + frac.position * drawn.size
+	_bar_button.size = frac.size * drawn.size
+	_bar_button.grab_focus()
 
 
 func press() -> void:
@@ -297,9 +377,13 @@ func _draw_seal() -> void:
 	_seal.draw_colored_polygon(star, SEAL_RED)
 
 
-## Shrinks the letter text until it fits on the paper.
+## The biggest text that fits on the paper (LETTER_FONT_MAX down to LETTER_FONT_MIN).
 func _fit_letter_text() -> void:
-	for font_size in range(LETTER_FONT_MAX, LETTER_FONT_MIN - 1, -2):
+	# Never bigger than a size written into the letter ([font_size=44]Dear Detective,).
+	var top := LETTER_FONT_MAX
+	for part in _letter_text.text.split("[font_size=").slice(1):
+		top = mini(top, part.to_int())  # "44]Dear Detective,…" -> 44
+	for font_size in range(top, LETTER_FONT_MIN - 1, -2):
 		for kind in ["normal_font_size", "bold_font_size", "italics_font_size"]:
 			_letter_text.add_theme_font_size_override(kind, font_size)
 		if _letter_text.get_content_height() <= _letter_text.size.y:

@@ -43,9 +43,15 @@ var _texture: Texture2D
 static var _images: Dictionary = {}  # Texture2D -> Image
 
 
+## Pictures made while playing (camera photos), by id, e.g. "photo_3".
+static var runtime_textures: Dictionary = {}
+
+
 static func find_texture(id: String) -> Texture2D:
 	if id.is_empty():
 		return null
+	if runtime_textures.has(id):
+		return runtime_textures[id]
 	for extension in EXTENSIONS:
 		var path := "%s%s.%s" % [ART_DIR, id, extension]
 		if ResourceLoader.exists(path):
@@ -85,6 +91,28 @@ func is_drawn_at(point: Vector2) -> bool:
 	return pixels.get_pixelv(pixel).a > 0.1
 
 
+## Like is_drawn_at, but also for `cover` pictures (a background layer's own
+## see-through parts, e.g. the gaps between houses). Not for `cover_from_top`.
+func is_opaque_at(point: Vector2) -> bool:
+	if _texture == null or not cover or cover_from_top:
+		return is_drawn_at(point)
+	var texture_size := _texture.get_size()
+	var scale := maxf(size.x / texture_size.x, size.y / texture_size.y)
+	var source := (texture_size - size / scale) / 2 + point / scale
+	if not Rect2(Vector2.ZERO, texture_size).has_point(source):
+		return false
+	if not _images.has(_texture):
+		var image := _texture.get_image()
+		if image and image.is_compressed():
+			image.decompress()
+		_images[_texture] = image
+	var pixels: Image = _images[_texture]
+	if pixels == null:
+		return true
+	var pixel := Vector2i(source / texture_size * Vector2(pixels.get_size())).clamp(Vector2i.ZERO, pixels.get_size() - Vector2i.ONE)
+	return pixels.get_pixelv(pixel).a > 0.1
+
+
 func has_texture() -> bool:
 	return _texture != null
 
@@ -103,6 +131,9 @@ func _draw() -> void:
 		return
 	draw_rect(rect, placeholder_color)
 	draw_rect(rect, placeholder_color.darkened(0.45), false, 3.0)
+	# The art id label is for the team in the Godot editor; players just see the plain box.
+	if not Engine.is_editor_hint():
+		return
 	var label := art_id if art_id != "" else "(no art_id)"
 	var font := get_theme_default_font()
 	var font_size := clampi(int(minf(size.x / maxf(label.length(), 1) * 1.7, size.y * 0.3)), 10, 40)
